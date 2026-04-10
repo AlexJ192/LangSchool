@@ -16,10 +16,10 @@ public partial class LogInForm : Window
 
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
-        string username = UsernameTextBox.Text ?? "";
+        string email = EmailTextBox.Text ?? "";
         string password = PasswordTextBox.Text ?? "";
 
-        long? userId = _userRepository.GetIdByCredentials(username, password);
+        long? userId = _userRepository.GetIdByCredentials(email, password);
 
         if (userId != null)
         {
@@ -29,7 +29,7 @@ public partial class LogInForm : Window
         }
         else
         {
-            ErrorMessageTextBlock.Text = "Neispravno korisničko ime ili lozinka.";
+            ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
             ErrorMessageTextBlock.IsVisible = true;
         }
     }

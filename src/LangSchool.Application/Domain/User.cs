@@ -1,21 +1,26 @@
 namespace LangSchool.Application.Domain;
 
+public enum Gender { Male, Female, Other }
+
 public class User
 {
     public long Id { get; private set; }
-    public string Username { get; private set; }
-    public string Password { get; private set; }
     public string Name { get; private set; }
     public string Surname { get; private set; }
-    public DateTime BirthDay { get; private set; }
+    public Gender Gender { get; private set; }
+    public DateTime DateOfBirth { get; private set; }
+    public string PhoneNumber { get; private set; }
+    public string EmailAddress { get; private set; }
+    public string Password { get; private set; }
 
-    public User(long id, string username, string password, string name, string surname, DateTime birthDay)
+    public User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password)
     {
-        Id = id;
-        Username = username;
-        Password = password;
         Name = name;
         Surname = surname;
-        BirthDay = birthDay;
+        Gender = gender;
+        DateOfBirth = dateOfBirth;
+        PhoneNumber = phoneNumber;
+        EmailAddress = emailAddress;
+        Password = password;
     }
 }
