@@ -1,34 +1,29 @@
 namespace LangSchool.Application.Domain;
 
-public class User
+public enum Gender { Male, Female, Other }
+public enum Role { Student, Teacher, Director }
+
+public abstract class User
 {
     public long Id { get; private set; }
-    public string Username { get; private set; }
-    public string Password { get; private set; }
     public string Name { get; private set; }
     public string Surname { get; private set; }
-    public DateTime BirthDay { get; private set; }
-    public List<Post>? Posts { get; private set; }
+    public Gender Gender { get; private set; }
+    public DateTime DateOfBirth { get; private set; }
+    public string PhoneNumber { get; private set; }
+    public string EmailAddress { get; private set; }
+    public string Password { get; private set; }
+    public Role Role { get; private set; }
 
-    public User(long id, string username, string password, string name, string surname, DateTime birthDay)
+    protected User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
     {
-        Id = id;
-        Username = username;
-        Password = password;
         Name = name;
         Surname = surname;
-        BirthDay = birthDay;
-        Posts = null;
-    }
-
-    public void AddPost(Post post)
-    {
-        if (Posts == null)
-        {
-            Posts = new List<Post>();
-        }
-
-        Posts.Add(post);
-        post.User = this;
+        Gender = gender;
+        DateOfBirth = dateOfBirth;
+        PhoneNumber = phoneNumber;
+        EmailAddress = emailAddress;
+        Password = password;
+        Role = role;
     }
 }

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain;
 
 namespace LangSchool.Uix.Views;
 
@@ -16,20 +17,30 @@ public partial class LogInForm : Window
 
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
-        string username = UsernameTextBox.Text ?? "";
+        string email = EmailTextBox.Text ?? "";
         string password = PasswordTextBox.Text ?? "";
 
-        long? userId = _userRepository.GetIdByCredentials(username, password);
+        var authResult = _userRepository.AuthenticateUser(email, password);
 
-        if (userId != null)
+        if (authResult != null)
         {
-            HomeWindow homeWindow = new HomeWindow(userId.Value);
+            long userId = authResult.Value.Id;
+            Role role = authResult.Value.Role;
+
+            Window homeWindow = role switch
+            {
+                Role.Student => new StudentHomeWindow(userId),
+                Role.Teacher => new TeacherHomeWindow(userId),
+                Role.Director => new DirectorHomeWindow(userId),
+                _ => throw new InvalidOperationException($"Unknown role: {role}")
+            };
+
             homeWindow.Show();
             this.Close();
         }
         else
         {
-            ErrorMessageTextBlock.Text = "Neispravno korisničko ime ili lozinka.";
+            ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
             ErrorMessageTextBlock.IsVisible = true;
         }
     }
