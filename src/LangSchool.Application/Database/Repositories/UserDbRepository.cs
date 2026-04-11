@@ -1,15 +1,16 @@
 using System.Data;
+using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
 public class UserDbRepository
 {
-    public long? GetIdByCredentials(string email, string password)
+    public (long Id, Role Role)? AuthenticateUser(string email, string password)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT id FROM users WHERE email = @email AND password = @password";
+        command.CommandText = "SELECT id, role FROM users WHERE email = @email AND password = @password";
 
         IDbDataParameter emailParam = command.CreateParameter();
         emailParam.ParameterName = "@email";
@@ -21,11 +22,12 @@ public class UserDbRepository
         passwordParam.Value = password;
         command.Parameters.Add(passwordParam);
 
-        object? result = command.ExecuteScalar();
-
-        if (result != null)
+        using IDataReader reader = command.ExecuteReader();
+        if (reader.Read())
         {
-            return Convert.ToInt64(result);
+            long id = Convert.ToInt64(reader["id"]);
+            Role role = (Role)Convert.ToInt32(reader["role"]);
+            return (id, role);
         }
 
         return null;

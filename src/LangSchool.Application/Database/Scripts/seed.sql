@@ -7,10 +7,13 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 ('Stefan', 'Stefanović', 0, '2002-01-25', '+381-60-1234571', 'stefan@example.com', 'stefan123', 0),
 ('Milica', 'Milić', 1, '2000-07-08', '+381-60-1234572', 'milica@example.com', 'milica123', 0),
 ('Nikola', 'Nikolić', 0, '1997-12-18', '+381-60-1234573', 'nikola@example.com', 'nikola123', 1),
-('Ivana', 'Ivanović', 1, '2001-09-05', '+381-60-1234574', 'ivana@example.com', 'ivana123', 0);
+('Ivana', 'Ivanović', 1, '2001-09-05', '+381-60-1234574', 'ivana@example.com', 'ivana123', 0),
+('Student', 'Test', 0, '2000-01-01', '+381-60-1234576', 'student@example.com', 'student123', 0),
+('Teacher', 'Test', 1, '1995-01-01', '+381-60-1234577', 'teacher@example.com', 'teacher123', 1),
+('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2);
 
 -- Seed data for students table (role = 0)
-INSERT INTO students (id) VALUES (1), (3), (5), (6), (8);
+INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id) VALUES (2), (4), (7);
+INSERT INTO teachers (id) VALUES (2), (4), (7), (10);

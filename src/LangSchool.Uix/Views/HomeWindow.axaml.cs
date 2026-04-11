@@ -3,17 +3,16 @@ using Avalonia.Interactivity;
 
 namespace LangSchool.Uix.Views;
 
-public partial class HomeWindow : Window
+public abstract partial class HomeWindow : Window
 {
-    private readonly long _userId;
+    protected readonly long UserId;
 
-    public HomeWindow(long userId)
+    protected HomeWindow(long userId)
     {
-        InitializeComponent();
-        _userId = userId;
+        UserId = userId;
     }
 
-    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    protected void LogoutButton_Click(object? sender, RoutedEventArgs e)
     {
         LogInForm loginForm = new LogInForm();
         loginForm.Show();
