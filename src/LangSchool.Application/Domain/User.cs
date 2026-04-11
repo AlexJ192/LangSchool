@@ -1,8 +1,9 @@
 namespace LangSchool.Application.Domain;
 
 public enum Gender { Male, Female, Other }
+public enum Role { Student, Teacher, Director }
 
-public class User
+public abstract class User
 {
     public long Id { get; private set; }
     public string Name { get; private set; }
@@ -12,8 +13,9 @@ public class User
     public string PhoneNumber { get; private set; }
     public string EmailAddress { get; private set; }
     public string Password { get; private set; }
+    public Role Role { get; private set; }
 
-    public User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password)
+    protected User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
     {
         Name = name;
         Surname = surname;
@@ -22,5 +24,6 @@ public class User
         PhoneNumber = phoneNumber;
         EmailAddress = emailAddress;
         Password = password;
+        Role = role;
     }
 }

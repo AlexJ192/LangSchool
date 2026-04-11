@@ -6,5 +6,14 @@ CREATE TABLE users (
     birthday DATE NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
     email VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(50) NOT NULL
+    password VARCHAR(50) NOT NULL,
+    role INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE students (
+    id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE teachers (
+    id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
 );
