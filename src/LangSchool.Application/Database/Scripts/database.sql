@@ -24,7 +24,7 @@ CREATE TABLE courses(
     language VARCHAR(100) NOT NULL,
     language_level VARCHAR(2) NOT NULL CHECK ( language_level IN ('A1','A2','B1','B2','C1','C2') ),
     duration_in_weeks INT NOT NULL CHECK ( duration_in_weeks>0 ),
-    weekdays INT NOT NULL , --days of the week are stored as a bitmask, monday-1,tuesday-2,wednesday-4,thursday-8,friday-16,saturday-32,sunday-64
+    class_days INT NOT NULL , --days of the week are stored as a bitmask, monday-1,tuesday-2,wednesday-4,thursday-8,friday-16,saturday-32,sunday-64
     start_date DATE NOT NULL,
     is_online BOOLEAN NOT NULL ,
     max_students INT, --null value stands for unlimited in online classes
