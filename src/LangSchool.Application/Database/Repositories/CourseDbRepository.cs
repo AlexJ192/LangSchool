@@ -51,6 +51,69 @@ public class CourseDbRepository : ICourseRepository
      
      return Convert.ToInt64(command.ExecuteScalar());
     }
+
+    public bool Update(Course course)
+    {
+        using  IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText ="UPDATE courses SET language= @language,language_level= @languageLevel,duration_in_weeks= @durationInWeeks,class_days= @classDays,start_date= @startDate,is_online= @isOnline,max_students= @maxStudents,status= @status WHERE id=@id";
+        AddParameter(command,"@language", course.Language);
+        AddParameter(command, "@languageLevel", course.LanguageLevel.ToString());
+        AddParameter(command, "@durationInWeeks", course.DurationInWeeks);
+        AddParameter(command, "@classDays", (int)course.ClassDays);
+        AddParameter(command, "@startDate", course.StartDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@isOnline", course.IsOnline);
+        AddParameter(command, "@maxStudents", (object?)course.MaxStudents ?? DBNull.Value);
+        AddParameter(command, "@status", (int)course.Status);
+        AddParameter(command,"@id", course.Id);
+        int rowsModified=command.ExecuteNonQuery();
+        return rowsModified>0;
+    }
+    public bool Delete(long courseId)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText ="DELETE FROM courses WHERE id=@id";
+        AddParameter(command, "@id", courseId);
+        int rowsDeleted=command.ExecuteNonQuery();
+        return rowsDeleted>0;
+    }
+
+    public int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM courses WHERE is_online=false AND status!=@cancelled AND id!=@excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))> @startDate AND (class_days & @days)!=0";
+        AddParameter(command, "@cancelled", (int)CourseStatus.Cancelled);
+        AddParameter(command, "@excludeId", excludeCourseId);
+        AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command,"@endDate", endDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command,"@days",(int)days);
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
+    public bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM courses WHERE teacher_id= @teacherId AND status != @cancelled AND id!= @excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))>@startDate AND (class_days & @days)!=0";
+        AddParameter(command, "@teacherId", teacherId);
+        AddParameter(command,"@cancelled", (int)CourseStatus.Cancelled);
+        AddParameter(command, "@excludeId", excludeCourseId);
+        AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@days", (int)days);
+        return  Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+
+    public int GetTotalClassroomCount()
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT classroom_count FROM config LIMIT 1";
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
     private static Course MapDbRowToCourse(IDataReader reader)
     {
         var languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString()!);

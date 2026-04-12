@@ -24,3 +24,4 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (4,'Italian','C1',8,2|8|16,'2026-05-02',false,15,0),
 (7,'French','A2',4,2|32,'2026-06-05',false,30,0);
 
+INSERT INTO config(classroom_count) VALUES (2);
