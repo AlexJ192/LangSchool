@@ -33,4 +33,11 @@ public partial class LogInForm : Window
             ErrorMessageTextBlock.IsVisible = true;
         }
     }
+
+    private void RegisterButton_Click(object? sender, RoutedEventArgs e)
+    {
+        RegisterForm registerForm = new RegisterForm();
+        registerForm.Show();
+        this.Close();
+    }
 }

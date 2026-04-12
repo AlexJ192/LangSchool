@@ -18,4 +18,11 @@
     <ProjectReference Include="..\LangSchool.Application\LangSchool.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="Views\RegisterForm.axaml.cs">
+      <DependentUpon>RegisterForm.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
 </Project>
