@@ -9,4 +9,11 @@ public partial class DirectorHomeWindow : HomeWindow
     {
         InitializeComponent();
     }
+    
+    private void CreateTeacher_Click(object? sender, RoutedEventArgs e)
+    {
+        var createTeacher = new CreateTeacherHomeWindow();
+        createTeacher.Show(); 
+        this.Hide();
+    }
 }
