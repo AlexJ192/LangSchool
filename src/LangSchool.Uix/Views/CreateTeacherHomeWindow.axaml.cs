@@ -18,9 +18,9 @@ public partial class CreateTeacherHomeWindow : Window
     }
     
     private void AddItem_Click(object? sender, RoutedEventArgs e){
-        var teacher = new Teacher(NameBox.Text, SurnameBox.Text, (Gender)GenderBox.SelectedIndex, DatePicker.SelectedDate?.DateTime ?? DateTime.Now, PhoneBox.Text, EmailBox.Text, PasswordBox.Text);
+        var teacher = new Teacher(NameBox.Text, SurnameBox.Text, (Gender)GenderBox.SelectedIndex, DatePicker.SelectedDate?.DateTime ?? DateTime.Now, 
+            PhoneBox.Text, EmailBox.Text, PasswordBox.Text, LanguageBox.Text, (LanguageLevel)LanguageLevelBox.SelectedIndex, DateTime.Now);
         _teacherService.CreateTeacher(teacher);
-
         Close();
     }
 

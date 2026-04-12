@@ -7,7 +7,7 @@
     <StackPanel Margin="12" Spacing="8">
         <TextBox x:Name="NameBox" Watermark="Ime"></TextBox>
         <TextBox x:Name="SurnameBox" Watermark="Prezime"></TextBox>
-        <ComboBox x:Name="GenderBox">
+        <ComboBox x:Name="GenderBox"> 
             <ComboBoxItem Content="Male"></ComboBoxItem>
             <ComboBoxItem Content="Female"></ComboBoxItem>
             <ComboBoxItem Content="Other"></ComboBoxItem>
@@ -16,6 +16,15 @@
         <TextBox x:Name="PhoneBox" Watermark="Telefon"></TextBox>
         <TextBox x:Name="EmailBox" Watermark="Email"></TextBox>
         <TextBox x:Name="PasswordBox" Watermark="Lozinka"></TextBox>
+        <TextBox x:Name="LanguageBox" Watermark="Jezici"></TextBox>
+        <ComboBox x:Name="LanguageLevelBox">
+            <ComboBoxItem Content="A1"></ComboBoxItem>
+            <ComboBoxItem Content="A2"></ComboBoxItem>
+            <ComboBoxItem Content="B1"></ComboBoxItem>
+            <ComboBoxItem Content="B2"></ComboBoxItem>
+            <ComboBoxItem Content="C1"></ComboBoxItem>
+            <ComboBoxItem Content="C2"></ComboBoxItem>
+        </ComboBox>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
             <Button Content="Dodaj predavaca" Click="AddItem_Click" Width="200"></Button>
             <Button Content="Nazad" Click="Back_Click" Width="200"></Button>

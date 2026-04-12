@@ -16,4 +16,4 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id) VALUES (2), (4), (7), (10);
+INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'German', 'B2', '2026-03-03'), (4, 'Italian', 'C1', '2026-02-02'), (7, 'French', 'A2', '2026-01-01'), (10, 'French', 'A2', '2025-12-12');
