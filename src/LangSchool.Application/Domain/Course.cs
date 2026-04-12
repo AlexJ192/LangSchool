@@ -39,4 +39,26 @@ public class Course
     {
         return new Course(id, teacherId, language, languageLevel, durationInWeeks, classDays,startDate, isOnline, maxStudents, status);
     }
+
+    public void SetId(long id)
+    {
+        if (Id != 0)
+        {
+            throw new InvalidOperationException("Course already has an id");
+        }
+
+        if (id <=0)
+        {
+            throw new ArgumentException("Id must be positive");
+        }
+
+        Id = id;
+    }
+
+    public static Course CreateNew(long teacherId, string language, LanguageLevel languageLevel,
+        int durationInWeeks, ClassDays classDays,
+        DateOnly startDate, bool isOnline, int? maxStudents)
+    {
+        return new Course(0,teacherId, language, languageLevel, durationInWeeks, classDays, startDate,isOnline, maxStudents,CourseStatus.Scheduled);
+    }
 }

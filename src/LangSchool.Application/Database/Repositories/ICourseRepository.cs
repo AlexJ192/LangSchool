@@ -6,6 +6,7 @@ public interface ICourseRepository
     long Insert(Course course);
     bool Update(Course course);
     bool Delete(long courseId);
+    bool Cancel(long courseId);
     Course? FindById(long id);
     List<Course> FindByTeacherId(long teacherId);
     int GetTotalClassroomCount();

@@ -79,6 +79,17 @@ public class CourseDbRepository : ICourseRepository
         return rowsDeleted>0;
     }
 
+    public bool Cancel(long courseId)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE courses SET status= @status WHERE id=@id";
+        AddParameter(command,"@status",(int)CourseStatus.Cancelled);
+        AddParameter(command,"@id",courseId);
+        int rowsCancelled = command.ExecuteNonQuery();
+        return rowsCancelled > 0;
+    }
+
     public int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
