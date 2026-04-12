@@ -28,7 +28,7 @@ CREATE TABLE courses(
     start_date DATE NOT NULL,
     is_online BOOLEAN NOT NULL ,
     max_students INT, --null value stands for unlimited in online classes
-    status INT NOT NULL DEFAULT 0 --0-schedued,1-active,2-finished,3-cancelled
+    status INT NOT NULL DEFAULT 0 --0-scheduled,1-active,2-finished,3-cancelled
 );
 
 CREATE INDEX index_courses_teacher_id ON courses(teacher_id);
