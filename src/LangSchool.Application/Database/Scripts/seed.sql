@@ -8,6 +8,8 @@ INSERT INTO users (username, password, name, surname, birthday) VALUES
 ('nikola', 'nikola123', 'Nikola', 'Nikolić', '1997-12-18'),
 ('ivana', 'ivana123', 'Ivana', 'Ivanović', '2001-09-05');
 
+-- after inserting data in the table look what id-s have been given to the users
+-- and change them in the two querys below 
 INSERT INTO posts (title, content, created_at, user_id) VALUES
 ( 'Moj prvi post', 'Ovo je moj prvi post na platformi!', '2024-01-15 10:30:00', 1),
 ( 'Zanimljiv dan', 'Danas sam imao vrlo zanimljiv dan na fakultetu.', '2024-01-17 09:15:00', 1),
@@ -29,3 +31,9 @@ INSERT INTO posts (title, content, created_at, user_id) VALUES
 ( 'Putovanje', 'Planiram putovanje na more.', '2024-01-24 12:00:00', 7),
 ( 'Film', 'Pogledala sam odličan film sinoć.', '2024-01-22 20:00:00', 8),
 ( 'Trening', 'Redovno treniram u teretani.', '2024-01-25 06:30:00', 8);
+
+INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
+    (5, 'Student', 2, FALSE),
+    (6, 'Osnovna skola', 0, FALSE),
+    (7, 'Master studije', 1, FALSE),
+    (8, 'Student', 1, FALSE);
