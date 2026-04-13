@@ -5,12 +5,32 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class TeacherDbRepository : ITeacherRepository
 {
+    public Teacher? GetById(long id)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.id = @id AND users.role = @role";
+
+        AddParameter(command, "@id", id);
+        AddParameter(command, "@role", (int)Role.Teacher);
+
+        using IDataReader reader = command.ExecuteReader();
+        if (!reader.Read()) 
+            return null;
+        
+        LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
+        
+        return new Teacher(Convert.ToInt32(reader["id"]), reader["name"].ToString(),reader["surname"].ToString(),
+            (Gender)Convert.ToInt32(reader["gender"]), ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(),
+            reader["email"].ToString(), reader["password"].ToString(), reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
+    }
     public Teacher? GetByEmail(string email)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users LEFT JOIN teachers ON users.id = teachers.id WHERE users.email = @email AND users.role = @role";
+        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.email = @email AND users.role = @role";
 
         AddParameter(command, "@email", email);
         AddParameter(command, "@role", (int)Role.Teacher);
@@ -22,8 +42,8 @@ public class TeacherDbRepository : ITeacherRepository
         LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
         
         return new Teacher(Convert.ToInt32(reader["id"]), reader["name"].ToString(),reader["surname"].ToString(),
-            (Gender)Convert.ToInt32(reader["gender"]), Convert.ToDateTime(reader["birthday"]), reader["phone_number"].ToString(),
-            reader["email"].ToString(), reader["password"].ToString(), reader["language"].ToString(), languageLevel, Convert.ToDateTime(reader["date_added"]));
+            (Gender)Convert.ToInt32(reader["gender"]), ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(),
+            reader["email"].ToString(), reader["password"].ToString(), reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
     }
 
     public void Add(Teacher teacher)
@@ -62,6 +82,7 @@ public class TeacherDbRepository : ITeacherRepository
         IDbCommand userCommand = connection.CreateCommand();
         userCommand.CommandText = "UPDATE users SET name = @name, surname = @surname, gender = @gender, birthday = @birthday, phone_number = @phone_number, email = @email, password = @password,  role = @role WHERE id = @id";
         
+        AddParameter(userCommand, "@id", teacher.Id);
         AddParameter(userCommand, "@name", teacher.Name);
         AddParameter(userCommand, "@surname", teacher.Surname);
         AddParameter(userCommand, "@gender", (int)teacher.Gender);
@@ -78,7 +99,7 @@ public class TeacherDbRepository : ITeacherRepository
         
         AddParameter(teacherCommand, "@id", teacher.Id);
         AddParameter(teacherCommand, "@language", teacher.Language);
-        AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel);
+        AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel.ToString());
 
         teacherCommand.ExecuteNonQuery();
     }
@@ -98,6 +119,43 @@ public class TeacherDbRepository : ITeacherRepository
         
         AddParameter(userCommand, "@id", teacher.Id);
         userCommand.ExecuteNonQuery();
+    }
+    
+    public List<Teacher> GetAllTeachers()
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+    
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.role = @role";
+        AddParameter(command, "@role", (int)Role.Teacher);
+
+        List<Teacher> teachers = new List<Teacher>();
+    
+        using IDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
+        
+            Teacher teacher = new Teacher(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]), 
+                ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(), 
+                reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
+            teachers.Add(teacher);
+        }
+        return teachers;
+    }
+
+    private DateTime ConvertToDateTime(object value)
+    {
+        if (value == null || value == DBNull.Value)
+            return DateTime.MinValue;
+    
+        if (value is DateOnly dateOnly)
+            return dateOnly.ToDateTime(TimeOnly.MinValue);
+    
+        if (value is DateTime dateTime)
+            return dateTime;
+    
+        return Convert.ToDateTime(value);
     }
     
     private static void AddParameter(IDbCommand command, string name, object value)

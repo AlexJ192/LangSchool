@@ -25,6 +25,9 @@
             <ComboBoxItem Content="C1"></ComboBoxItem>
             <ComboBoxItem Content="C2"></ComboBoxItem>
         </ComboBox>
+        
+        <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap"/>
+        
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
             <Button Content="Dodaj predavaca" Click="AddItem_Click" Width="200"></Button>
             <Button Content="Nazad" Click="Back_Click" Width="200"></Button>

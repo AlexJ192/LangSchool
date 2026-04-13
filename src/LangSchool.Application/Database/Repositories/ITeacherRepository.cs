@@ -4,8 +4,10 @@ namespace LangSchool.Application.Database.Repositories;
 
 public interface ITeacherRepository
 {
+    Teacher? GetById(long id);
     Teacher? GetByEmail(string email);
     void Add(Teacher teacher);
     void Update(Teacher teacher);
     void Delete(Teacher teacher);
+    List<Teacher> GetAllTeachers();
 }

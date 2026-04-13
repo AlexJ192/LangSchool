@@ -10,10 +10,15 @@ public partial class DirectorHomeWindow : HomeWindow
         InitializeComponent();
     }
     
-    private void CreateTeacher_Click(object? sender, RoutedEventArgs e)
+    private async void CreateTeacher_Click(object? sender, RoutedEventArgs e)
     {
-        var createTeacher = new CreateTeacherHomeWindow();
-        createTeacher.Show(); 
-        this.Hide();
+        CreateTeacherHomeWindow teacher = new CreateTeacherHomeWindow();
+        await teacher.ShowDialog(this);
+    }
+    
+    private async void UpdateTeacher_Click(object? sender, RoutedEventArgs e)
+    {
+        UpdateTeacherHomeWindow teacher = new UpdateTeacherHomeWindow();
+        await teacher.ShowDialog(this);
     }
 }
