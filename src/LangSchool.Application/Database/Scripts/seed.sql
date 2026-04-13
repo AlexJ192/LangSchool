@@ -17,3 +17,11 @@ INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
 -- Seed data for teachers table (role = 1)
 INSERT INTO teachers (id) VALUES (2), (4), (7), (10);
+
+-- Seed data for courses table
+INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
+(2,'German','B2',6,1|4,'2026-04-16',true,NULL,0),
+(4,'Italian','C1',8,2|8|16,'2026-05-02',false,15,0),
+(7,'French','A2',4,2|32,'2026-06-05',false,30,0);
+
+INSERT INTO config(classroom_count) VALUES (2);

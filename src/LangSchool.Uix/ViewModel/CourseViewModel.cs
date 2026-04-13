@@ -1,0 +1,57 @@
+using LangSchool.Application.Domain;
+
+namespace LangSchool.Uix.Views;
+
+public class CourseViewModel
+{
+    private readonly Course _course;
+
+    public CourseViewModel(Course course)
+    {
+        _course = course;
+    }
+    public long Id => _course.Id;
+    public string Language => _course.Language;
+
+    public string LanguageLevel => _course.LanguageLevel switch
+    {
+        Application.Domain.LanguageLevel.A1 => "A1",
+        Application.Domain.LanguageLevel.A2 => "A2",
+        Application.Domain.LanguageLevel.B1 => "B1",
+        Application.Domain.LanguageLevel.B2 => "B2",
+        Application.Domain.LanguageLevel.C1 => "C1",
+        Application.Domain.LanguageLevel.C2 => "C2",
+        _ => _course.LanguageLevel.ToString()
+    };
+    public int DurationInWeeks => _course.DurationInWeeks;
+    public bool CanBeUpdated => _course.CanBeUpdated;
+
+    public string StartDateDisplay=> _course.StartDate.ToString("dd.MM.yyyy");
+    public string DaysDisplay => FormatClassDays(_course.ClassDays);
+    public string OnlineDisplay => _course.IsOnline ? "Da" : "Ne";
+    public string MaxStudentsDisplay => _course.IsOnline ? "-" : (_course.MaxStudents?.ToString() ?? "-");
+
+    public string StatusDisplay => _course.Status switch
+    {
+        CourseStatus.Scheduled => "Zakazano",
+        CourseStatus.Active => "Aktivno",
+        CourseStatus.Finished => "Završeno",
+        CourseStatus.Cancelled => "Otkazano",
+        _ => "Neodređeno"
+    };
+
+    private static string FormatClassDays(ClassDays days)
+    {
+        var dayLabels = new List<string>();
+        if (days.HasFlag(ClassDays.Monday)) dayLabels.Add("Ponedeljak");
+        if (days.HasFlag(ClassDays.Tuesday)) dayLabels.Add("Utorak");
+        if(days.HasFlag(ClassDays.Wednesday)) dayLabels.Add("Sreda");
+        if (days.HasFlag(ClassDays.Thursday)) dayLabels.Add("Četvrtak");
+        if (days.HasFlag(ClassDays.Friday)) dayLabels.Add("Petak");
+        if (days.HasFlag(ClassDays.Saturday)) dayLabels.Add("Subota");
+        if(days.HasFlag(ClassDays.Sunday)) dayLabels.Add("Nedelja");
+        return dayLabels.Count==0 ? "-" : string.Join(", ", dayLabels);
+        
+        
+    }
+}
