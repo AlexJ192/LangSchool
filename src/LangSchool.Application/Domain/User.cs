@@ -8,9 +8,11 @@ public class User
     public string Name { get; private set; }
     public string Surname { get; private set; }
     public DateTime BirthDay { get; private set; }
+    public string Gender { get; private set; }
+    public string PhoneNumber { get; private set; }
     public List<Post>? Posts { get; private set; }
 
-    public User(long id, string username, string password, string name, string surname, DateTime birthDay)
+    public User(long id, string username, string password, string name, string surname, DateTime birthDay, string gender, string phoneNumber)
     {
         Id = id;
         Username = username;
@@ -18,16 +20,20 @@ public class User
         Name = name;
         Surname = surname;
         BirthDay = birthDay;
+        Gender = gender;
+        PhoneNumber = phoneNumber;
         Posts = null;
     }
     
-    public User(string username, string password, string name, string surname, DateTime birthDay)
+    public User(string username, string password, string name, string surname, DateTime birthDay, string gender, string phoneNumber)
     {
         Username = username;
         Password = password;
         Name = name;
         Surname = surname;
         BirthDay = birthDay;
+        Gender = gender;
+        PhoneNumber = phoneNumber;
         Posts = null;
     }
 

@@ -16,7 +16,7 @@ public class UserDbRepository : Subject
         IDbCommand command = connection.CreateCommand();
         command.CommandText = @"
             INSERT INTO users (username, password, name, surname, birthday)
-            VALUES (@usesrname, @password, @name, @surname, @birthday)
+            VALUES (@username, @password, @name, @surname, @birthday)
             RETURNING id";
         
         IDbDataParameter usernameParam = command.CreateParameter();
@@ -46,7 +46,7 @@ public class UserDbRepository : Subject
 
         long id = Convert.ToInt64(command.ExecuteScalar());
 
-        User createdUser = new User(id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay);
+        User createdUser = new User(id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
 
         NotifyObservers();
 
@@ -124,8 +124,10 @@ public class UserDbRepository : Subject
                 string name = reader.GetString(3);
                 string surname = reader.GetString(4);
                 DateTime birthday = reader.GetDateTime(5);
+                string gender = reader.GetString(5);
+                string phoneNumber = reader.GetString(6);
 
-                user = new User(id, username, password, name, surname, birthday);
+                user = new User(id, username, password, name, surname, birthday, gender, phoneNumber);
             }
 
             // IsDBNull proverava da li je vrednost NULL u bazi

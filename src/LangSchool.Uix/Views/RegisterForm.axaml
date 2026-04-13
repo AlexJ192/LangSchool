@@ -28,63 +28,61 @@
 
         <Grid Grid.Row="0">
             <StackPanel Margin = "40">
+                <TextBlock Text="Ime" Margin="0,15,0,5"/>
+                <TextBox Name="FirstNameBox" Padding="5" Margin="0,10,0,25"/>
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="NameErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Ime" Margin="0,15,0,5"/>
-                <TextBox Name="FirstNameBox" Padding="5" Margin="0,10,0,25"/>
                 
+                <TextBlock Text="Prezime" Margin="0,5,0,5"/>
+                <TextBox Name="LastNameBox" Padding="5" Margin="0,10,0,25"/>
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="SurnameErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Prezime" Margin="0,5,0,5"/>
-                <TextBox Name="LastNameBox" Padding="5" Margin="0,10,0,25"/>
                 
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="GenderErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
                 <TextBlock Text="Pol" Margin="0,5,0,5"/>
                 <ComboBox Name="GenderBox" Padding="5" Margin="0,10,0,25">
                     <ComboBoxItem Content="Muski"/>
                     <ComboBoxItem Content="Zenski"/>
                     <ComboBoxItem Content="Drugo"/>
                 </ComboBox>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="GenderErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
                 
+                <TextBlock Text="Datum rodjenja" Margin="0,5,0,5"/>
+                <DatePicker Name="BirthDatePicker" Padding="5" Margin="0,10,0,25"
+                            MinYear="1900-01-01" MaxYear="{x:Static system:DateTimeOffset.Now}" />
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="BirthDayErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Datum rodjenja" Margin="0,5,0,5"/>
-                <DatePicker Name="BirthDatePicker" Padding="5" Margin="0,10,0,25"
-                            MinYear="1900-01-01" MaxYear="{x:Static system:DateTimeOffset.Now}" 
-                            DayFormat="ddd dd"/>
                 
+                <TextBlock Text="Broj telefona" Margin="0,5,0,5"/>
+                <TextBox Name="PhoneBox" Padding="5" Margin="0,10,0,25"/>
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="PhoneErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Broj telefona" Margin="0,5,0,5"/>
-                <TextBox Name="PhoneBox" Padding="5" Margin="0,10,0,25"/>
                 
+                <TextBlock Text="Korisnicko ime" Margin="0,5,0,5"
+                           TextWrapping="Wrap" IsVisible="False"/>
+                <TextBox Name="UsernameBox" Padding="5" Margin="0,10,0,25"
+                         TextWrapping="Wrap" IsVisible="False"/>
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="UsernameErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Korisnicko ime" Margin="0,5,0,5"/>
-                <TextBox Name="UsernameBox" Padding="5" Margin="0,10,0,25"/>
                 
+                <TextBlock Text="Email" Margin="0,5,0,5"/>
+                <TextBox Name="EmailBox" Padding="5" Margin="0,10,0,25"/>
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EmailErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Email" Margin="0,5,0,5"/>
-                <TextBox Name="EmailBox" Padding="5" Margin="0,10,0,25"/>
                 
+                <TextBlock Text="Sifra" Margin="0,5,0,5"/>
+                <TextBox Name="PasswordBox" PasswordChar="*" Padding="5" Margin="0,10,0,25"/>
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="PasswordErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Sifra" Margin="0,5,0,5"/>
-                <TextBox Name="PasswordBox" PasswordChar="*" Padding="5" Margin="0,10,0,25"/>
                 
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EducationErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
                 <TextBlock Text="Strucna sprema" Margin="0,5,0,5"/>
                 <ComboBox Name="EducationBox" Padding="5" Margin="0,10,0,25" >
                     <ComboBoxItem Content="Osnovna skola"/>
@@ -94,6 +92,9 @@
                     <ComboBoxItem Content="Master"/>
                     <ComboBoxItem Content="Doktorat"/>
                 </ComboBox>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EducationErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
             </StackPanel>
         </Grid>
     </Grid>
