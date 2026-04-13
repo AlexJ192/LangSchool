@@ -1,15 +1,13 @@
-INSERT INTO users (username, password, name, surname, birthday) VALUES
-('marko', 'marko123', 'Marko', 'Marković', '2000-05-15'),
-('ana', 'ana123', 'Ana', 'Anić', '1998-08-22'),
-('petar', 'petar123', 'Petar', 'Petrović', '2001-03-10'),
-('jovana', 'jovana123', 'Jovana', 'Jovanović', '1999-11-30'),
-('stefan', 'stefan123', 'Stefan', 'Stefanović', '2002-01-25'),
-('milica', 'milica123', 'Milica', 'Milić', '2000-07-08'),
-('nikola', 'nikola123', 'Nikola', 'Nikolić', '1997-12-18'),
-('ivana', 'ivana123', 'Ivana', 'Ivanović', '2001-09-05');
-
--- after inserting data in the table look what id-s have been given to the users
--- and change them in the two querys below 
+INSERT INTO users (username, password, name, surname, birthday, gender, phone_number) VALUES
+('marko', 'marko123', 'Marko', 'Marković', '2000-05-15', 'Muski', '06012345678'),
+('ana', 'ana123', 'Ana', 'Anić', '1998-08-22', 'Zenski', '06012345679'),
+('petar', 'petar123', 'Petar', 'Petrović', '2001-03-10', 'Muski', '06012345670'),
+('jovana', 'jovana123', 'Jovana', 'Jovanović', '1999-11-30', 'Muski', '06012345671'),
+('stefan', 'stefan123', 'Stefan', 'Stefanović', '2002-01-25', 'Muski', '06012345672'),
+('milica', 'milica123', 'Milica', 'Milić', '2000-07-08', 'Zenski', '06012345673'),
+('nikola', 'nikola123', 'Nikola', 'Nikolić', '1997-12-18', 'Muski', '06012345674'),
+('ivana', 'ivana123', 'Ivana', 'Ivanović', '2001-09-05', 'Muski', '06012345675');
+ 
 INSERT INTO posts (title, content, created_at, user_id) VALUES
 ( 'Moj prvi post', 'Ovo je moj prvi post na platformi!', '2024-01-15 10:30:00', 1),
 ( 'Zanimljiv dan', 'Danas sam imao vrlo zanimljiv dan na fakultetu.', '2024-01-17 09:15:00', 1),
