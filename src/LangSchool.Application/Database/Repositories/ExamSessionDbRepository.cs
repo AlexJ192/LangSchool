@@ -62,7 +62,7 @@ public class ExamSessionRepository
 
         AddParameter(command, "@teacherId", examSession.TeacherId);
         AddParameter(command, "@language", examSession.Language);
-        AddParameter(command, "@languageLevel", examSession.LanguageLevel);
+        AddParameter(command, "@languageLevel", examSession.LanguageLevel.ToString());
         AddParameter(command, "@examDate", examSession.ExamDate);
         AddParameter(command, "@maxStudents", examSession.MaxStudents);
         AddParameter(command, "@status", (int)examSession.Status);
@@ -95,7 +95,7 @@ public class ExamSessionRepository
         AddParameter(command, "@id", examSession.Id);
         AddParameter(command, "@teacherId", examSession.TeacherId);
         AddParameter(command, "@language", examSession.Language);
-        AddParameter(command, "@languageLevel", examSession.LanguageLevel);
+        AddParameter(command, "@languageLevel", examSession.LanguageLevel.ToString());
         AddParameter(command, "@examDate", examSession.ExamDate);
         AddParameter(command, "@maxStudents", examSession.MaxStudents);
         AddParameter(command, "@status", (int)examSession.Status);
@@ -131,7 +131,7 @@ public class ExamSessionRepository
             id: Convert.ToInt64(row["id"]),
             teacherId: Convert.ToInt64(row["teacher_id"]),
             language: Convert.ToString(row["language"])!,
-            languageLevel: Convert.ToString(row["language_level"])!,
+            languageLevel: Enum.Parse<LanguageLevel>(Convert.ToString(row["language_level"])!),
             examDate: Convert.ToDateTime(row["exam_date"]),
             maxStudents: Convert.ToInt32(row["max_students"]),
             status: (ExamSessionStatus)Convert.ToInt32(row["status"]));
