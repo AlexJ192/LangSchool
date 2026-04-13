@@ -21,4 +21,10 @@ public partial class DirectorHomeWindow : HomeWindow
         UpdateTeacherHomeWindow teacher = new UpdateTeacherHomeWindow();
         await teacher.ShowDialog(this);
     }
+    
+    private async void DeleteTeacher_Click(object? sender, RoutedEventArgs e)
+    {
+        DeleteTeacherHomeWindow teacher = new DeleteTeacherHomeWindow();
+        await teacher.ShowDialog(this);
+    }
 }

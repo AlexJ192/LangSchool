@@ -32,7 +32,8 @@
                         Click="UpdateTeacher_Click"/> 
                 <Button Content="Obrisi predavaca"
                         Width="200"
-                        Height="40"/> 
+                        Height="40"
+                        Click="DeleteTeacher_Click"/> 
             </StackPanel>
             </Grid>
         

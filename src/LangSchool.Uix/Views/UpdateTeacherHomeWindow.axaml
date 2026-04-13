@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.UpdateTeacherHomeWindow"
-        Title="Izmeni predavaca" Height="600" Width="1000"
+        Title="Izmena predavaca" Height="600" Width="1000"
         WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>

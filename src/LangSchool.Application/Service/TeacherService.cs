@@ -68,8 +68,15 @@ public class TeacherService
     }
 
     public void DeleteTeacher(Teacher teacher)
-    { 
-        _teacherRepository.Delete(teacher);
+    {
+        bool hasActiveCourse = _teacherRepository.HasActiveCourse(teacher);
+        bool hasExamSessions = _teacherRepository.HasExamCourse(teacher);
+        if (!hasActiveCourse  && !hasExamSessions)
+            _teacherRepository.Delete(teacher);
+        else if(hasActiveCourse)
+            throw new Exception("Predavac ima bar jedan aktivan kurs! Ne mozete ga obrisati!");
+        else if(hasExamSessions)
+            throw new Exception("Predavac ima termin ispita! Ne mozete ga obrisati!");
     }
 
     public List<Teacher> GetAllTeachers()

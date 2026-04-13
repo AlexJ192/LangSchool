@@ -144,6 +144,28 @@ public class TeacherDbRepository : ITeacherRepository
         return teachers;
     }
 
+    public bool HasActiveCourse(Teacher teacher)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT COUNT(*) FROM teachers INNER JOIN courses ON teachers.id = courses.teacher_id WHERE teachers.id = @id AND start_date > CURRENT_DATE";
+        AddParameter(command, "@id", teacher.Id);
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+
+    public bool HasExamCourse(Teacher teacher)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT COUNT(*) FROM teachers INNER JOIN exam_sessions ON teachers.id = exam_sessions.teacher_id WHERE teachers.id = @id AND exam_datetime > NOW()";
+        AddParameter(command, "@id", teacher.Id);
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+
     private DateTime ConvertToDateTime(object value)
     {
         if (value == null || value == DBNull.Value)
