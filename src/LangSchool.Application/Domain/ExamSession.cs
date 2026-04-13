@@ -35,4 +35,6 @@ public class ExamSession
         MaxStudents = maxStudents;
         Status = status;
     }
+
+    public bool isCancelled() => Status == ExamSessionStatus.Cancelled;
 }

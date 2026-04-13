@@ -125,7 +125,7 @@ public class ExamSessionRepository
         }
     }
 
-    public bool HasOverlapingSessions(DateTime start, DateTime end)
+    public bool HasOverlappingSessions(DateTime start, DateTime end, long? excludeSessionId = null)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
@@ -138,6 +138,12 @@ public class ExamSessionRepository
                               """;
         AddParameter(command, "@start", start);
         AddParameter(command, "@end", end);
+
+        if (excludeSessionId.HasValue)
+        {
+            command.CommandText += " AND id != @excludeSessionId";
+            AddParameter(command, "@excludeSessionId", excludeSessionId.Value);
+        }
 
         object? result = command.ExecuteScalar();
         if (result is null || result == DBNull.Value)
