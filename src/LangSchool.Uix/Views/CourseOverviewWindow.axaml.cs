@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 
 namespace LangSchool.Uix.Views;
@@ -24,12 +25,13 @@ public partial class CourseOverviewWindow : Window
     {
         LoadCourses();
     }
-    private void LoadCourses()
+    private void LoadCourses(string? languageFilter=null, LanguageLevel? levelFilter=null, DateOnly? start=null,DateOnly? end=null, int? durationFilter=null,bool? isOnlineFilter=null)
     {
         try
         {
             var allCourses = _courseService.FindCourseByTeacher(_teacherId);
-            CoursesDataGrid.ItemsSource = allCourses.Select(c => new CourseViewModel(c)).ToList();
+            var filtered=FilterCourses(allCourses,languageFilter,levelFilter,start,end,durationFilter,isOnlineFilter);
+            CoursesDataGrid.ItemsSource = filtered.Select(c => new CourseViewModel(c)).ToList();
             ClearSelection();
         }
         catch(Exception exception)
@@ -37,6 +39,26 @@ public partial class CourseOverviewWindow : Window
             ErrorDialog.ShowError(this,$"Greška pri učitavanju kurseva: {exception.Message}");
         }
         
+    }
+
+    private static List<Course> FilterCourses(IEnumerable<Course> courses, string? languageFilter,
+        LanguageLevel? levelFilter, DateOnly? startDate, DateOnly? endDate, int? durationFilter, bool? isOnlineFilter)
+    {
+        var filteringResult = courses;
+        if (!string.IsNullOrWhiteSpace(languageFilter))
+            filteringResult = filteringResult.Where(c => c.Language.Contains(languageFilter, StringComparison.OrdinalIgnoreCase));
+        
+        if(levelFilter.HasValue)
+            filteringResult=filteringResult.Where(c=>c.LanguageLevel==levelFilter);
+        if(startDate.HasValue)
+            filteringResult = filteringResult.Where(c=>c.StartDate>=startDate);
+        if(endDate.HasValue)
+            filteringResult = filteringResult.Where(c=>c.StartDate<=endDate);
+        if (durationFilter.HasValue && durationFilter > 0)
+            filteringResult = filteringResult.Where(c => c.DurationInWeeks == durationFilter);
+        if(isOnlineFilter.HasValue)
+            filteringResult = filteringResult.Where(c=>c.IsOnline == isOnlineFilter);
+        return filteringResult.ToList();
     }
 
     private void ClearSelection()
@@ -102,5 +124,40 @@ public partial class CourseOverviewWindow : Window
         {
             ErrorDialog.ShowError(this,exception.Message);
         }
+    }
+
+    private void SearchCourseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        string? language = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? null : LanguageFilterBox.Text.Trim();
+        LanguageLevel? level = null;
+        if (LevelFilterComboBox.SelectedItem is ComboBoxItem selectedLevel)
+        {
+            level=Enum.Parse<LanguageLevel>(selectedLevel.Content!.ToString()!);
+        }
+
+        DateOnly? startDate = StartDateFromPicker.SelectedDate.HasValue
+            ? DateOnly.FromDateTime(StartDateFromPicker.SelectedDate.Value.DateTime) : null;
+        DateOnly? endDate = StartDateToPicker.SelectedDate.HasValue
+            ? DateOnly.FromDateTime(StartDateToPicker.SelectedDate.Value.DateTime)
+            : null;
+        int? duration = (DurationFilterInput.Value == null || DurationFilterInput.Value == 0)
+            ? null : (int)DurationFilterInput.Value;
+        bool? isOnline = null;
+        if(OnlineFilterComboBox.SelectedItem is ComboBoxItem selectedOnline)
+        {
+            isOnline = selectedOnline.Content!.ToString() == "Online";
+        }
+        LoadCourses(language,level,startDate,endDate,duration,isOnline);
+    }
+
+    private void ResetCourseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        LanguageFilterBox.Text = null;
+        LevelFilterComboBox.SelectedItem = null;
+        StartDateFromPicker.SelectedDate = null;
+        StartDateToPicker.SelectedDate = null;
+        DurationFilterInput.Value = 0;
+        OnlineFilterComboBox.SelectedItem = null;
+        LoadCourses();
     }
 }
