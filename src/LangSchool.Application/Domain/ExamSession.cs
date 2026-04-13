@@ -14,7 +14,7 @@ public class ExamSession
     public long TeacherId { get; private set; }
     public string Language { get; private set; }
     public LanguageLevel LanguageLevel { get; private set; }
-    public DateTime ExamDate { get; private set; }
+    public DateTime ExamDateTime { get; private set; }
     public int MaxStudents { get; private set; }
     public ExamSessionStatus Status { get; private set; }
 
@@ -23,7 +23,7 @@ public class ExamSession
         long teacherId,
         string language,
         LanguageLevel languageLevel,
-        DateTime examDate,
+        DateTime examDateTime,
         int maxStudents,
         ExamSessionStatus status = ExamSessionStatus.Scheduled)
     {
@@ -31,7 +31,7 @@ public class ExamSession
         TeacherId = teacherId;
         Language = language;
         LanguageLevel = languageLevel;
-        ExamDate = examDate;
+        ExamDateTime = examDateTime;
         MaxStudents = maxStudents;
         Status = status;
     }

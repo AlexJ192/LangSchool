@@ -55,15 +55,15 @@ public class ExamSessionRepository
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
-                              INSERT INTO exam_sessions (teacher_id, language, language_level, exam_date, max_students, status)
-                              VALUES (@teacherId, @language, @languageLevel, @examDate, @maxStudents, @status)
+                              INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status)
+                              VALUES (@teacherId, @language, @languageLevel, @examDateTime, @maxStudents, @status)
                               RETURNING id
                               """;
 
         AddParameter(command, "@teacherId", examSession.TeacherId);
         AddParameter(command, "@language", examSession.Language);
         AddParameter(command, "@languageLevel", examSession.LanguageLevel.ToString());
-        AddParameter(command, "@examDate", examSession.ExamDate);
+        AddParameter(command, "@examDateTime", examSession.ExamDateTime);
         AddParameter(command, "@maxStudents", examSession.MaxStudents);
         AddParameter(command, "@status", (int)examSession.Status);
 
@@ -86,7 +86,7 @@ public class ExamSessionRepository
                               SET teacher_id = @teacherId,
                                   language = @language,
                                   language_level = @languageLevel,
-                                  exam_date = @examDate,
+                                  exam_datetime = @examDateTime,
                                   max_students = @maxStudents,
                                   status = @status
                               WHERE id = @id
@@ -96,7 +96,7 @@ public class ExamSessionRepository
         AddParameter(command, "@teacherId", examSession.TeacherId);
         AddParameter(command, "@language", examSession.Language);
         AddParameter(command, "@languageLevel", examSession.LanguageLevel.ToString());
-        AddParameter(command, "@examDate", examSession.ExamDate);
+        AddParameter(command, "@examDateTime", examSession.ExamDateTime);
         AddParameter(command, "@maxStudents", examSession.MaxStudents);
         AddParameter(command, "@status", (int)examSession.Status);
 
@@ -132,7 +132,7 @@ public class ExamSessionRepository
             teacherId: Convert.ToInt64(row["teacher_id"]),
             language: Convert.ToString(row["language"])!,
             languageLevel: Enum.Parse<LanguageLevel>(Convert.ToString(row["language_level"])!),
-            examDate: Convert.ToDateTime(row["exam_date"]),
+            examDateTime: Convert.ToDateTime(row["exam_datetime"]),
             maxStudents: Convert.ToInt32(row["max_students"]),
             status: (ExamSessionStatus)Convert.ToInt32(row["status"]));
     }
