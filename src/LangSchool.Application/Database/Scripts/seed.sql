@@ -1,4 +1,4 @@
--- Seed data for users table
+-- Početni podaci za tabelu users
 INSERT INTO users (name, surname, gender, birthday, phone_number, email, password, role) VALUES
 ('Marko', 'Marković', 0, '2000-05-15', '+381-60-1234567', 'marko@example.com', 'marko123', 0),
 ('Ana', 'Anić', 1, '1998-08-22', '+381-60-1234568', 'ana@example.com', 'ana123', 1),
@@ -12,20 +12,20 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 ('Teacher', 'Test', 1, '1995-01-01', '+381-60-1234577', 'teacher@example.com', 'teacher123', 1),
 ('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2);
 
--- Seed data for students table (role = 0)
+-- Početni podaci za tabelu students (role = 0)
 INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
--- Seed data for teachers table (role = 1)
+-- Početni podaci za tabelu teachers (role = 1)
 INSERT INTO teachers (id) VALUES (2), (4), (7), (10);
 
--- Seed data for exam_sessions table
+-- Početni podaci za tabelu exam_sessions
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
-(2, 'English', 'A2', '2026-05-10 10:00:00', 25, 0),
-(4, 'German', 'B1', '2026-05-17 12:00:00', 20, 0),
-(7, 'Spanish', 'A1', '2026-05-24 09:30:00', 18, 0),
-(10, 'French', 'B2', '2026-06-07 11:00:00', 16, 0),
-(2, 'Italian', 'A2', '2026-06-14 14:00:00', 15, 0),
-(4, 'English', 'C1', '2026-04-01 13:00:00', 12, 2),
-(7, 'German', 'A1', '2026-03-15 08:30:00', 20, 2),
-(10, 'Russian', 'B1', '2026-04-20 10:30:00', 14, 1),
-(2, 'Chinese', 'A1', '2026-05-03 15:00:00', 10, 3);
+(2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 0),
+(4, 'Nemački', 'B1', '2026-05-17 12:00:00', 20, 0),
+(7, 'Španski', 'A1', '2026-05-24 09:30:00', 18, 0),
+(10, 'Francuski', 'B2', '2026-06-07 11:00:00', 16, 0),
+(2, 'Italijanski', 'A2', '2026-06-14 14:00:00', 15, 0),
+(4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
+(7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
+(10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
+(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3);

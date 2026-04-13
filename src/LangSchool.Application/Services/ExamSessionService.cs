@@ -107,7 +107,7 @@ public class ExamSessionService
         var remainingTime = existingSession.ExamDateTime - DateTime.Now;
         if (remainingTime < MIN_UPDATE_NOTICE)
         {
-            throw new InvalidOperationException("Exam session can only be changed at least two weeks in advance.");
+            throw new InvalidOperationException("Ispitni termin može da se menja samo najmanje dve nedelje unapred.");
         }
     }
 
@@ -115,7 +115,7 @@ public class ExamSessionService
     {
         if (existingSession.isCancelled())
         {
-            throw new InvalidOperationException("Canceled exam session cannot be changed.");
+            throw new InvalidOperationException("Otkazani ispitni termin ne može da se menja.");
         }
     }
 
@@ -125,7 +125,7 @@ public class ExamSessionService
         var end = session.ExamDateTime + EXAM_DURATION;
         if (_sessionRepository.HasOverlappingSessions(start, end, excludeSessionId))
         {
-            throw new InvalidOperationException("The exam session overlaps with an existing session.");
+            throw new InvalidOperationException("Ispitni termin se preklapa sa postojećim terminom.");
         }
     }
 }

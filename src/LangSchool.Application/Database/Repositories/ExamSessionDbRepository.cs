@@ -20,7 +20,7 @@ public class ExamSessionRepository
         using IDataReader reader = command.ExecuteReader();
         if (!reader.Read())
         {
-            throw new InvalidOperationException($"Exam session with id {id} was not found.");
+            throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
         }
 
         return MapExamSession(reader);
@@ -70,7 +70,7 @@ public class ExamSessionRepository
         object? result = command.ExecuteScalar();
         if (result is null || result == DBNull.Value)
         {
-            throw new InvalidOperationException("Failed to insert exam session.");
+            throw new InvalidOperationException("Neuspešno čuvanje ispitnog termina.");
         }
 
         return Convert.ToInt64(result);
@@ -103,7 +103,7 @@ public class ExamSessionRepository
         int affectedRows = command.ExecuteNonQuery();
         if (affectedRows == 0)
         {
-            throw new InvalidOperationException($"Exam session with id {examSession.Id} was not found.");
+            throw new InvalidOperationException($"Ispitni termin sa ID-jem {examSession.Id} nije pronađen.");
         }
     }
 
@@ -121,7 +121,7 @@ public class ExamSessionRepository
         int affectedRows = command.ExecuteNonQuery();
         if (affectedRows == 0)
         {
-            throw new InvalidOperationException($"Exam session with id {id} was not found.");
+            throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
         }
     }
 
@@ -148,7 +148,7 @@ public class ExamSessionRepository
         object? result = command.ExecuteScalar();
         if (result is null || result == DBNull.Value)
         {
-            throw new InvalidOperationException("Failed to check for exam session overlap.");
+            throw new InvalidOperationException("Neuspešna provera preklapanja ispitnih termina.");
         }
 
         return Convert.ToInt32(result) > 0;

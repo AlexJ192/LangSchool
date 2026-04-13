@@ -32,7 +32,7 @@ public partial class LogInForm : Window
                 Role.Student => new StudentHomeWindow(userId),
                 Role.Teacher => new TeacherHomeWindow(userId),
                 Role.Director => new DirectorHomeWindow(userId),
-                _ => throw new InvalidOperationException($"Unknown role: {role}")
+                _ => throw new InvalidOperationException($"Nepoznata uloga: {role}")
             };
 
             homeWindow.Show();
