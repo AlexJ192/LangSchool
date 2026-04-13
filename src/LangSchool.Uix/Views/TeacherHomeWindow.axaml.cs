@@ -9,4 +9,10 @@ public partial class TeacherHomeWindow : HomeWindow
     {
         InitializeComponent();
     }
+
+    private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new CourseOverviewWindow(UserId);
+        await window.ShowDialog(this);
+    }
 }

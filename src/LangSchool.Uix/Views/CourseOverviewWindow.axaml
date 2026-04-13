@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LangSchool.Uix.Views"
+        xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="LangSchool.Uix.Views.CourseOverviewWindow"
+        Title="Upravljanje kursevima"
+        Height="650" MinHeight="400" Width="1300"
+        WindowStartupLocation="CenterScreen" Opened="OnWindowOpened">
+        <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="16"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="Moji kursevi" FontSize="22" FontWeight="SemiBold"/>
+            <DataGrid Grid.Row="2" x:Name="CoursesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionChanged="HandleCourseSelection" GridLinesVisibility="Horizontal" BorderThickness="1" BorderBrush="#CCCCCC">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="180"/>
+                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="70"/>
+                <DataGridTextColumn Header="Datum početka" Binding="{Binding StartDateDisplay}" Width="125"/>
+                <DataGridTextColumn Header="Trajanje u nedeljama" Binding="{Binding DurationInWeeks}" Width="160"/>
+                <DataGridTextColumn Header="Dani održavanja" Binding="{Binding DaysDisplay}" Width="*"/>
+                <DataGridTextColumn Header="Online" Binding="{Binding OnlineDisplay}" Width="80"/>
+                <DataGridTextColumn Header="Maksimalan broj učenika" Binding="{Binding MaxStudentsDisplay}" Width="200"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="115"/>
+            </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="12">
+                <Button x:Name="CreateCourseButton"
+                        Content="Kreiraj kurs"
+                        Padding="16,8"
+                        Click="CreateCourseButton_Click"/>
+
+                <Button x:Name="UpdateCourseButton"
+                        Content="Izmeni kurs"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="UpdateCourseButton_Click"/>
+
+                <Button x:Name="CancelCourseButton"
+                        Content="Otkaži kurs"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="CancelCourseButton_Click"/>
+                <Button x:Name="DeleteCourseButton"
+                        Content="Obriši kurs"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="DeleteCourseButton_OnClick"/>
+            </StackPanel>
+        </Grid>
+
+        
+</Window>

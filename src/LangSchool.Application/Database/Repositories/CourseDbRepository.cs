@@ -130,7 +130,16 @@ public class CourseDbRepository : ICourseRepository
         var languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString()!);
         var classDays = (ClassDays)Convert.ToInt32(reader["class_days"]);
         var status = (CourseStatus)Convert.ToInt32(reader["status"]);
-        var startDate = DateOnly.FromDateTime(Convert.ToDateTime(reader["start_date"]));
+        DateOnly startDate;
+        try
+        {
+            startDate = (DateOnly)reader["start_date"];
+        }
+        catch (InvalidCastException)
+        {
+            startDate = DateOnly.FromDateTime(Convert.ToDateTime(reader["start_date"]));
+        }
+        
         int? maxStudents = reader["max_students"] == DBNull.Value ? null : Convert.ToInt32(reader["max_students"]);
 
         return Course.LoadFromDatabase(

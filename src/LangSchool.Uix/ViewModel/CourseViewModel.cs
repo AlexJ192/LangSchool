@@ -12,7 +12,17 @@ public class CourseViewModel
     }
     public long Id => _course.Id;
     public string Language => _course.Language;
-    public string LanguageLevel => _course.LanguageLevel.ToString();
+
+    public string LanguageLevel => _course.LanguageLevel switch
+    {
+        Application.Domain.LanguageLevel.A1 => "A1",
+        Application.Domain.LanguageLevel.A2 => "A2",
+        Application.Domain.LanguageLevel.B1 => "B1",
+        Application.Domain.LanguageLevel.B2 => "B2",
+        Application.Domain.LanguageLevel.C1 => "C1",
+        Application.Domain.LanguageLevel.C2 => "C2",
+        _ => _course.LanguageLevel.ToString()
+    };
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
 

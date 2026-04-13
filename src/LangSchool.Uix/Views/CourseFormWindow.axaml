@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.CourseFormWindow"
+        Title="Kurs"
+        Height="900" MinHeight="700" Width="600"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="30">
+        <StackPanel Spacing="14">
+            <TextBlock Text="Strani jezik:" FontSize="14"/>
+            <TextBox x:Name="LanguageTextBox" FontSize="14" Padding="6"/>
+            <TextBlock Text="Nivo stranog jezika:" FontSize="14"/>
+            <ComboBox x:Name="LanguageLevelComboBox" FontSize="14" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="A1"/>
+                <ComboBoxItem Content="A2"/>
+                <ComboBoxItem Content="B1"/>
+                <ComboBoxItem Content="B2"/>
+                <ComboBoxItem Content="C1"/>
+                <ComboBoxItem Content="C2"/>
+            </ComboBox>
+            <TextBlock Text="Trajanje u nedeljama:" FontSize="14"/>
+            <NumericUpDown x:Name="DurationInWeeksInput"
+                           Minimum="1" Maximum="52"
+                           Value="4"
+                           FontSize="14"/>
+            <TextBlock Text="Datum početka kursa:" FontSize="14"/>
+            <DatePicker x:Name="StartDatePicker" FontSize="14" HorizontalAlignment="Stretch"/>
+            <TextBlock Text="Dani održavanja kursa:" FontSize="14"/>
+            <StackPanel Spacing="6">
+                <CheckBox x:Name="MondayCheckBox"    Content="Ponedeljak"/>
+                <CheckBox x:Name="TuesdayCheckBox"   Content="Utorak"/>
+                <CheckBox x:Name="WednesdayCheckBox" Content="Sreda"/>
+                <CheckBox x:Name="ThursdayCheckBox"  Content="Četvrtak"/>
+                <CheckBox x:Name="FridayCheckBox"    Content="Petak"/>
+                <CheckBox x:Name="SaturdayCheckBox"  Content="Subota"/>
+                <CheckBox x:Name="SundayCheckBox"    Content="Nedelja"/>
+            </StackPanel>
+
+            <TextBlock Text="Način održavanja:" FontSize="14"/>
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <RadioButton x:Name="OnlineRadioButton"
+                             Content="Online"
+                             IsChecked="True"
+                             Click="UpdateMaxStudentsPanelVisibility"/>
+                <RadioButton x:Name="InPersonRadioButton"
+                             Content="Uživo"
+                             Click="UpdateMaxStudentsPanelVisibility"/>
+            </StackPanel>
+            <StackPanel x:Name="MaxStudentsPanel" IsVisible="False" Spacing="6">
+                <TextBlock Text="Maksimalan broj učenika:" FontSize="14"/>
+                <NumericUpDown x:Name="MaxStudentsInput"
+                               Minimum="1" Maximum="500"
+                               Value="20"
+                               FontSize="14"/>
+            </StackPanel>
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="Red"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       IsVisible="False"/>
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
+                <Button x:Name="SaveButton"
+                        Content="Sačuvaj"
+                        Padding="16,8"
+                        Click="SaveButton_Click"/>
+                <Button Content="Otkaži"
+                        Padding="16,8"
+                        Click="CancelButton_Click"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

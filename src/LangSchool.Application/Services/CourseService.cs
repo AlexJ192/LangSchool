@@ -14,8 +14,10 @@ public class CourseService
         return _courseRepository.FindByTeacherId(teacherId);
     }
     private Course FindExistingCourse(long courseId) {
-        return _courseRepository.FindById(courseId) ?? throw new CourseValidationException("Course was not found");
+        return _courseRepository.FindById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
     }
+    
+    public Course? FindCourseById(long id)=>  _courseRepository.FindById(id);
 
     public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents) {
         ValidateNewCourse(teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents);
@@ -47,7 +49,7 @@ public class CourseService
     public bool DeleteCourse(long courseId) {
         var course=FindExistingCourse(courseId);
         if (course.StartDate <= DateOnly.FromDateTime(DateTime.Today)) {
-            throw new CourseValidationException("Cannot delete a course that has already started");
+            throw new CourseValidationException("Nije moguće obrisati kurs koji je već počeo");
         }
         return _courseRepository.Delete(courseId);
         
@@ -82,57 +84,57 @@ public class CourseService
         int overlappingCourses =
             _courseRepository.CountOverlappingInPersonCourses(startDate, endDate, days, excludeCourseId);
         if (overlappingCourses >= classroomCount) {
-            throw new CourseValidationException($"No available classrooms. All {classroomCount}  classrooms are occupied for chosen date interval.");
+            throw new CourseValidationException($"Nema dostupnih učionica. Svih {classroomCount}  učionica su okupirane u odabranom vremenskom intervalu.");
         }
     }
 
     private void ValidateTeacherScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days,long excludeCourseId = 0) {
         bool hasConflict = _courseRepository.HasScheduleConflict(teacherId, startDate, endDate, days, excludeCourseId);
         if (hasConflict) {
-            throw new CourseValidationException("Chosen teacher already has an active course or and exam session that overlaps with the chosen timeframe.");
+            throw new CourseValidationException("Izabrani predavač već ima kurs ili ispit zakazan u odabranom vremenskom opsegu. Preklapanje nije moguće.");
         }
     }
 
     private static void ValidateCourseModificationTimeframe(Course course) {
         if (!course.CanBeUpdated) {
-            throw new CourseValidationException("Course cannot be modified nor canceled 7 days before the start date.");
+            throw new CourseValidationException("Kurs ne može biti izmenjen i/ili otkazan 7 dana pre datuma početka kursa.");
         }
     }
 
     private static void ValidateStartDateOneWeekAway(DateOnly startDate) {
         var oneWeekFromToday=DateOnly.FromDateTime(DateTime.Today.AddDays(7));
         if (startDate <= oneWeekFromToday) {
-            throw new CourseValidationException("Course must be created or modified 7 days before the starting date.");
+            throw new CourseValidationException("Kurs mora biti kreiran i/ili izmenjen 7 dana pre datuma početka kursa.");
         }
     }
 
     private static void ValidateLanguage(string language) {
         if (string.IsNullOrWhiteSpace(language)) {
-            throw new CourseValidationException("Language cannot be null or empty.");
+            throw new CourseValidationException("Neophodno je popuniti polje za strani jezik.");
         }
     }
 
     private static void ValidateDuration(int durationInWeeks) {
         if (durationInWeeks <= 0) {
-            throw new CourseValidationException("Duration must be a positive number of weeks.");
+            throw new CourseValidationException("Trajanje kursa mora biti pozitivan broj u nedeljama.");
         }
     }
 
     private static void ValidateClassDays(ClassDays days) {
         if (days == ClassDays.None) {
-            throw new CourseValidationException("At least one day of the week must be chosen for a course to be held on");
+            throw new CourseValidationException("Neophodno je izabrati jedan dan u nedelji za održavanje kursa.");
         }
     }
 
     private static void ValidateStartDate(DateOnly startDate) {
         if (startDate <= DateOnly.FromDateTime(DateTime.Today)) {
-            throw new CourseValidationException("Start date cannot be in the past.");
+            throw new CourseValidationException("Datum početka kursa ne može biti u prošlosti");
         }
     }
 
     private static void ValidateMaxStudents(bool isOnline, int? maxStudents) {
         if (!isOnline && (maxStudents == null || maxStudents <= 0)) {
-            throw new CourseValidationException("For in person classes it is required to give a positive maximum number of students");
+            throw new CourseValidationException("Neophodno je navesti maksimalan broj učenika koji mogu prisustvovati času uživo.");
         }
     }
 
