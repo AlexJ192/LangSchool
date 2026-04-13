@@ -1,10 +1,57 @@
 using System.Data;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Observer;
+
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class UserDbRepository
+public class UserDbRepository : Subject
 {
+    public UserDbRepository() {}
+
+    public User Create(User user)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            INSERT INTO users (username, password, name, surname, birthday)
+            VALUES (@usesrname, @password, @name, @surname, @birthday)
+            RETURNING id";
+        
+        IDbDataParameter usernameParam = command.CreateParameter();
+        usernameParam.ParameterName = "@username";
+        usernameParam.Value = user.Username;
+        command.Parameters.Add(usernameParam);
+
+        IDbDataParameter passwordParam = command.CreateParameter();
+        passwordParam.ParameterName = "@password";
+        passwordParam.Value = user.Password;
+        command.Parameters.Add(passwordParam);
+
+        IDbDataParameter nameParam = command.CreateParameter();
+        nameParam.ParameterName = "@name";
+        nameParam.Value = user.Name;
+        command.Parameters.Add(nameParam);
+
+        IDbDataParameter surnameParam = command.CreateParameter();
+        surnameParam.ParameterName = "@surname";
+        surnameParam.Value = user.Surname;
+        command.Parameters.Add(surnameParam);
+        
+        IDbDataParameter birthDayParam = command.CreateParameter();
+        birthDayParam.ParameterName = "@birthDay";
+        birthDayParam.Value = user.BirthDay;
+        command.Parameters.Add(birthDayParam);
+
+        long id = Convert.ToInt64(command.ExecuteScalar());
+
+        User createdUser = new User(id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay);
+
+        NotifyObservers();
+
+        return createdUser;
+    }
     public long? GetIdByCredentials(string username, string password)
     {
         // using blok automatski zatvara konekciju na kraju bloka u kom je pozvan

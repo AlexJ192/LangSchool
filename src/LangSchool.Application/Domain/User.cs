@@ -20,6 +20,16 @@ public class User
         BirthDay = birthDay;
         Posts = null;
     }
+    
+    public User(string username, string password, string name, string surname, DateTime birthDay)
+    {
+        Username = username;
+        Password = password;
+        Name = name;
+        Surname = surname;
+        BirthDay = birthDay;
+        Posts = null;
+    }
 
     public void AddPost(Post post)
     {
