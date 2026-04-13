@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LangSchool.Uix.Views.ExamSessionManager">
+    <Border Background="#ECF0F1" Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="*,*">
+            <TextBlock Grid.Row="0"
+                       Grid.ColumnSpan="2"
+                       Text="Upravljanje ispitnim terminima"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"
+                       Margin="0,0,0,16"/>
+
+            <Grid Grid.Row="1"
+                  Grid.ColumnSpan="2"
+                  ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*"
+                  RowDefinitions="Auto,Auto"
+                  ColumnSpacing="8"
+                  RowSpacing="8">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Jezik:" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageTextBox" Watermark="npr. English"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LanguageLevelComboBox" SelectedIndex="0">
+                    <ComboBoxItem Content="A1"/>
+                    <ComboBoxItem Content="A2"/>
+                    <ComboBoxItem Content="B1"/>
+                    <ComboBoxItem Content="B2"/>
+                    <ComboBoxItem Content="C1"/>
+                    <ComboBoxItem Content="C2"/>
+                </ComboBox>
+
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum i vreme:" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="5" x:Name="ExamDateTimeTextBox" Watermark="dd.MM.yyyy HH:mm"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="Maks. učenika:" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="7" x:Name="MaxStudentsTextBox" Watermark="npr. 20"/>
+
+                <StackPanel Grid.Row="1"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="8"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            HorizontalAlignment="Right">
+                    <Button x:Name="CreateOrSaveButton" Content="Dodaj termin" Click="CreateSessionButton_Click"/>
+                    <Button Content="Osveži" Click="RefreshButton_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Grid.Row="2"
+                       Grid.ColumnSpan="2"
+                       x:Name="MessageTextBlock"
+                       IsVisible="False"
+                       Foreground="Red"
+                       Margin="0,12,0,8"/>
+
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="8" Margin="0,12,0,0">
+                <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
+                    <Grid ColumnDefinitions="2*,*,2*,*,*,Auto" ColumnSpacing="12">
+                        <TextBlock Grid.Column="0" Text="Jezik" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Text="Nivo" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="2" Text="Datum i vreme" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="3" Text="Maks. učenika" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="4" Text="Status" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="5" Text="Akcije" FontWeight="SemiBold"/>
+                    </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Sessions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#D0D7DE" BorderThickness="1" Padding="10" Margin="0,0,0,8" CornerRadius="6">
+                                <Grid ColumnDefinitions="2*,*,2*,*,*,Auto" ColumnSpacing="12">
+                                    <TextBlock Grid.Column="0" Text="{Binding Language}" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding LanguageLevel}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding ExamDateTime}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding MaxStudents}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding StatusDisplay}"/>
+                                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
+                                        <Button Content="Izmeni" Click="EntryEditButton_Click"/>
+                                        <Button Content="Otkaži" Click="EntryCancelButton_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
