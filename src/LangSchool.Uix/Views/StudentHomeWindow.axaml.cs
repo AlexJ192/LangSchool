@@ -4,21 +4,21 @@ using LangSchool.Application.Database.Repositories;
 
 namespace LangSchool.Uix.Views;
 
-public partial class HomeWindow : Window
+public partial class StudentHomeWindow : Window
 {
     private readonly long _userId;
     private readonly PostDbRepository _postRepository;
 
-    public HomeWindow(long userId, PostDbRepository? postRepository = null)
+    public StudentHomeWindow(long userId, PostDbRepository? postRepository = null)
     {
         InitializeComponent();
         _userId = userId;
         _postRepository = postRepository ?? new PostDbRepository();
     }
 
-    private void ProfileButton_Click(object? sender, RoutedEventArgs e)
+    private void PostsButton_Click(object? sender, RoutedEventArgs e)
     {
-        ProfileWindow profileWindow = new ProfileWindow(_userId, _postRepository);
+        PostsWindow profileWindow = new PostsWindow(_userId, _postRepository);
         profileWindow.Show();
         Close();
     }
@@ -28,5 +28,10 @@ public partial class HomeWindow : Window
         LogInForm loginForm = new LogInForm();
         loginForm.Show();
         Close();
+    }
+
+    private void ProfileButton_Click(object? sender, RoutedEventArgs e)
+    {
+        throw new NotImplementedException();
     }
 }

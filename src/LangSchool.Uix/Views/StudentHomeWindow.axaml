@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="LangSchool.Uix.Views.HomeWindow"
+        x:Class="LangSchool.Uix.Views.StudentHomeWindow"
         Title="Početna" Height="600" Width="900"
         WindowStartupLocation="CenterScreen">
     <Grid>
@@ -11,8 +11,13 @@
 
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Profil"
+                <Button Content="Profile"
                         Click="ProfileButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"/>
+                <Button Content="Posts"
+                        Click="PostsButton_Click"
                         Padding="15,8"
                         Margin="0,0,10,0"
                         FontSize="14"/>

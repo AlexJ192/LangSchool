@@ -23,7 +23,7 @@ public partial class LogInForm : Window
 
         if (userId != null)
         {
-            HomeWindow homeWindow = new HomeWindow(userId.Value);
+            StudentHomeWindow homeWindow = new StudentHomeWindow(userId.Value);
             homeWindow.Show();
             this.Close();
         }

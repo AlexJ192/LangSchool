@@ -36,6 +36,17 @@ public class User
         PhoneNumber = phoneNumber;
         Posts = null;
     }
+    
+    public User(long id, string username, string password, string name, string surname, DateTime birthDay)
+    {
+        Id = id;
+        Username = username;
+        Password = password;
+        Name = name;
+        Surname = surname;
+        BirthDay = birthDay;
+        Posts = null;
+    }
 
     public void AddPost(Post post)
     {

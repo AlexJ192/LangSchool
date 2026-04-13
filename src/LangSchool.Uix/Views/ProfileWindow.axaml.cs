@@ -1,94 +1,116 @@
-using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Observer;
 
 namespace LangSchool.Uix.Views;
 
-public partial class ProfileWindow : Window, IObserver
+public partial class RegisterForm : Window
 {
     private readonly UserDbRepository _userRepository;
-    private readonly PostDbRepository _postRepository;
+    private readonly StudentDbRepository _studentRepository;
 
-    private readonly long _userId;
-    private User _user = null!;
-    public ObservableCollection<Post> Posts { get; set; }
-
-    public ProfileWindow(long userId, PostDbRepository postRepository)
+    public RegisterForm(PostDbRepository? postRepository = null)
     {
         InitializeComponent();
-        _userId = userId;
-        _userRepository = new UserDbRepository();
-        _postRepository = postRepository;
-
-        Posts = new ObservableCollection<Post>();
-        PostsItemsControl.ItemsSource = Posts;
-
-        _postRepository.Subscribe(this);
-
-        LoadUserInfo();
-        Update();
+        _studentRepository = new StudentDbRepository();
     }
 
-    private void LoadUserInfo()
+    private void CancleButton_Click(object? sender, RoutedEventArgs e)
     {
-        User? user = _userRepository.GetWithPosts(_userId);
-        if (user == null)
+        LogInForm logInForm = new LogInForm();
+        logInForm.Show();
+        this.Close();
+    }
+
+    private void RegisterButton_Click(object? sender, RoutedEventArgs e)
+    {
+        HideErrorWrapper();
+        
+        string? name = FirstNameBox.Text;
+        string? surname = LastNameBox.Text;
+        string? phone = PhoneBox.Text;
+        string? password = PasswordBox.Text;
+        // string? username = UsernameBox.Text;
+        string? email = EmailBox.Text;
+        
+        var gender = (GenderBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        var education = (EducationBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        DateTime? birthDay = BirthDatePicker.SelectedDate?.DateTime;
+
+        var nameError = ValidateField(name, "Ime");
+        var surnameError = ValidateField(surname, "Prezime");
+        var genderError = ValidateField(gender, "Pol");
+        var birthError = ValidateField(birthDay, "Datum rodjenja");
+        var phoneError = ValidateField(phone, "Telefon");
+        // var usernameError = ValidateField(username, "Username");
+        var emailError = ValidateField(email, "Email");
+        var passwordError = ValidateField(password, "Sifra");
+        var educationError = ValidateField(education, "Strucna sprema");
+        
+        ShowError(NameErrorTextBox, nameError);
+        ShowError(SurnameErrorTextBox, surnameError);
+        ShowError(GenderErrorTextBox, genderError);
+        ShowError(BirthDayErrorTextBox, birthError);
+        ShowError(PhoneErrorTextBox, phoneError);
+        // ShowError(UsernameErrorTextBox, usernameError);
+        ShowError(EmailErrorTextBox, emailError);
+        ShowError(PasswordErrorTextBox, passwordError);
+        ShowError(EducationErrorTextBox, educationError);
+        
+        if (nameError == null &&
+            surnameError == null &&
+            genderError == null &&
+            birthError == null &&
+            phoneError == null &&
+            // usernameError == null &&
+            emailError == null &&
+            passwordError == null &&
+            educationError == null)
         {
-            ErrorMessageText.Text = "Korisnik nije pronađen.";
-            ErrorOverlay.IsVisible = true;
-            return;
-        }
+            int penaltyPoints = 0;
+            bool isBlocked = false;
 
-        _user = user;
-        UserInfoTextBlock.Text = $"{_user.Name} {_user.Surname} ({_user.BirthDay:dd.MM.yyyy.})";
-    }
-
-    public void Update()
-    {
-        User? user = _userRepository.GetWithPosts(_userId);
-        if (user == null) return;
-
-        _user = user;
-
-        Posts.Clear();
-        foreach (Post post in _user.Posts ?? [])
-        {
-            Posts.Add(post);
+            User user = new User(email, password, name, surname, birthDay.Value, gender, phone);
+            Student student = new Student(education, penaltyPoints, isBlocked, user);
+            _studentRepository.Create(student);
+            LogInForm logInForm = new LogInForm();
+            logInForm.Show();
+            this.Close();
         }
     }
-
-    private async void NewPostButton_Click(object? sender, RoutedEventArgs e)
+    
+    private string? ValidateField<T>(T? value, string fieldName)
     {
-        CreatePostWindow createPostWindow = new CreatePostWindow(_userId, _postRepository);
-        await createPostWindow.ShowDialog(this);
+        if (value == null)
+            return "Ovo polje mora biti popunjeno";
+
+        if (value is string s && string.IsNullOrWhiteSpace(s))
+            return "Ovo polje mora biti popunjeno";
+
+        return null;
+    }
+    
+    void ShowError(TextBlock errorBlock, string? message)
+    {
+        errorBlock.IsVisible = message != null;
     }
 
-    private void HomeButton_Click(object? sender, RoutedEventArgs e)
+    private void HideError(TextBlock errorBlock)
     {
-        HomeWindow homeWindow = new HomeWindow(_userId, _postRepository);
-        homeWindow.Show();
-        Close();
+        errorBlock.IsVisible = false;
     }
 
-    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    private void HideErrorWrapper()
     {
-        LogInForm loginForm = new LogInForm();
-        loginForm.Show();
-        Close();
-    }
-
-    private void ErrorOkButton_Click(object? sender, RoutedEventArgs e)
-    {
-        ErrorOverlay.IsVisible = false;
-        Close();
-    }
-
-    protected override void OnClosed(EventArgs e)
-    {
-        _postRepository.Unsubscribe(this);
-        base.OnClosed(e);
+        HideError(NameErrorTextBox);
+        HideError(SurnameErrorTextBox);
+        HideError(GenderErrorTextBox);
+        HideError(BirthDayErrorTextBox);
+        HideError(PhoneErrorTextBox);
+        // HideError(UsernameErrorTextBox);
+        HideError(EmailErrorTextBox);
+        HideError(PasswordErrorTextBox);
+        HideError(EducationErrorTextBox);
     }
 }
