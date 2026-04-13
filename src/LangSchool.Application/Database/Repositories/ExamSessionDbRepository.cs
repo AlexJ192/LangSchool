@@ -11,7 +11,7 @@ public class ExamSessionRepository
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
-                              SELECT id, teacher_id, language, language_level, exam_date, max_students, status
+                              SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status
                               FROM exam_sessions
                               WHERE id = @id
                               """;
@@ -32,10 +32,10 @@ public class ExamSessionRepository
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
-                              SELECT id, teacher_id, language, language_level, exam_date, max_students, status
+                              SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status
                               FROM exam_sessions
                               WHERE teacher_id = @teacherId
-                              ORDER BY exam_date
+                              ORDER BY exam_datetime
                               """;
         AddParameter(command, "@teacherId", teacherId);
 
@@ -123,6 +123,29 @@ public class ExamSessionRepository
         {
             throw new InvalidOperationException($"Exam session with id {id} was not found.");
         }
+    }
+
+    public bool HasOverlapingSessions(DateTime start, DateTime end)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = """
+                              SELECT COUNT(*)
+                              FROM exam_sessions
+                              WHERE exam_datetime < @end
+                                AND (exam_datetime + INTERVAL '4 hours') > @start
+                              """;
+        AddParameter(command, "@start", start);
+        AddParameter(command, "@end", end);
+
+        object? result = command.ExecuteScalar();
+        if (result is null || result == DBNull.Value)
+        {
+            throw new InvalidOperationException("Failed to check for exam session overlap.");
+        }
+
+        return Convert.ToInt32(result) > 0;
     }
 
     private static ExamSession MapExamSession(IDataRecord row)
