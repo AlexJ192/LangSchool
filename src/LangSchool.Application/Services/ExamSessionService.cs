@@ -51,7 +51,8 @@ public class ExamSessionService
             language: language,
             languageLevel: languageLevel,
             examDateTime: examDateTime,
-            maxStudents: maxStudents);
+            maxStudents: maxStudents, 
+            status: null);
     }
 
     public ExamSession CancelSession(long id)
