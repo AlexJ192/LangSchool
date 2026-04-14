@@ -31,7 +31,7 @@ INSERT INTO posts (title, content, created_at, user_id) VALUES
     ( 'Trening', 'Redovno treniram u teretani.', '2024-01-25 06:30:00', 8);
 
 INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
-    (5, 'Student', 2, FALSE),
+    (5, 'Fakultet', 2, FALSE),
     (6, 'Osnovna skola', 0, FALSE),
-    (7, 'Master studije', 1, FALSE),
-    (8, 'Student', 1, FALSE);
+    (7, 'Master', 1, FALSE),
+    (8, 'Fakultet', 1, FALSE);

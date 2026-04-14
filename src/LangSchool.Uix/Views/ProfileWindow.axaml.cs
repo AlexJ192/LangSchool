@@ -17,7 +17,7 @@ public partial class ProfileWindow : Window
         _userId = userId;
         _userRepository = userRepository ?? new UserDbRepository();
         _studentRepository = studentRepository ?? new StudentDbRepository();
-        SetUpPage();
+        this.Opened += (_, _) => SetUpPage();
     }
 
     private void SetUpPage()
@@ -40,14 +40,32 @@ public partial class ProfileWindow : Window
 
         FirstNameBox.Text = user.Name;
         LastNameBox.Text = user.Surname;
-        GenderBox.Text = user.Gender;
-        GenderBox.IsEnabled = false;
         BirthDatePicker.SelectedDate = user.BirthDay;
         PhoneBox.Text = user.PhoneNumber;
         UsernameBox.Text = user.Username;
         EmailBox.Text = user.Username;
         PasswordBox.Text = user.Password;
-        EducationBox.SelectedItem = (object?)student.EducationLevel;
+
+        Console.WriteLine(user.Gender);
+        foreach (ComboBoxItem item in GenderBox.Items)
+        {
+            if (item.Content?.ToString() == user.Gender)
+            {
+                Console.WriteLine(GenderBox.Items.Count);
+                GenderBox.SelectedItem = item;
+                break;
+            }
+        }
+        GenderBox.IsEnabled = false;
+        
+        foreach (ComboBoxItem item in EducationBox.Items)
+        {
+            if (item.Content?.ToString() == student.EducationLevel)
+            {
+                EducationBox.SelectedItem = item;
+                break;
+            }
+        }
     }
 
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
@@ -98,12 +116,14 @@ public partial class ProfileWindow : Window
             int penaltyPoints = 0;
             bool isBlocked = false;
 
-            User user = new User(email, password, name, surname, birthDay.Value, gender, phone);
-            Student student = new Student(education, penaltyPoints, isBlocked, user);
-            _studentRepository.Create(student);
-            LogInForm logInForm = new LogInForm();
-            logInForm.Show();
-            this.Close();
+            User user = new User(_userId, email, password, name, surname, birthDay.Value, gender, phone);
+            Student student = new Student(_userId, education, penaltyPoints, isBlocked, user);
+            _studentRepository.Update(student);
+            
+            // refreshing this page after update
+            ProfileWindow profileWindow = new ProfileWindow(_userId, _userRepository, _studentRepository);
+            profileWindow.Show();
+            Close();
         }
     }
 

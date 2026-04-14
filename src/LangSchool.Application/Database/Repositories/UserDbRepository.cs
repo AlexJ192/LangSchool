@@ -16,7 +16,7 @@ public class UserDbRepository : Subject
         param.Value = value;
         return param;
     }
-    public User UpdateUser(User user)
+    public User Update(User user)
     {
         if (user == null)
         {
@@ -34,7 +34,7 @@ public class UserDbRepository : Subject
                 surname = @surname,
                 birthday = @birthDay,
                 phone_number = @phoneNumber
-            WHERE id = @id";
+            WHERE id = @userId";
         
         IDbDataParameter usernameParam = CreateDataParameter(command, "@username", user.Username);
         IDbDataParameter passwordParam = CreateDataParameter(command, "@password", user.Password);
@@ -42,7 +42,7 @@ public class UserDbRepository : Subject
         IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
         IDbDataParameter birthDayParam = CreateDataParameter(command, "@birthDay", user.BirthDay);
         IDbDataParameter phoneNumberParam = CreateDataParameter(command, "@phoneNumber", user.PhoneNumber);
-        IDbDataParameter idParam = CreateDataParameter(command, "@id", user.Id);
+        IDbDataParameter idParam = CreateDataParameter(command, "@userId", user.Id);
 
         command.Parameters.Add(usernameParam);
         command.Parameters.Add(passwordParam);
@@ -52,7 +52,7 @@ public class UserDbRepository : Subject
         command.Parameters.Add(phoneNumberParam);
         command.Parameters.Add(idParam);
         
-        command.ExecuteScalar();
+        command.ExecuteNonQuery();
 
         User updatedUser = new User(user.Id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
 

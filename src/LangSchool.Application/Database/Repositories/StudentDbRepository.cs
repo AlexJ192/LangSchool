@@ -8,15 +8,25 @@ public class StudentDbRepository : Subject
 {
     public StudentDbRepository() {}
 
-    public Student UpdateUser(Student student)
+    public Student Update(Student student)
     {
         if (student == null)
         {
             throw new ArgumentNullException(nameof(student), "Value cannot be null");
         }
-        
         UserDbRepository userRepository = new UserDbRepository();
-        userRepository.UpdateUser(student.User);
+        User user;
+        try
+        {
+            user = userRepository.Update(student.User);
+        }
+        catch (ArgumentNullException ex)
+        {
+            Console.WriteLine($"Null argument: {ex.ParamName}");
+            throw new ArgumentNullException(nameof(user), "Value cannot be null");
+        }
+
+        Console.WriteLine(user.Id);
         
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
@@ -25,21 +35,23 @@ public class StudentDbRepository : Subject
             UPDATE students
             SET education_level = @educationLevel,
                 penalty_points = @penaltyPoints,
-                isBlocked = @isBlocked,
-            WHERE id = @id";
+                is_blocked = @isBlocked
+            WHERE id = @userId";
         
         IDbDataParameter educationParam = CreateDataParameter(command, "@educationLevel", student.EducationLevel);
         IDbDataParameter penaltyParam = CreateDataParameter(command, "@penaltyPoints", student.PenaltyPoints);
         IDbDataParameter blockingParam = CreateDataParameter(command, "@isBlocked", student.IsBlocked);
+        IDbDataParameter idParam = CreateDataParameter(command, "@userId", student.Id);
 
         command.Parameters.Add(educationParam);
         command.Parameters.Add(penaltyParam);
         command.Parameters.Add(blockingParam);
+        command.Parameters.Add(idParam);
         
-        command.ExecuteScalar();
-
+        int rowsAffected = command.ExecuteNonQuery();
+        Console.WriteLine($"Rows affected: {rowsAffected}");
+        
         Student updatedStudent = new Student(student.Id, student.EducationLevel, student.PenaltyPoints, student.IsBlocked ,student.User);
-
         NotifyObservers();
 
         return updatedStudent;
