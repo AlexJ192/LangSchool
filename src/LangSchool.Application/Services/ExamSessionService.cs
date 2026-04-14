@@ -51,7 +51,7 @@ public class ExamSessionService
             language: language,
             languageLevel: languageLevel,
             examDateTime: examDateTime,
-            maxStudents: maxStudents, 
+            maxStudents: maxStudents,
             status: null);
     }
 

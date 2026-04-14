@@ -14,7 +14,7 @@ public class Course
     public int? MaxStudents { get; private set; } //null means unlimited for online classes
     public CourseStatus Status { get; private set; }
 
-    public bool CanBeUpdated=>StartDate.ToDateTime(TimeOnly.MinValue)>DateTime.Today.AddDays(7);
+    public bool CanBeUpdated => StartDate.ToDateTime(TimeOnly.MinValue) > DateTime.Today.AddDays(7);
     public DateOnly EndDate => StartDate.AddDays(DurationInWeeks * 7);
 
     private Course(
@@ -37,7 +37,7 @@ public class Course
         int durationInWeeks, ClassDays classDays,
         DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status)
     {
-        return new Course(id, teacherId, language, languageLevel, durationInWeeks, classDays,startDate, isOnline, maxStudents, status);
+        return new Course(id, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, status);
     }
 
     public void SetId(long id)
@@ -47,7 +47,7 @@ public class Course
             throw new InvalidOperationException("Course already has an id");
         }
 
-        if (id <=0)
+        if (id <= 0)
         {
             throw new ArgumentException("Id must be positive");
         }
@@ -59,6 +59,6 @@ public class Course
         int durationInWeeks, ClassDays classDays,
         DateOnly startDate, bool isOnline, int? maxStudents)
     {
-        return new Course(0,teacherId, language, languageLevel, durationInWeeks, classDays, startDate,isOnline, maxStudents,CourseStatus.Scheduled);
+        return new Course(0, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, CourseStatus.Scheduled);
     }
 }

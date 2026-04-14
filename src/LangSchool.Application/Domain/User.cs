@@ -26,7 +26,7 @@ public abstract class User
         Password = password;
         Role = role;
     }
-    
+
     protected User(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
     {
         Id = id;
