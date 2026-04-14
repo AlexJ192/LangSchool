@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="LangSchool.Uix.Views.ExamSessionManager">
     <Border Background="#ECF0F1" Padding="20">
-        <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="*,*">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*">
             <TextBlock Grid.Row="0"
                        Grid.ColumnSpan="2"
                        Text="Upravljanje ispitnim terminima"
@@ -13,12 +13,12 @@
 
             <Grid Grid.Row="1"
                   Grid.ColumnSpan="2"
-                  ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*"
+                  ColumnDefinitions="Auto,*,Auto,Auto,Auto,*,Auto,*"
                   RowDefinitions="Auto,Auto"
                   ColumnSpacing="8"
                   RowSpacing="8">
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Jezik:" VerticalAlignment="Center"/>
-                <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageTextBox" Watermark="npr. English"/>
+                <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageTextBox" Watermark="npr. Engleski"/>
 
                 <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LanguageLevelComboBox" SelectedIndex="0">
@@ -86,6 +86,36 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+
+            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="#DDE3E9" Padding="12" CornerRadius="6">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Pretraživanje" FontSize="16" FontWeight="SemiBold"/>
+                    <Grid RowDefinitions="Auto,10,Auto" ColumnDefinitions="Auto,*,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Strani jezik:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageFilterBox" Watermark="npr. Engleski"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LevelFilterComboBox" PlaceholderText="--">
+                            <ComboBoxItem Content="A1"/>
+                            <ComboBoxItem Content="A2"/>
+                            <ComboBoxItem Content="B1"/>
+                            <ComboBoxItem Content="B2"/>
+                            <ComboBoxItem Content="C1"/>
+                            <ComboBoxItem Content="C2"/>
+                        </ComboBox>
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum početka:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        <DatePicker Grid.Row="0" Grid.Column="5" x:Name="StartDateFromPicker"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Datum kraja:" VerticalAlignment="Center"/>
+                        <DatePicker Grid.Row="2" Grid.Column="1" x:Name="StartDateToPicker"/>
+                        <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2"
+                                    Orientation="Horizontal" Spacing="8"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Pretraži" Padding="16,8" Click="SearchCourseButton_Click"/>
+                            <Button Content="Reset" Padding="16,8" Click="ResetCourseButton_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
         </Grid>
     </Border>
 </UserControl>

@@ -157,6 +157,40 @@ public partial class ExamSessionManager : UserControl
         return isConfirmed;
     }
 
+    private void SearchCourseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        string? languageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text)
+            ? null
+            : LanguageFilterBox.Text.Trim();
+
+        LanguageLevel? levelFilter = null;
+        if (LevelFilterComboBox.SelectedItem is ComboBoxItem selectedLevelItem &&
+            selectedLevelItem.Content?.ToString() is { } selectedLevelText)
+        {
+            levelFilter = Enum.Parse<LanguageLevel>(selectedLevelText, ignoreCase: true);
+        }
+
+        DateOnly? startDateFilter = StartDateFromPicker.SelectedDate.HasValue
+            ? DateOnly.FromDateTime(StartDateFromPicker.SelectedDate.Value.DateTime)
+            : null;
+        DateOnly? endDateFilter = StartDateToPicker.SelectedDate.HasValue
+            ? DateOnly.FromDateTime(StartDateToPicker.SelectedDate.Value.DateTime)
+            : null;
+
+        int? maxStudentsFilter = null;
+
+        LoadSessions(languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
+    }
+
+    private void ResetCourseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        LanguageFilterBox.Text = null;
+        LevelFilterComboBox.SelectedItem = null;
+        StartDateFromPicker.SelectedDate = null;
+        StartDateToPicker.SelectedDate = null;
+        LoadSessions();
+    }
+
     private void PopulateForm(ExamSessionViewModel selectedSession)
     {
         LanguageTextBox.Text = selectedSession.Language;
@@ -165,15 +199,70 @@ public partial class ExamSessionManager : UserControl
         MaxStudentsTextBox.Text = selectedSession.MaxStudents.ToString();
     }
 
-    private void LoadSessions()
+    private void LoadSessions(
+        string? languageFilter = null,
+        LanguageLevel? levelFilter = null,
+        DateOnly? startDateFilter = null,
+        DateOnly? endDateFilter = null,
+        int? maxStudentsFilter = null)
     {
         Sessions.Clear();
-        foreach (var session in _sessionRepository.FindByTeacherId(_teacherId))
+        var allSessions = _sessionRepository.FindByTeacherId(_teacherId);
+        var filteredSessions = FilterSessions(
+            allSessions,
+            languageFilter,
+            levelFilter,
+            startDateFilter,
+            endDateFilter,
+            maxStudentsFilter);
+
+        foreach (var session in filteredSessions)
         {
             Sessions.Add(new ExamSessionViewModel(session));
         }
 
         ClearMessage();
+    }
+
+    private static List<ExamSession> FilterSessions(
+        IEnumerable<ExamSession> sessions,
+        string? languageFilter,
+        LanguageLevel? levelFilter,
+        DateOnly? startDateFilter,
+        DateOnly? endDateFilter,
+        int? maxStudentsFilter)
+    {
+        IEnumerable<ExamSession> filtered = sessions;
+
+        if (!string.IsNullOrWhiteSpace(languageFilter))
+        {
+            filtered = filtered.Where(session =>
+                session.Language.Contains(languageFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (levelFilter.HasValue)
+        {
+            filtered = filtered.Where(session => session.LanguageLevel == levelFilter.Value);
+        }
+
+        if (startDateFilter.HasValue)
+        {
+            filtered = filtered.Where(session =>
+                DateOnly.FromDateTime(session.ExamDateTime) >= startDateFilter.Value);
+        }
+
+        if (endDateFilter.HasValue)
+        {
+            filtered = filtered.Where(session =>
+                DateOnly.FromDateTime(session.ExamDateTime) <= endDateFilter.Value);
+        }
+
+        if (maxStudentsFilter.HasValue)
+        {
+            filtered = filtered.Where(session => session.MaxStudents == maxStudentsFilter.Value);
+        }
+
+        return filtered.ToList();
     }
 
     private bool TryParseForm(
