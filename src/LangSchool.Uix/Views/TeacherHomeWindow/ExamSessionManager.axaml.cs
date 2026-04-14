@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
@@ -72,9 +74,14 @@ public partial class ExamSessionManager : UserControl
         CreateOrSaveButton.Content = "Sačuvaj izmenu";
     }
 
-    private void EntryCancelButton_Click(object? sender, RoutedEventArgs e)
+    private async void EntryCancelButton_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: ExamSessionViewModel session })
+        {
+            return;
+        }
+
+        if (!await ConfirmSessionCancellationAsync(session))
         {
             return;
         }
@@ -95,6 +102,59 @@ public partial class ExamSessionManager : UserControl
         {
             ShowMessage(ex.Message, isError: true);
         }
+    }
+
+    private async Task<bool> ConfirmSessionCancellationAsync(ExamSessionViewModel selectedSession)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            ShowMessage("Nije moguće prikazati potvrdu otkazivanja termina.", isError: true);
+            return false;
+        }
+
+        bool isConfirmed = false;
+        var confirmationWindow = new Window
+        {
+            Title = "Potvrda otkazivanja",
+            Width = 420,
+            Height = 170,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        var confirmButton = new Button { Content = "Da, otkaži", MinWidth = 100 };
+        var closeButton = new Button { Content = "Ne", MinWidth = 100 };
+
+        confirmButton.Click += (_, _) =>
+        {
+            isConfirmed = true;
+            confirmationWindow.Close();
+        };
+        closeButton.Click += (_, _) => confirmationWindow.Close();
+
+        confirmationWindow.Content = new StackPanel
+        {
+            Spacing = 14,
+            Margin = new Thickness(16),
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = $"Da li ste sigurni da želite da otkažete termin za {selectedSession.Language} ({selectedSession.ExamDateTime})?",
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                },
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children = { closeButton, confirmButton }
+                }
+            }
+        };
+
+        await confirmationWindow.ShowDialog(owner);
+        return isConfirmed;
     }
 
     private void PopulateForm(ExamSessionViewModel selectedSession)
