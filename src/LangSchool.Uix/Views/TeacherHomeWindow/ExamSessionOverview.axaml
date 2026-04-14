@@ -81,8 +81,8 @@
                                     <TextBlock Grid.Column="3" Text="{Binding MaxStudents}"/>
                                     <TextBlock Grid.Column="4" Text="{Binding StatusDisplay}"/>
                                     <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
-                                        <Button Content="Izmeni" Click="EntryEditButton_Click"/>
-                                        <Button Content="Otkaži" Click="EntryCancelButton_Click"/>
+                                        <Button Content="Izmeni" Click="EditSessionButton_Click"/>
+                                        <Button Content="Otkaži" Click="CancelSessionButton_Click"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -113,8 +113,8 @@
                         <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2"
                                     Orientation="Horizontal" Spacing="8"
                                     HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <Button Content="Pretraži" Padding="16,8" Click="SearchCourseButton_Click"/>
-                            <Button Content="Reset" Padding="16,8" Click="ResetCourseButton_Click"/>
+                            <Button Content="Pretraži" Padding="16,8" Click="SearchSessionButton_Click"/>
+                            <Button Content="Reset" Padding="16,8" Click="ResetSessionButton_Click"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>

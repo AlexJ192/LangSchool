@@ -40,12 +40,12 @@ public partial class ExamSessionOverview : Window
         {
             if (_editingSessionId.HasValue)
             {
-                _examSessionService.UpdateSession(_editingSessionId.Value, _teacherId, language, languageLevel, examDateTime, maxStudents);
+                _examSessionService.Update(_editingSessionId.Value, _teacherId, language, languageLevel, examDateTime, maxStudents);
                 ShowMessage("Termin je uspešno ažuriran.", isError: false);
             }
             else
             {
-                _examSessionService.CreateSession(_teacherId, language, languageLevel, examDateTime, maxStudents);
+                _examSessionService.Create(_teacherId, language, languageLevel, examDateTime, maxStudents);
                 ShowMessage("Termin je uspešno dodat.", isError: false);
             }
 
@@ -58,7 +58,7 @@ public partial class ExamSessionOverview : Window
         }
     }
 
-    private void EntryEditButton_Click(object? sender, RoutedEventArgs e)
+    private void EditSessionButton_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: ExamSessionViewModel session })
         {
@@ -70,7 +70,7 @@ public partial class ExamSessionOverview : Window
         CreateOrSaveButton.Content = "Sačuvaj izmenu";
     }
 
-    private async void EntryCancelButton_Click(object? sender, RoutedEventArgs e)
+    private async void CancelSessionButton_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: ExamSessionViewModel session })
         {
@@ -89,7 +89,7 @@ public partial class ExamSessionOverview : Window
     {
         try
         {
-            _examSessionService.CancelSession(selectedSession.Id);
+            _examSessionService.Cancel(selectedSession.Id);
             ShowMessage("Termin je uspešno otkazan.", isError: false);
             LoadSessions();
             ClearForm();
@@ -153,7 +153,7 @@ public partial class ExamSessionOverview : Window
         return isConfirmed;
     }
 
-    private void SearchCourseButton_Click(object? sender, RoutedEventArgs e)
+    private void SearchSessionButton_Click(object? sender, RoutedEventArgs e)
     {
         string? languageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text)
             ? null
@@ -178,7 +178,7 @@ public partial class ExamSessionOverview : Window
         LoadSessions(languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
     }
 
-    private void ResetCourseButton_Click(object? sender, RoutedEventArgs e)
+    private void ResetSessionButton_Click(object? sender, RoutedEventArgs e)
     {
         LanguageFilterBox.Text = null;
         LevelFilterComboBox.SelectedItem = null;

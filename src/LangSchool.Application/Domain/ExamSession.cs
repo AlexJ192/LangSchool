@@ -36,5 +36,5 @@ public class ExamSession
         Status = status;
     }
 
-    public bool isCancelled() => Status == ExamSessionStatus.Cancelled;
+    public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
 }

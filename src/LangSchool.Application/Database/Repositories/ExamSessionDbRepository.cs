@@ -18,12 +18,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
         AddParameter(command, "@id", id);
 
         using IDataReader reader = command.ExecuteReader();
-        if (!reader.Read())
-        {
-            throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
-        }
-
-        return MapExamSession(reader);
+        return reader.Read() ? MapExamSession(reader) : throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
     }
 
     public List<ExamSession> FindByTeacherId(long teacherId)

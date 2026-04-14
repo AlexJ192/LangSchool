@@ -14,7 +14,7 @@ public class ExamSessionService
         _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
 
-    public ExamSession CreateSession(
+    public ExamSession Create(
         long teacherId,
         string language,
         LanguageLevel languageLevel,
@@ -37,7 +37,7 @@ public class ExamSessionService
         return _sessionRepository.FindById(createdId);
     }
 
-    public ExamSession UpdateSession(
+    public ExamSession Update(
         long id,
         long teacherId,
         string language,
@@ -45,7 +45,7 @@ public class ExamSessionService
         DateTime examDateTime,
         int maxStudents)
     {
-        return UpdateSession(
+        return Update(
             id: id,
             teacherId: teacherId,
             language: language,
@@ -55,16 +55,16 @@ public class ExamSessionService
             status: null);
     }
 
-    public ExamSession CancelSession(long id)
+    public ExamSession Cancel(long id)
     {
         var existingSession = _sessionRepository.FindById(id);
         ValidateSessionCanBeUpdated(existingSession);
         ValidateSessionIsNotCanceled(existingSession);
 
-        return UpdateSession(id, status: ExamSessionStatus.Cancelled);
+        return Update(id, status: ExamSessionStatus.Cancelled);
     }
 
-    public void DeleteSession(long id)
+    public void Delete(long id)
     {
         var existingSession = _sessionRepository.FindById(id);
         ValidateSessionCanBeUpdated(existingSession);
@@ -72,7 +72,7 @@ public class ExamSessionService
         _sessionRepository.Delete(id);
     }
 
-    private ExamSession UpdateSession(
+    private ExamSession Update(
         long id,
         long? teacherId = null,
         string? language = null,
@@ -93,7 +93,7 @@ public class ExamSessionService
             maxStudents: maxStudents ?? existingSession.MaxStudents,
             status: status ?? existingSession.Status);
 
-        if (!updatedSession.isCancelled())
+        if (!updatedSession.IsCancelled())
         {
             ValidateSessionOverlap(updatedSession, excludeSessionId: id);
         }
@@ -114,7 +114,7 @@ public class ExamSessionService
 
     private static void ValidateSessionIsNotCanceled(ExamSession existingSession)
     {
-        if (existingSession.isCancelled())
+        if (existingSession.IsCancelled())
         {
             throw new InvalidOperationException("Otkazani ispitni termin ne može da se menja.");
         }
