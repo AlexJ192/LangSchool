@@ -12,19 +12,15 @@
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
                 <Button Content="Moji kursevi" Click="CoursesButton_Click" Padding="15,8" FontSize="14"/>
+                <Button Content="Moji ispiti"
+                        Click="MyExamsButton_Click"
+                        Padding="15,8"
+                        FontSize="14"/>
                 <Button Content="Odjavi se"
                         Click="LogoutButton_Click"
                         Padding="15,8"
                         FontSize="14"/>
             </StackPanel>
         </Border>
-
-        <Grid Grid.Row="1">
-            <TextBlock Text="Dobrodošli, predavače!" 
-                       HorizontalAlignment="Center" 
-                       VerticalAlignment="Center" 
-                       FontSize="24"
-                       Foreground="Black"/>
-        </Grid>
     </Grid>
 </Window>
