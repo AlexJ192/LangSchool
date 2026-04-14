@@ -3,9 +3,9 @@ using Avalonia.Interactivity;
 
 namespace LangSchool.Uix.Views;
 
-public partial class DirectorHomeWindow : HomeWindow
+public partial class DirectorHomeWindow : Window
 {
-    public DirectorHomeWindow(long userId) : base(userId)
+    public DirectorHomeWindow(long userId)
     {
         InitializeComponent();
     }

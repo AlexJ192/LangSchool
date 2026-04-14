@@ -34,7 +34,7 @@ public partial class LogInForm : Window
                 Role.Director => new DirectorHomeWindow(userId),
                 _ => throw new InvalidOperationException($"Unknown role: {role}")
             };
-
+            
             homeWindow.Show();
             this.Close();
         }
@@ -43,5 +43,12 @@ public partial class LogInForm : Window
             ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
             ErrorMessageTextBlock.IsVisible = true;
         }
+    }
+
+    private void RegisterButton_Click(object? sender, RoutedEventArgs e)
+    {
+        RegisterForm registerForm = new RegisterForm();
+        registerForm.Show();
+        this.Close();
     }
 }

@@ -19,4 +19,19 @@
     <ProjectReference Include="..\LangSchool.Application\LangSchool.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="Views\RegisterForm.axaml.cs">
+      <DependentUpon>RegisterForm.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\ProfileWindow.axaml.cs">
+      <DependentUpon>ProfileWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\CreatePostWindow.axaml.cs">
+      <DependentUpon>CreatePostWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
 </Project>

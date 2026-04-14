@@ -3,16 +3,18 @@ using Avalonia.Interactivity;
 
 namespace LangSchool.Uix.Views;
 
-public partial class TeacherHomeWindow : HomeWindow
+public partial class TeacherHomeWindow : Window
 {
-    public TeacherHomeWindow(long userId) : base(userId)
+    private long _userId;
+    public TeacherHomeWindow(long userId)
     {
         InitializeComponent();
+        _userId = userId;
     }
 
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(UserId);
+        var window = new CourseOverviewWindow(_userId);
         await window.ShowDialog(this);
     }
 }
