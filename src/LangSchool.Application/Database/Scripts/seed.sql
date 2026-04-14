@@ -32,8 +32,14 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'German','B2',6,1|4,'2026-04-16',true,NULL,0),
-(4,'Italian','C1',8,2|8|16,'2026-05-02',false,15,0),
-(7,'French','A2',4,2|32,'2026-06-05',false,30,0);
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0),
+(4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
+(7,'Španski','A1',4,2|32,'2026-04-05',false,30,1),
+(10,'Francuski','B2',6,1|8,'2026-05-20',false,20,0),
+(2,'Italijanski','A2',4,4|16,'2026-06-01',true,null,0),
+(4,'Engleski','C1',8,2|32,'2026-07-01',true,null,0),
+(7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
+(10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
+(2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
 
 INSERT INTO config(classroom_count) VALUES (2);

@@ -26,7 +26,7 @@ public class CourseViewModel
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
 
-    public string StartDateDisplay=> _course.StartDate.ToString("dd.MM.yyyy");
+    public string StartDateDisplay => _course.StartDate.ToString("dd.MM.yyyy");
     public string DaysDisplay => FormatClassDays(_course.ClassDays);
     public string OnlineDisplay => _course.IsOnline ? "Da" : "Ne";
     public string MaxStudentsDisplay => _course.IsOnline ? "-" : (_course.MaxStudents?.ToString() ?? "-");
@@ -45,13 +45,13 @@ public class CourseViewModel
         var dayLabels = new List<string>();
         if (days.HasFlag(ClassDays.Monday)) dayLabels.Add("Ponedeljak");
         if (days.HasFlag(ClassDays.Tuesday)) dayLabels.Add("Utorak");
-        if(days.HasFlag(ClassDays.Wednesday)) dayLabels.Add("Sreda");
+        if (days.HasFlag(ClassDays.Wednesday)) dayLabels.Add("Sreda");
         if (days.HasFlag(ClassDays.Thursday)) dayLabels.Add("Četvrtak");
         if (days.HasFlag(ClassDays.Friday)) dayLabels.Add("Petak");
         if (days.HasFlag(ClassDays.Saturday)) dayLabels.Add("Subota");
-        if(days.HasFlag(ClassDays.Sunday)) dayLabels.Add("Nedelja");
-        return dayLabels.Count==0 ? "-" : string.Join(", ", dayLabels);
-        
-        
+        if (days.HasFlag(ClassDays.Sunday)) dayLabels.Add("Nedelja");
+        return dayLabels.Count == 0 ? "-" : string.Join(", ", dayLabels);
+
+
     }
 }

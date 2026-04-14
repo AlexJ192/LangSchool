@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 
 namespace LangSchool.Application.Services;
+
 using LangSchool.Application.Domain;
 
 public class UserService
@@ -9,25 +10,25 @@ public class UserService
     {
         if (string.IsNullOrWhiteSpace(user.Name))
             throw new Exception("Ime je obavezno polje!");
-        
+
         if (string.IsNullOrWhiteSpace(user.Surname))
             throw new Exception("Prezime je obavezno polje!");
-        
+
         if (string.IsNullOrWhiteSpace(user.PhoneNumber))
             throw new Exception("Telefon je obavezno polje!");
-        
+
         if (string.IsNullOrWhiteSpace(user.EmailAddress))
             throw new Exception("Email je obavezno polje!");
-        
+
         if (string.IsNullOrWhiteSpace(user.Password))
             throw new Exception("Lozinka je obavezno polje!");
-        
+
         if (user.Gender != Gender.Male && user.Gender != Gender.Female && user.Gender != Gender.Other)
             throw new Exception("Izaberite pol!");
-        
+
         if (user.DateOfBirth == DateTime.MinValue)
             throw new Exception("Datum rodjenja je obavezno polje!");
-        
+
         if (!Regex.IsMatch(user.EmailAddress, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             throw new Exception("Nevazeci email!");
 

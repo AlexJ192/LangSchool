@@ -10,14 +10,15 @@ namespace LangSchool.Uix.Views;
 public partial class CreateTeacherWindow : Window
 {
     private TeacherService _teacherService;
-    
+
     public CreateTeacherWindow()
     {
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
     }
-    
-    private void AddItem_Click(object? sender, RoutedEventArgs e){
+
+    private void AddItem_Click(object? sender, RoutedEventArgs e)
+    {
         try
         {
             Teacher teacher = new Teacher(NameBox.Text, SurnameBox.Text, TeacherHelper.GetGenderFromComboBox(GenderBox),
@@ -26,12 +27,12 @@ public partial class CreateTeacherWindow : Window
                 TeacherHelper.GetLanguageLevelFromComboBox(LanguageLevelBox), DateTime.Now);
             _teacherService.CreateTeacher(teacher);
             TeacherHelper.ShowStatusMessage(StatusMessage, "Predavac je uspesno dodat!", isError: false);
-            TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox, 
+            TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
                 PasswordBox, LanguageBox, LanguageLevelBox);
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage,"Greska: " + ex.Message, isError: true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Greska: " + ex.Message, isError: true);
         }
     }
 

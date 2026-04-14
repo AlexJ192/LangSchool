@@ -10,7 +10,7 @@ namespace LangSchool.Uix.Views;
 public partial class ClassroomConfigWindow : Window
 {
     private readonly CourseService _courseService;
-    
+
     public ClassroomConfigWindow()
     {
         _courseService = new CourseService(new CourseDbRepository());
@@ -31,9 +31,9 @@ public partial class ClassroomConfigWindow : Window
             _courseService.UpdateClassroomCount(newCount);
             TeacherHelper.ShowStatusMessage(StatusMessage, "Broj učionica je uspešno ažuriran", isError: false);
         }
-        catch(CourseService.CourseValidationException ex)
+        catch (CourseService.CourseValidationException ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage,ex.Message,isError:true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }
     }
     private void Back_Click(object sender, RoutedEventArgs e) => Close();
