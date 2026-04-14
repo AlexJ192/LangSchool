@@ -59,26 +59,34 @@ public class CourseService
         ValidateCourseModificationTimeframe(course);
         _courseRepository.Cancel(courseId);
     }
-    
-    public void ReplaceTeacher(long courseId, long teacherId)
+
+    public int GetClassroomCount()
     {
-        var course = FindCourseById(courseId);
-        if(course == null)
-            throw new CourseValidationException("Kurs nije pronadjen!");
-        
+        return _courseRepository.GetTotalClassroomCount();
+    }
+
+    public void UpdateClassroomCount(int classroomNumber)
+    {
+        if (classroomNumber <= 0)
+        {
+            throw new CourseValidationException("Broj učionica mora biti pozitivan broj.");
+        }
+        _courseRepository.UpdateClassroomCount(classroomNumber);
+    }
+    
+    public void ReplaceTeacher(long courseId, long newTeacherId)
+    {
+        var course = FindExistingCourse(courseId);
+        var newTeacher = GetTeacher(newTeacherId);
+        ValidateTeacherSuitability(newTeacher,course);
+        _courseRepository.ReplaceTeacher(courseId, newTeacherId);
+    }
+
+    private Teacher GetTeacher(long teacherId)
+    {
         var teacherRepository = new TeacherDbRepository();
-        var newTeacher = teacherRepository.GetById(teacherId);
-        
-        if (newTeacher == null)
-            throw new CourseValidationException($"Predavac sa ID {teacherId} ne postoji!");
-    
-        if (newTeacher.Language != course.Language)
-            throw new CourseValidationException($"Novi predavac predaje {newTeacher.Language}, a kurs je {course.Language}!");
-    
-        if (newTeacher.LanguageLevel < course.LanguageLevel)
-            throw new CourseValidationException($"Novi predavac ima nivo {newTeacher.LanguageLevel}, a kurs zahteva {course.LanguageLevel}!");
-        
-        _courseRepository.ReplaceTeacher(courseId, teacherId);
+        var teacher = teacherRepository.GetById(teacherId);
+        return teacher ?? throw new CourseValidationException($"Predavač sa ID {teacherId} ne postoji");
     }
     
     public class CourseValidationException : Exception {
@@ -160,5 +168,12 @@ public class CourseService
         }
     }
 
-   
+    private void ValidateTeacherSuitability(Teacher teacher, Course course)
+    {
+        if (teacher.Language != course.Language)
+            throw new CourseValidationException($"Novi predavač predaje {teacher.Language}, a kurs je {course.Language}");
+        if (teacher.LanguageLevel < course.LanguageLevel)
+            throw new CourseValidationException($"Novi predavač ima nivo {teacher.LanguageLevel}, a kurs zahteva {course.LanguageLevel} ");
+    }
+
 }
