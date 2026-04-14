@@ -33,4 +33,10 @@ public partial class DirectorHomeWindow : HomeWindow
         ReleaseTeacherWindow teacher = new ReleaseTeacherWindow();
         await teacher.ShowDialog(this);
     }
+    
+    private async void SearchTeachers_Click(object? sender, RoutedEventArgs e)
+    {
+        SearchTeachersWindow teacher = new SearchTeachersWindow();
+        await teacher.ShowDialog(this);
+    }
 }

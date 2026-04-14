@@ -41,6 +41,10 @@
       <DependentUpon>CreateTeacherWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\SearchTeachersWindow.axaml.cs">
+      <DependentUpon>SearchTeachersWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
 
 </Project>

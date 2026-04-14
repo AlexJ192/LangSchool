@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.ReleaseTeacherWindow"
-        Title="Oslobodi predavaca" Height="600" Width="800"
+        Title="Oslobodi predavaca" Height="700" Width="800"
         WindowStartupLocation="CenterOwner">
     
     <Grid RowDefinitions="Auto,*,Auto,*,Auto,Auto,Auto,Auto">
@@ -28,12 +28,6 @@
                     <TextBox Grid.Column="1" x:Name="TeacherIdBox" Watermark="Unesite ID predavaca"/>
                     <Button Grid.Column="2" x:Name="LoadTeacherButton" Content="Ucitaj kurseve" Click="LoadTeacher_Click" Width="120"/>
                 </Grid>
-                
-                <Border Padding="10">
-                    <StackPanel>
-                        <TextBlock x:Name="TeacherInfoText" Text="Nije ucitan predavac"/>
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </Border>
         
@@ -55,6 +49,7 @@
                 <TextBlock Text="Zameni predavaca na kursu:" FontWeight="Bold"/>
                 
                 <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto">
+                    <TextBlock Grid.Column="0" Text="kurs ID:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBox Grid.Column="1" x:Name="CourseIdBox" Width="80" Margin="0,0,10,0"/>
                     <TextBlock Grid.Column="2" Text="Novi predavac ID:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBox Grid.Column="3" x:Name="NewTeacherIdBox" Width="80" Margin="0,0,10,0"/>
