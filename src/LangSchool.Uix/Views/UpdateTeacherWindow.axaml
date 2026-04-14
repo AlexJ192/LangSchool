@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="LangSchool.Uix.Views.UpdateTeacherHomeWindow"
+        x:Class="LangSchool.Uix.Views.UpdateTeacherWindow"
         Title="Izmena predavaca" Height="600" Width="1000"
         WindowStartupLocation="CenterOwner">
     <Grid>
@@ -34,17 +34,17 @@
         <StackPanel Margin="12" Spacing="8" Grid.Row="2">
             <TextBox x:Name="NameBox" Watermark="Ime"></TextBox>
             <TextBox x:Name="SurnameBox" Watermark="Prezime"></TextBox>
-            <ComboBox x:Name="GenderBox"> 
+            <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch"> 
                 <ComboBoxItem Content="Male"></ComboBoxItem>
                 <ComboBoxItem Content="Female"></ComboBoxItem>
                 <ComboBoxItem Content="Other"></ComboBoxItem>
             </ComboBox>
-            <DatePicker x:Name="DatePicker"></DatePicker>
+            <DatePicker x:Name="DatePicker" HorizontalAlignment="Stretch"></DatePicker>
             <TextBox x:Name="PhoneBox" Watermark="Telefon"></TextBox>
             <TextBox x:Name="EmailBox" Watermark="Email"></TextBox>
             <TextBox x:Name="PasswordBox" Watermark="Lozinka"></TextBox>
-            <TextBox x:Name="LanguageBox" Watermark="Jezici"></TextBox>
-            <ComboBox x:Name="LanguageLevelBox">
+            <TextBox x:Name="LanguageBox" Watermark="Jezici" IsEnabled="False"></TextBox>
+            <ComboBox x:Name="LanguageLevelBox" HorizontalAlignment="Stretch" IsEnabled="False">
                 <ComboBoxItem Content="A1"></ComboBoxItem>
                 <ComboBoxItem Content="A2"></ComboBoxItem>
                 <ComboBoxItem Content="B1"></ComboBoxItem>
@@ -57,7 +57,7 @@
             
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
                 <Button x:Name="UpdateButton" Content="Izmeni predavaca" Click="UpdateTeacher_Click" Width="200"></Button>
-                <Button Content="Nazad" Click="Back_Click" Width="200"></Button>
+                <Button Content="Zatvori" Click="Back_Click" Width="200"></Button>
             </StackPanel>
         </StackPanel>
     </Grid>

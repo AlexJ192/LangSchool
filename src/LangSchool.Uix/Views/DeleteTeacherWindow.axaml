@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="LangSchool.Uix.Views.DeleteTeacherHomeWindow"
+        x:Class="LangSchool.Uix.Views.DeleteTeacherWindow"
         Title="Brisanje predavaca" Height="600" Width="1000"
         WindowStartupLocation="CenterOwner">
     <Grid>
@@ -33,7 +33,7 @@
         
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Grid.Row="1">
             <Button x:Name="DeleteButton" Content="Obrisi predavaca" Click="DeleteTeacher_Click" Width="200"></Button>
-            <Button Content="Nazad" Click="Back_Click" Width="200"></Button>
+            <Button Content="Zatvori" Click="Back_Click" Width="200"></Button>
         </StackPanel>
     </Grid>
 </Window>

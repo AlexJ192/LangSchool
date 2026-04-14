@@ -34,6 +34,10 @@
                         Width="200"
                         Height="40"
                         Click="DeleteTeacher_Click"/> 
+                <Button Content="Oslobodi predavaca"
+                        Width="200"
+                        Height="40"
+                        Click="ReleaseTeacher_Click"/> 
             </StackPanel>
             </Grid>
         

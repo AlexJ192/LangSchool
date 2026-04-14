@@ -19,11 +19,7 @@ public class TeacherDbRepository : ITeacherRepository
         if (!reader.Read()) 
             return null;
         
-        LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
-        
-        return new Teacher(Convert.ToInt32(reader["id"]), reader["name"].ToString(),reader["surname"].ToString(),
-            (Gender)Convert.ToInt32(reader["gender"]), ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(),
-            reader["email"].ToString(), reader["password"].ToString(), reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
+        return MapDbRowToTeacher(reader);
     }
     public Teacher? GetByEmail(string email)
     {
@@ -39,14 +35,10 @@ public class TeacherDbRepository : ITeacherRepository
         if (!reader.Read()) 
             return null;
         
-        LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
-        
-        return new Teacher(Convert.ToInt32(reader["id"]), reader["name"].ToString(),reader["surname"].ToString(),
-            (Gender)Convert.ToInt32(reader["gender"]), ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(),
-            reader["email"].ToString(), reader["password"].ToString(), reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
+        return MapDbRowToTeacher(reader);
     }
 
-    public void Add(Teacher teacher)
+    public void Insert(Teacher teacher)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
         
@@ -134,11 +126,7 @@ public class TeacherDbRepository : ITeacherRepository
         using IDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
-            LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
-        
-            Teacher teacher = new Teacher(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]), 
-                ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(), 
-                reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
+            Teacher teacher = MapDbRowToTeacher(reader);
             teachers.Add(teacher);
         }
         return teachers;
@@ -150,7 +138,7 @@ public class TeacherDbRepository : ITeacherRepository
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText =
-            "SELECT COUNT(*) FROM teachers INNER JOIN courses ON teachers.id = courses.teacher_id WHERE teachers.id = @id AND start_date > CURRENT_DATE";
+            "SELECT COUNT(*) FROM teachers INNER JOIN courses ON teachers.id = courses.teacher_id WHERE teachers.id = @id AND status IN (0, 1)";
         AddParameter(command, "@id", teacher.Id);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
@@ -166,7 +154,7 @@ public class TeacherDbRepository : ITeacherRepository
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
-    private DateTime ConvertToDateTime(object value)
+    private static DateTime ConvertToDateTime(object value)
     {
         if (value == null || value == DBNull.Value)
             return DateTime.MinValue;
@@ -186,5 +174,13 @@ public class TeacherDbRepository : ITeacherRepository
         parameter.ParameterName = name;
         parameter.Value = value;
         command.Parameters.Add(parameter);
+    }
+    
+    private static Teacher MapDbRowToTeacher(IDataRecord reader)
+    {
+        LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
+        return new Teacher(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]), 
+                ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(), 
+                reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
     }
 }

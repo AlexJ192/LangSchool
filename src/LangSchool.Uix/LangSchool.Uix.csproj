@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.12" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.12" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.12" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
@@ -24,16 +25,20 @@
       <DependentUpon>DirectorHomeWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Views\CreateTeacherHomeWindow.axaml.cs">
-      <DependentUpon>CreateTeacherHomeWindow.axaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="Views\UpdateTeacherHomeWindow.axaml.cs">
+    <Compile Update="Views\UpdateTeacherWindow.axaml.cs">
       <DependentUpon>UpdateTeacherHomeWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Views\DeleteTeacherHomeWindow.axaml.cs">
+    <Compile Update="Views\DeleteTeacherWindow.axaml.cs">
       <DependentUpon>DeleteTeacherHomeWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\ReleaseTeacherWindow.axaml.cs">
+      <DependentUpon>ReleaseTeacherWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\CreateTeacherWindow.axaml.cs">
+      <DependentUpon>CreateTeacherWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
