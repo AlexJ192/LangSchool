@@ -1,10 +1,11 @@
 using System.Text.RegularExpressions;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
 
 namespace LangSchool.Application.Service;
 
-public class TeacherService
+public class TeacherService : UserService
 {
     private readonly ITeacherRepository _teacherRepository;
     
@@ -15,59 +16,18 @@ public class TeacherService
 
     public void ValidateTeacher(Teacher teacher)
     {
-        if (!Regex.IsMatch(teacher.EmailAddress, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            throw new Exception("Nevazeci email!");
-
-        if (!Regex.IsMatch(teacher.Name, @"^[a-zA-Z]+$"))
-            throw new Exception("Nevazece ime!");
-
-        if (!Regex.IsMatch(teacher.Surname, @"^[a-zA-Z]+$"))
-            throw new Exception("Nevazece prezime!");
-
-        if (teacher.DateOfBirth > DateTime.Now)
-            throw new Exception("Datum rodjenja ne moze biti u buducnosti!");
-
-        if (DateTime.Now.Year - teacher.DateOfBirth.Year < 18)
-            throw new Exception("Predavac mora imati najmanje 18 godina!");
-
-        if (teacher.Password.Length < 6)
-            throw new Exception("Lozinka mora najmanje imati 6 karaktera!");
-
-        string cleanedPhone = teacher.PhoneNumber.Replace("+", "").Replace("-", "").Replace(" ", "");
-        if (!Regex.IsMatch(cleanedPhone, @"^\d{8,15}$"))
-            throw new Exception("Nevazeci broj telefona!");
-
+        ValidateUser(teacher);
+        
         if (string.IsNullOrWhiteSpace(teacher.Id.ToString()))
             throw new Exception("Unesite Id predavaca!");
-
-        if (string.IsNullOrWhiteSpace(teacher.Name))
-            throw new Exception("Ime je obavezno polje!");
-        
-        if (string.IsNullOrWhiteSpace(teacher.Surname))
-            throw new Exception("Prezime je obavezno polje!");
-        
-        if (string.IsNullOrWhiteSpace(teacher.PhoneNumber))
-            throw new Exception("Telefon je obavezno polje!");
-        
-        if (string.IsNullOrWhiteSpace(teacher.EmailAddress))
-            throw new Exception("Email je obavezno polje!");
-        
-        if (string.IsNullOrWhiteSpace(teacher.Password))
-            throw new Exception("Lozinka je obavezno polje!");
         
         if (string.IsNullOrWhiteSpace(teacher.Language))
             throw new Exception("Jezik je obavezno polje!");
-        
-        if (teacher.Gender != Gender.Male && teacher.Gender != Gender.Female && teacher.Gender != Gender.Other)
-            throw new Exception("Izaberite pol!");
         
         if (teacher.LanguageLevel != LanguageLevel.A1 && teacher.LanguageLevel != LanguageLevel.A2 &&
             teacher.LanguageLevel != LanguageLevel.B1 && teacher.LanguageLevel != LanguageLevel.B2 &&
             teacher.LanguageLevel != LanguageLevel.C1 && teacher.LanguageLevel != LanguageLevel.C2)
             throw new Exception("Izaberite nivo jezika!");
-        
-        if (teacher.DateOfBirth == DateTime.MinValue)
-            throw new Exception("Datum rodjenja je obavezno polje!");
     }
     
     public void CreateTeacher(Teacher teacher)
