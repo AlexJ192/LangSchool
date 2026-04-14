@@ -18,6 +18,7 @@
                 <DataGridTextColumn Header="Datum rodjenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
+                <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
                 <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="100"/>
                 <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
                 <DataGridTextColumn Header="Datum dodavanja" Binding="{Binding DateAdded, StringFormat='dd.MM.yyyy'}" Width="100"/>
