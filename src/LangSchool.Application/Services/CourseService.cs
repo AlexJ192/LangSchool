@@ -99,6 +99,7 @@ public class CourseService
         ValidateStartDate(startDate);
         ValidateStartDateOneWeekAway(startDate);
         ValidateMaxStudents(isOnline, maxStudents);
+        // TODO: Check for Teacher ExamSession vs Course overlap
     }
     
     private void ValidateExistingCourse(Course course) {

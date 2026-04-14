@@ -6,12 +6,16 @@ namespace LangSchool.Application.Services;
 public class ExamSessionService
 {
     private readonly ExamSessionDbRepository _sessionRepository;
+    private readonly ICourseRepository _courseRepository;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
     private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
-    public ExamSessionService(ExamSessionDbRepository? examSessionRepository = null)
+    public ExamSessionService(
+        ExamSessionDbRepository? examSessionRepository = null,
+        ICourseRepository? courseRepository = null)
     {
         _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
+        _courseRepository = courseRepository ?? new CourseDbRepository();
     }
 
     public ExamSession Create(
@@ -31,7 +35,7 @@ public class ExamSessionService
             status: ExamSessionStatus.Scheduled);
 
         ValidateSessionOverlap(session);
-        // TODO: Check for Teacher ExamSession vs Course overlap
+        ValidateTeacherCourseOverlap(session);
 
         long createdId = _sessionRepository.Insert(session);
         return _sessionRepository.FindById(createdId);
@@ -96,8 +100,8 @@ public class ExamSessionService
         if (!updatedSession.IsCancelled())
         {
             ValidateSessionOverlap(updatedSession, excludeSessionId: id);
+            ValidateTeacherCourseOverlap(updatedSession);
         }
-        // TODO: Check for Teacher ExamSession vs Course overlap
 
         _sessionRepository.Update(updatedSession);
         return _sessionRepository.FindById(id);
@@ -129,4 +133,34 @@ public class ExamSessionService
             throw new InvalidOperationException("Ispitni termin se preklapa sa postojećim terminom.");
         }
     }
+
+    private void ValidateTeacherCourseOverlap(ExamSession session)
+    {
+        var examDate = DateOnly.FromDateTime(session.ExamDateTime);
+        var day = MapDayOfWeekToClassDay(session.ExamDateTime.DayOfWeek);
+
+        bool hasConflict = _courseRepository.HasScheduleConflict(
+            teacherId: session.TeacherId,
+            startDate: examDate,
+            endDate: examDate.AddDays(1),
+            days: day);
+
+        if (hasConflict)
+        {
+            throw new InvalidOperationException(
+                "Ispitni termin se preklapa sa kursom predavača u odabranom vremenskom opsegu.");
+        }
+    }
+
+    private static ClassDays MapDayOfWeekToClassDay(DayOfWeek dayOfWeek) => dayOfWeek switch
+    {
+        DayOfWeek.Monday => ClassDays.Monday,
+        DayOfWeek.Tuesday => ClassDays.Tuesday,
+        DayOfWeek.Wednesday => ClassDays.Wednesday,
+        DayOfWeek.Thursday => ClassDays.Thursday,
+        DayOfWeek.Friday => ClassDays.Friday,
+        DayOfWeek.Saturday => ClassDays.Saturday,
+        DayOfWeek.Sunday => ClassDays.Sunday,
+        _ => ClassDays.None
+    };
 }
