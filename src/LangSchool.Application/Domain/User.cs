@@ -5,7 +5,7 @@ public enum Role { Student, Teacher, Director }
 
 public abstract class User
 {
-    public long Id { get; private set; }
+    public long Id { get; protected set; }
     public string Name { get; private set; }
     public string Surname { get; private set; }
     public Gender Gender { get; private set; }
@@ -17,6 +17,19 @@ public abstract class User
 
     protected User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
     {
+        Name = name;
+        Surname = surname;
+        Gender = gender;
+        DateOfBirth = dateOfBirth;
+        PhoneNumber = phoneNumber;
+        EmailAddress = emailAddress;
+        Password = password;
+        Role = role;
+    }
+    
+    protected User(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
+    {
+        Id = id;
         Name = name;
         Surname = surname;
         Gender = gender;

@@ -15,4 +15,10 @@ public partial class TeacherHomeWindow : HomeWindow
         var examSessionOverview = new ExamSessionOverview(UserId);
         await examSessionOverview.ShowDialog(this);
     }
+
+    private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new CourseOverviewWindow(UserId);
+        await window.ShowDialog(this);
+    }
 }
