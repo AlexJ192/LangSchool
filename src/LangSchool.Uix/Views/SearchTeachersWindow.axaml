@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.SearchTeachersWindow"
+        Title="Prikaz i pretraga predavaca" Height="600" Width="1000"
+        WindowStartupLocation="CenterOwner">
+    
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+        <DataGrid x:Name="TeachersGrid"
+                  Grid.Row="0"
+                  AutoGenerateColumns="False"
+                  Height="300"
+                  Margin="10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="100"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="100"/>
+                <DataGridTextColumn Header="Pol" Binding="{Binding Gender}" Width="100"/>
+                <DataGridTextColumn Header="Datum rodjenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
+                <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="100"/>
+                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
+                <DataGridTextColumn Header="Datum dodavanja" Binding="{Binding DateAdded, StringFormat='dd.MM.yyyy'}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        <Border Grid.Row="1" Margin="10" Padding="10">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Filteri pretrage" FontWeight="Bold" FontSize="14"/>
+                
+                <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*">
+                    <TextBlock Grid.Column="0" Text="Jezik:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBox Grid.Column="1" x:Name="LanguageFilterBox" Watermark="Jezik" Margin="0,0,10,0"/>
+                    
+                    <TextBlock Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="3" x:Name="LevelFilterBox" Margin="0,0,10,0">
+                        <ComboBoxItem Content="A1"/>
+                        <ComboBoxItem Content="A2"/>
+                        <ComboBoxItem Content="B1"/>
+                        <ComboBoxItem Content="B2"/>
+                        <ComboBoxItem Content="C1"/>
+                        <ComboBoxItem Content="C2"/>
+                    </ComboBox>
+                </Grid>
+                    
+                <Grid  ColumnDefinitions="Auto,*,Auto,*">
+                        <TextBlock Grid.Column="0" Text="Datum dodavanja od:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <DatePicker Grid.Column="1" x:Name="DateFromPicker" Width="120" Margin="0,0,10,0"/>
+                    
+                        <TextBlock Grid.Column="2" Text="do:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <DatePicker Grid.Column="3" x:Name="DateToPicker" Width="120" Margin="0,0,10,0"/>
+                </Grid>
+                
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                    <Button x:Name="SearchButton" Content="Pretrazi" Click="SearchButton_Click" Width="100"/>
+                    <Button x:Name="ResetButton" Content="Resetuj" Click="ResetButton_Click" Width="100"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        
+        <TextBlock x:Name="StatusMessage" Grid.Row="2" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Margin="10"/>
+        
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+            <Button Content="Zatvori" Click="Back_Click" Width="150"/>
+        </StackPanel>
+        
+    </Grid>
+</Window>

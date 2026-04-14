@@ -38,6 +38,10 @@
                         Width="200"
                         Height="40"
                         Click="ReleaseTeacher_Click"/>
+                <Button Content="Prikazi i pretrazi predavaca"
+                        Width="200"
+                        Height="40"
+                        Click="SearchTeachers_Click"/>
             </StackPanel>
         </Grid>
     </Grid>
