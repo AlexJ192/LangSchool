@@ -39,4 +39,10 @@ public partial class DirectorHomeWindow : HomeWindow
         SearchTeachersWindow teacher = new SearchTeachersWindow();
         await teacher.ShowDialog(this);
     }
+    
+    private async void ClassroomCountConfig_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new ClassroomConfigWindow();
+        await window.ShowDialog(this);
+    }
 }
