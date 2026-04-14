@@ -59,6 +59,28 @@ public class CourseService
         ValidateCourseModificationTimeframe(course);
         _courseRepository.Cancel(courseId);
     }
+    
+    public void ReplaceTeacher(long courseId, long teacherId)
+    {
+        var course = FindCourseById(courseId);
+        if(course == null)
+            throw new CourseValidationException("Kurs nije pronadjen!");
+        
+        var teacherRepository = new TeacherDbRepository();
+        var newTeacher = teacherRepository.GetById(teacherId);
+        
+        if (newTeacher == null)
+            throw new CourseValidationException($"Predavac sa ID {teacherId} ne postoji!");
+    
+        if (newTeacher.Language != course.Language)
+            throw new CourseValidationException($"Novi predavac predaje {newTeacher.Language}, a kurs je {course.Language}!");
+    
+        if (newTeacher.LanguageLevel < course.LanguageLevel)
+            throw new CourseValidationException($"Novi predavac ima nivo {newTeacher.LanguageLevel}, a kurs zahteva {course.LanguageLevel}!");
+        
+        _courseRepository.ReplaceTeacher(courseId, teacherId);
+    }
+    
     public class CourseValidationException : Exception {
         public CourseValidationException(string message) : base(message) {}
     }

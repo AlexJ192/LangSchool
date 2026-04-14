@@ -16,7 +16,7 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id) VALUES (2), (4), (7), (10);
+INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'German', 'B2', '2026-03-03'), (4, 'Italian', 'C1', '2026-02-02'), (7, 'French', 'A2', '2026-01-01'), (10, 'French', 'A2', '2025-12-12');
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
@@ -25,3 +25,14 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (7,'French','A2',4,2|32,'2026-06-05',false,30,0);
 
 INSERT INTO config(classroom_count) VALUES (2);
+
+INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
+(2, 'English', 'A2', '2026-05-10 10:00:00', 25, 0),
+(4, 'German', 'B1', '2026-05-17 12:00:00', 20, 0),
+(7, 'Spanish', 'A1', '2026-05-24 09:30:00', 18, 0),
+(10, 'French', 'B2', '2026-06-07 11:00:00', 16, 0),
+(2, 'Italian', 'A2', '2026-06-14 14:00:00', 15, 0),
+(4, 'English', 'C1', '2026-04-01 13:00:00', 12, 2),
+(7, 'German', 'A1', '2026-03-15 08:30:00', 20, 2),
+(10, 'Russian', 'B1', '2026-04-20 10:30:00', 14, 1),
+(2, 'Chinese', 'A1', '2026-05-03 15:00:00', 10, 3);
