@@ -10,9 +10,12 @@ CREATE TABLE users (
     role INT NOT NULL DEFAULT 0
 );
 
-CREATE TABLE students (
-    id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
-);
+CREATE TABLE students(
+    id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    education_level VARCHAR(50) NOT NULL,
+    penalty_points INT NOT NULL,
+    is_blocked BOOLEAN NOT NULL
+)
 
 CREATE TABLE teachers (
     id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
@@ -46,4 +49,10 @@ CREATE TABLE posts (
     created_at TIMESTAMP NOT NULL,
     user_id BIGINT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE course_enrollments (
+    student_id BIGINT REFERENCES students(id),
+    course_id BIGINT REFERENCES courses(id),
+    PRIMARY KEY (student_id, course_id)
 );

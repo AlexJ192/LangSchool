@@ -81,7 +81,7 @@ public class UserDbRepository : Subject
                 phone_number = @phoneNumber
             WHERE id = @userId";
         
-        IDbDataParameter emailAddressParam = CreateDataParameter(command, "@emailAddress", user.EmailAddress);
+        IDbDataParameter emailAddressParam = CreateDataParameter(command, "@email", user.EmailAddress);
         IDbDataParameter passwordParam = CreateDataParameter(command, "@password", user.Password);
         IDbDataParameter nameParam = CreateDataParameter(command, "@name", user.Name);
         IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
@@ -96,8 +96,8 @@ public class UserDbRepository : Subject
         command.Parameters.Add(birthDayParam);
         command.Parameters.Add(phoneNumberParam);
         command.Parameters.Add(idParam);
-        
-        int rowsAffected = command.ExecuteNonQuery();
+
+        int rowsAffected = (int)command.ExecuteNonQuery();
         return rowsAffected;
 
         /*User updatedUser = new User(user.Id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
@@ -121,7 +121,7 @@ public class UserDbRepository : Subject
         IDbDataParameter nameParam = CreateDataParameter(command, "@name", user.Name);
         IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
         IDbDataParameter birthDayParam = CreateDataParameter(command, "@birthDay", user.BirthDay);
-        IDbDataParameter genderParam = CreateDataParameter(command, "@gender", user.Gender);
+        IDbDataParameter genderParam = CreateDataParameter(command, "@gender", (int)user.Gender);
         IDbDataParameter phoneNumberParam = CreateDataParameter(command, "@phoneNumber", user.PhoneNumber);
         
         command.Parameters.Add(emailParam);
@@ -269,5 +269,23 @@ public class UserDbRepository : Subject
         }
 
         return user;
+    }
+    
+    public bool EmailExists(string email)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+        SELECT EXISTS (
+            SELECT 1 FROM users WHERE email = @email
+        )";
+
+        IDbDataParameter param = CreateDataParameter(command, "@email", email);
+        command.Parameters.Add(param);
+
+        bool exists = (bool)command.ExecuteScalar();
+        return exists;
     }
 }

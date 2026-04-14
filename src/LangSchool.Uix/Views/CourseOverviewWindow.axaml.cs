@@ -10,12 +10,14 @@ namespace LangSchool.Uix.Views;
 
 public partial class CourseOverviewWindow : Window
 {
+    private readonly bool _isStudent;
     private readonly long _teacherId;
     private readonly CourseService _courseService;
     private CourseViewModel? _selectedCourse;
-
-    public CourseOverviewWindow(long teacherId)
+    
+    public CourseOverviewWindow(long teacherId, bool isStudent = false)
     {
+        _isStudent = isStudent;
         _teacherId = teacherId;
         _courseService = new CourseService(new CourseDbRepository());
         InitializeComponent();
@@ -23,7 +25,35 @@ public partial class CourseOverviewWindow : Window
 
     private void OnWindowOpened(object? sender, EventArgs e)
     {
-        LoadCourses();
+        LoadCoursesWraper();
+    }
+
+    private void LoadCoursesWraper(string? languageFilter = null, LanguageLevel? levelFilter = null,
+        DateOnly? start = null, DateOnly? end = null, int? durationFilter = null, bool? isOnlineFilter = null)
+    {
+        if (_isStudent)
+        {
+            LoadAvailableCourses(languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
+        }
+        else
+        {
+            LoadCourses(languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
+        }
+    }
+    private void LoadAvailableCourses(string? languageFilter=null, LanguageLevel? levelFilter=null, DateOnly? start=null,DateOnly? end=null, int? durationFilter=null,bool? isOnlineFilter=null)
+    {
+        try
+        {
+            var courses = _courseService.FindAvailableCourses();
+            var filtered=FilterCourses(courses,languageFilter,levelFilter,start,end,durationFilter,isOnlineFilter);
+            CoursesDataGrid.ItemsSource = filtered.Select(c => new CourseViewModel(c)).ToList();
+            ClearSelection();
+        }
+        catch (Exception exception)
+        {
+            ErrorDialog.ShowError(this,$"Greška pri učitavanju kurseva: {exception.Message}");
+        }
+        
     }
     private void LoadCourses(string? languageFilter=null, LanguageLevel? levelFilter=null, DateOnly? start=null,DateOnly? end=null, int? durationFilter=null,bool? isOnlineFilter=null)
     {
@@ -147,7 +177,8 @@ public partial class CourseOverviewWindow : Window
         {
             isOnline = selectedOnline.Content!.ToString() == "Online";
         }
-        LoadCourses(language,level,startDate,endDate,duration,isOnline);
+        
+        LoadCoursesWraper(language,level,startDate,endDate,duration,isOnline);
     }
 
     private void ResetCourseButton_Click(object? sender, RoutedEventArgs e)
@@ -158,6 +189,6 @@ public partial class CourseOverviewWindow : Window
         StartDateToPicker.SelectedDate = null;
         DurationFilterInput.Value = 0;
         OnlineFilterComboBox.SelectedItem = null;
-        LoadCourses();
+        LoadCoursesWraper();
     }
 }

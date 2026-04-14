@@ -36,4 +36,10 @@ public partial class StudentHomeWindow : Window
         profileWindow.Show();
         Close();
     }
+
+    private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new CourseOverviewWindow(_userId, true);
+        await window.ShowDialog(this);
+    }
 }

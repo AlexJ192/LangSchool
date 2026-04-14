@@ -9,4 +9,9 @@ public partial class DirectorHomeWindow : Window
     {
         InitializeComponent();
     }
+
+    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    {
+        throw new NotImplementedException();
+    }
 }

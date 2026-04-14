@@ -91,4 +91,10 @@ public partial class PostsWindow : Window, IObserver
         _postRepository.Unsubscribe(this);
         base.OnClosed(e);
     }
+
+    private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new CourseOverviewWindow(_userId, true);
+        await window.ShowDialog(this);
+    }
 }

@@ -67,6 +67,9 @@ public partial class RegisterForm : Window
         ShowError(PasswordErrorTextBox, passwordError);
         ShowError(EducationErrorTextBox, educationError);
         
+        bool emailExists = _userRepository.EmailExists(email);
+        MatchingEmailsErrorTextBox.IsVisible = emailExists;
+        
         if (nameError == null &&
             surnameError == null &&
             genderError == null &&
@@ -75,7 +78,8 @@ public partial class RegisterForm : Window
             // usernameError == null &&
             emailError == null &&
             passwordError == null &&
-            educationError == null)
+            educationError == null &&
+            !emailExists)
         {
             int penaltyPoints = 0;
             bool isBlocked = false;

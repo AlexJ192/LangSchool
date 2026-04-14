@@ -11,6 +11,11 @@
 
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Kursevi"
+                        Click="CoursesButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"/>
                 <Button Content="Profile"
                         Click="ProfileButton_Click"
                         Padding="15,8"

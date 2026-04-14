@@ -163,4 +163,63 @@ public class CourseDbRepository : ICourseRepository
         parameter.Value = value;
         command.Parameters.Add(parameter);
     }
+    
+    public List<Course> GetAvailableCourses()
+    {
+        List<Course> courses = new List<Course>();
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            SELECT 
+                c.id, c.teacher_id, c.language, c.language_level, c.duration_in_weeks,
+                c.class_days, c.start_date, c.is_online, c.max_students, c.status
+            FROM courses c
+            LEFT JOIN course_enrollments ce ON c.id = ce.course_id
+            WHERE c.status = 0
+            GROUP BY c.id
+            HAVING 
+            (
+                c.max_students IS NULL
+                OR COUNT(ce.student_id) < c.max_students
+            )
+            AND c.start_date >= CURRENT_DATE + INTERVAL '7 days';";
+
+        using IDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            courses.Add(MapDbRowToCourse(reader));
+        }
+        /*while (reader.Read())
+        {
+            long id = reader.GetInt64(reader.GetOrdinal("id"));
+            long teacherId = reader.GetInt64(reader.GetOrdinal("teacher_id"));
+            string language = reader.GetString(reader.GetOrdinal("language"));
+        
+            LanguageLevel languageLevel = (LanguageLevel)reader.GetInt32(reader.GetOrdinal("language_level"));
+            ClassDays classDays = (ClassDays)reader.GetInt32(reader.GetOrdinal("class_days"));
+            CourseStatus status = (CourseStatus)reader.GetInt32(reader.GetOrdinal("status"));
+
+            int duration = reader.GetInt32(reader.GetOrdinal("duration_in_weeks"));
+        
+            DateTime startDateTime = reader.GetDateTime(reader.GetOrdinal("start_date"));
+            DateOnly startDate = DateOnly.FromDateTime(startDateTime);
+
+            bool isOnline = reader.GetBoolean(reader.GetOrdinal("is_online"));
+        
+            int ordinalMax = reader.GetOrdinal("max_students");
+            int? maxStudents = reader.IsDBNull(ordinalMax)
+                ? null : reader.GetInt32(ordinalMax);
+
+            Course course = Course.LoadFromDatabase(
+                id, teacherId, language, languageLevel, duration,
+                classDays, startDate, isOnline, maxStudents, status
+            );
+
+            courses.Add(course);
+        }*/
+
+        return courses;
+    }
 }

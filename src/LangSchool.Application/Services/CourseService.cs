@@ -13,6 +13,11 @@ public class CourseService
     public List<Course> FindCourseByTeacher(long teacherId) {
         return _courseRepository.FindByTeacherId(teacherId);
     }
+
+    public List<Course> FindAvailableCourses()
+    {
+        return _courseRepository.GetAvailableCourses();
+    }
     private Course FindExistingCourse(long courseId) {
         return _courseRepository.FindById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
     }

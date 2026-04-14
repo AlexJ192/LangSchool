@@ -17,4 +17,9 @@ public partial class TeacherHomeWindow : Window
         var window = new CourseOverviewWindow(_userId);
         await window.ShowDialog(this);
     }
+
+    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    {
+        throw new NotImplementedException();
+    }
 }

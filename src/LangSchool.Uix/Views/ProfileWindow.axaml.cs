@@ -45,12 +45,17 @@ public partial class ProfileWindow : Window
         EmailBox.Text = user.EmailAddress;
         PasswordBox.Text = user.Password;
 
-        Console.WriteLine(user.Gender);
+        string gender = user.Gender switch
+        {
+            Gender.Male => "Muski",
+            Gender.Female => "Zenski",
+            Gender.Other => "Drugo",
+            _ => throw new ArgumentException("Invalid status")
+        };
         foreach (ComboBoxItem item in GenderBox.Items)
         {
-            if (item.Content?.ToString() == user.Gender.ToString())
+            if (item.Content?.ToString() == gender)
             {
-                Console.WriteLine(GenderBox.Items.Count);
                 GenderBox.SelectedItem = item;
                 break;
             }
@@ -110,6 +115,9 @@ public partial class ProfileWindow : Window
         ShowError(PasswordErrorTextBox, passwordError);
         ShowError(EducationErrorTextBox, educationError);
         
+        bool emailExists = _userRepository.EmailExists(email);
+        MatchingEmailsErrorTextBox.IsVisible = emailExists;
+        
         if (nameError == null &&
             surnameError == null &&
             genderError == null &&
@@ -118,7 +126,8 @@ public partial class ProfileWindow : Window
             // usernameError == null &&
             emailError == null &&
             passwordError == null &&
-            educationError == null)
+            educationError == null &&
+            !emailExists)
         {
             int penaltyPoints = 0;
             bool isBlocked = false;
@@ -188,5 +197,11 @@ public partial class ProfileWindow : Window
         HideError(EmailErrorTextBox);
         HideError(PasswordErrorTextBox);
         HideError(EducationErrorTextBox);
+    }
+
+    private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new CourseOverviewWindow(_userId, true);
+        await window.ShowDialog(this);
     }
 }
