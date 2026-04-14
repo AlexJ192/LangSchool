@@ -6,10 +6,13 @@ namespace LangSchool.Application.Services;
 public class CourseService
 {
     private readonly ICourseRepository _courseRepository;
+    private readonly IExamSessionDbRepository _examSessionRepository;
 
-    public CourseService(ICourseRepository courseRepository)
-    {
+    public CourseService(
+        ICourseRepository courseRepository,
+        IExamSessionDbRepository? examSessionRepository = null) {
         _courseRepository = courseRepository;
+        _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
     public List<Course> FindCourseByTeacher(long teacherId)
     {
@@ -26,10 +29,10 @@ public class CourseService
     {
         ValidateNewCourse(teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents);
         var endDate = startDate.AddDays(durationInWeeks * 7);
-        ValidateTeacherScheduleConflict(teacherId, startDate, endDate, classDays);
-        if (!isOnline)
-        {
-            ValidateClassroomAvailability(startDate, endDate, classDays);
+        ValidateTeacherScheduleConflict(teacherId,startDate,endDate,classDays);
+        ValidateTeacherExamSessionConflict(teacherId, startDate, endDate, classDays);
+        if (!isOnline) {
+            ValidateClassroomAvailability(startDate,endDate,classDays);
         }
         var course = Course.CreateNew(teacherId, language, languageLevel, durationInWeeks, classDays, startDate,
             isOnline, maxStudents);
@@ -43,10 +46,10 @@ public class CourseService
         ValidateCourseModificationTimeframe(courseFromDb);
         ValidateExistingCourse(courseFromDb);
         var endDate = startDate.AddDays(durationInWeeks * 7);
-        ValidateTeacherScheduleConflict(teacherId, startDate, endDate, classDays, excludeCourseId: courseId);
-        if (!isOnline)
-        {
-            ValidateClassroomAvailability(startDate, endDate, classDays, excludeCourseId: courseId);
+        ValidateTeacherScheduleConflict(teacherId,startDate, endDate, classDays,excludeCourseId:courseId);
+        ValidateTeacherExamSessionConflict(teacherId, startDate, endDate, classDays);
+        if (!isOnline) {
+            ValidateClassroomAvailability(startDate,endDate,classDays,excludeCourseId:courseId);
         }
         var updatedCourse = Course.LoadFromDatabase(courseId, teacherId, language, languageLevel, durationInWeeks,
             classDays, startDate, isOnline, maxStudents, courseFromDb.Status);
@@ -142,10 +145,38 @@ public class CourseService
         }
     }
 
-    private static void ValidateCourseModificationTimeframe(Course course)
+    private void ValidateTeacherExamSessionConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days)
     {
-        if (!course.CanBeUpdated)
+        bool hasConflict = _examSessionRepository
+            .FindByTeacherId(teacherId)
+            .Where(session => !session.IsCancelled())
+            .Any(session =>
+            {
+                DateOnly examDate = DateOnly.FromDateTime(session.ExamDateTime);
+                ClassDays examDay = MapDayToClassDay(session.ExamDateTime.DayOfWeek);
+                return examDate >= startDate && examDate < endDate && (days & examDay) != 0;
+            });
+
+        if (hasConflict)
         {
+            throw new CourseValidationException("Izabrani predavač već ima ispit zakazan u odabranom vremenskom opsegu. Preklapanje nije moguće.");
+        }
+    }
+
+    private static ClassDays MapDayToClassDay(DayOfWeek dayOfWeek) => dayOfWeek switch
+    {
+        DayOfWeek.Monday => ClassDays.Monday,
+        DayOfWeek.Tuesday => ClassDays.Tuesday,
+        DayOfWeek.Wednesday => ClassDays.Wednesday,
+        DayOfWeek.Thursday => ClassDays.Thursday,
+        DayOfWeek.Friday => ClassDays.Friday,
+        DayOfWeek.Saturday => ClassDays.Saturday,
+        DayOfWeek.Sunday => ClassDays.Sunday,
+        _ => ClassDays.None
+    };
+
+    private static void ValidateCourseModificationTimeframe(Course course) {
+        if (!course.CanBeUpdated) {
             throw new CourseValidationException("Kurs ne može biti izmenjen i/ili otkazan 7 dana pre datuma početka kursa.");
         }
     }
