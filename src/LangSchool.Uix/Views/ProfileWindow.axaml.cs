@@ -5,25 +5,52 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Uix.Views;
 
-public partial class RegisterForm : Window
+public partial class ProfileWindow : Window
 {
+    private readonly long _userId;
     private readonly UserDbRepository _userRepository;
     private readonly StudentDbRepository _studentRepository;
-
-    public RegisterForm(PostDbRepository? postRepository = null)
+    
+    public ProfileWindow(long userId, UserDbRepository? userRepository = null, StudentDbRepository? studentRepository = null)
     {
         InitializeComponent();
-        _studentRepository = new StudentDbRepository();
+        _userId = userId;
+        _userRepository = userRepository ?? new UserDbRepository();
+        _studentRepository = studentRepository ?? new StudentDbRepository();
+        SetUpPage();
     }
 
-    private void CancleButton_Click(object? sender, RoutedEventArgs e)
+    private void SetUpPage()
     {
-        LogInForm logInForm = new LogInForm();
-        logInForm.Show();
-        this.Close();
+        Student student = null;
+        User user = null;
+        try
+        {
+            student = _studentRepository.GetById(_userId);
+            user = student.User;
+        }
+        catch (ArgumentNullException ex)
+        {
+            Console.WriteLine($"Null argument: {ex.ParamName}");
+            LogInForm loginForm = new LogInForm();
+            loginForm.Show();
+            this.Close();
+            return;
+        }
+
+        FirstNameBox.Text = user.Name;
+        LastNameBox.Text = user.Surname;
+        GenderBox.Text = user.Gender;
+        GenderBox.IsEnabled = false;
+        BirthDatePicker.SelectedDate = user.BirthDay;
+        PhoneBox.Text = user.PhoneNumber;
+        UsernameBox.Text = user.Username;
+        EmailBox.Text = user.Username;
+        PasswordBox.Text = user.Password;
+        EducationBox.SelectedItem = (object?)student.EducationLevel;
     }
 
-    private void RegisterButton_Click(object? sender, RoutedEventArgs e)
+    private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
     {
         HideErrorWrapper();
         
@@ -78,6 +105,25 @@ public partial class RegisterForm : Window
             logInForm.Show();
             this.Close();
         }
+    }
+
+    private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
+    {
+        throw new NotImplementedException();
+    }
+
+    private void HomeButton_Click(object? sender, RoutedEventArgs e)
+    {
+        StudentHomeWindow homeWindow = new StudentHomeWindow(_userId);
+        homeWindow.Show();
+        Close();
+    }
+
+    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    {
+        LogInForm loginForm = new LogInForm();
+        loginForm.Show();
+        Close();
     }
     
     private string? ValidateField<T>(T? value, string fieldName)

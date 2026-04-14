@@ -9,41 +9,83 @@ public class UserDbRepository : Subject
 {
     public UserDbRepository() {}
 
-    public User Create(User user)
+    private IDbDataParameter CreateDataParameter(IDbCommand command, string parameterName, object value)
+    {
+        IDbDataParameter param = command.CreateParameter();
+        param.ParameterName = parameterName;
+        param.Value = value;
+        return param;
+    }
+    public User UpdateUser(User user)
+    {
+        if (user == null)
+        {
+            throw new ArgumentNullException(nameof(user), "Value cannot be null");
+        }
+        
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            UPDATE users
+            SET username = @username,
+                password = @password,
+                name = @name,
+                surname = @surname,
+                birthday = @birthDay,
+                phone_number = @phoneNumber
+            WHERE id = @id";
+        
+        IDbDataParameter usernameParam = CreateDataParameter(command, "@username", user.Username);
+        IDbDataParameter passwordParam = CreateDataParameter(command, "@password", user.Password);
+        IDbDataParameter nameParam = CreateDataParameter(command, "@name", user.Name);
+        IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
+        IDbDataParameter birthDayParam = CreateDataParameter(command, "@birthDay", user.BirthDay);
+        IDbDataParameter phoneNumberParam = CreateDataParameter(command, "@phoneNumber", user.PhoneNumber);
+        IDbDataParameter idParam = CreateDataParameter(command, "@id", user.Id);
+
+        command.Parameters.Add(usernameParam);
+        command.Parameters.Add(passwordParam);
+        command.Parameters.Add(nameParam);
+        command.Parameters.Add(surnameParam);
+        command.Parameters.Add(birthDayParam);
+        command.Parameters.Add(phoneNumberParam);
+        command.Parameters.Add(idParam);
+        
+        command.ExecuteScalar();
+
+        User updatedUser = new User(user.Id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
+
+        NotifyObservers();
+
+        return updatedUser;
+    }
+    public User CreateStudentUser(User user)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = @"
-            INSERT INTO users (username, password, name, surname, birthday)
-            VALUES (@username, @password, @name, @surname, @birthday)
+            INSERT INTO users (username, password, name, surname, birthday, gender, phone_number)
+            VALUES (@username, @password, @name, @surname, @birthDay, @gender, @phoneNumber)
             RETURNING id";
         
-        IDbDataParameter usernameParam = command.CreateParameter();
-        usernameParam.ParameterName = "@username";
-        usernameParam.Value = user.Username;
-        command.Parameters.Add(usernameParam);
-
-        IDbDataParameter passwordParam = command.CreateParameter();
-        passwordParam.ParameterName = "@password";
-        passwordParam.Value = user.Password;
-        command.Parameters.Add(passwordParam);
-
-        IDbDataParameter nameParam = command.CreateParameter();
-        nameParam.ParameterName = "@name";
-        nameParam.Value = user.Name;
-        command.Parameters.Add(nameParam);
-
-        IDbDataParameter surnameParam = command.CreateParameter();
-        surnameParam.ParameterName = "@surname";
-        surnameParam.Value = user.Surname;
-        command.Parameters.Add(surnameParam);
+        IDbDataParameter usernameParam = CreateDataParameter(command, "@username", user.Username);
+        IDbDataParameter passwordParam = CreateDataParameter(command, "@password", user.Password);
+        IDbDataParameter nameParam = CreateDataParameter(command, "@name", user.Name);
+        IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
+        IDbDataParameter birthDayParam = CreateDataParameter(command, "@birthDay", user.BirthDay);
+        IDbDataParameter genderParam = CreateDataParameter(command, "@gender", user.Gender);
+        IDbDataParameter phoneNumberParam = CreateDataParameter(command, "@phoneNumber", user.PhoneNumber);
         
-        IDbDataParameter birthDayParam = command.CreateParameter();
-        birthDayParam.ParameterName = "@birthDay";
-        birthDayParam.Value = user.BirthDay;
+        command.Parameters.Add(usernameParam);
+        command.Parameters.Add(passwordParam);
+        command.Parameters.Add(nameParam);
+        command.Parameters.Add(surnameParam);
         command.Parameters.Add(birthDayParam);
-
+        command.Parameters.Add(genderParam);
+        command.Parameters.Add(phoneNumberParam);
+        
         long id = Convert.ToInt64(command.ExecuteScalar());
 
         User createdUser = new User(id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
@@ -52,6 +94,44 @@ public class UserDbRepository : Subject
 
         return createdUser;
     }
+    
+    public User? GetById(long id)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();;
+            
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT * FROM users WHERE id = @userId";
+        command.Parameters.Add(CreateDataParameter(command, "@userId", id));
+
+        IDataReader reader = command.ExecuteReader();
+        
+        User user = null;
+        
+        while (reader.Read())
+        {
+            // Kreiramo User objekat samo jednom (prvi red)
+            if (user == null)
+            {
+                // Indeksi kolona odgovaraju redosledu u SELECT listi (0-based)
+                long userId = reader.GetInt64(reader.GetOrdinal("id"));
+                string username = reader.GetString(reader.GetOrdinal("username"));
+                string password = reader.GetString(reader.GetOrdinal("password"));
+                string name = reader.GetString(reader.GetOrdinal("name"));
+                string surname = reader.GetString(reader.GetOrdinal("surname"));
+                DateTime birthday = reader.GetDateTime(reader.GetOrdinal("birthday"));
+                string gender = reader.GetString(reader.GetOrdinal("gender"));
+                string phoneNumber = reader.GetString(reader.GetOrdinal("phone_number"));
+                int role = reader.GetInt32(reader.GetOrdinal("role"));
+
+                user = new User(userId, username, password, name, surname, birthday, gender, phoneNumber);
+
+                return user;
+            }
+        }
+
+        return null;
+    }
+    
     public long? GetIdByCredentials(string username, string password)
     {
         // using blok automatski zatvara konekciju na kraju bloka u kom je pozvan

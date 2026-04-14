@@ -32,6 +32,8 @@ public partial class StudentHomeWindow : Window
 
     private void ProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        ProfileWindow profileWindow = new ProfileWindow(_userId);
+        profileWindow.Show();
+        Close();
     }
 }

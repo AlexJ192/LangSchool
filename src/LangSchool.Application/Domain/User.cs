@@ -10,6 +10,7 @@ public class User
     public DateTime BirthDay { get; private set; }
     public string Gender { get; private set; }
     public string PhoneNumber { get; private set; }
+    public int Role { get; private set; }
     public List<Post>? Posts { get; private set; }
 
     public User(long id, string username, string password, string name, string surname, DateTime birthDay, string gender, string phoneNumber)
@@ -22,6 +23,7 @@ public class User
         BirthDay = birthDay;
         Gender = gender;
         PhoneNumber = phoneNumber;
+        Role = 0;
         Posts = null;
     }
     
@@ -34,6 +36,9 @@ public class User
         BirthDay = birthDay;
         Gender = gender;
         PhoneNumber = phoneNumber;
+        Role = 0;
+        Gender = "Drugo";
+        PhoneNumber = "";
         Posts = null;
     }
     
@@ -45,6 +50,9 @@ public class User
         Name = name;
         Surname = surname;
         BirthDay = birthDay;
+        Role = 0;
+        Gender = "Drugo";
+        PhoneNumber = "";
         Posts = null;
     }
 
