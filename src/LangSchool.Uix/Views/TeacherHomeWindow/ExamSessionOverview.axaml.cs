@@ -10,24 +10,20 @@ using System.Globalization;
 
 namespace LangSchool.Uix.Views;
 
-public partial class ExamSessionManager : UserControl
+public partial class ExamSessionOverview : Window
 {
     private readonly ExamSessionDbRepository _sessionRepository = new();
     private readonly ExamSessionService _examSessionService = new();
-    private long _teacherId;
+    private readonly long _teacherId;
     private long? _editingSessionId;
 
     public ObservableCollection<ExamSessionViewModel> Sessions { get; } = [];
 
-    public ExamSessionManager()
-    {
-        InitializeComponent();
-        DataContext = this;
-    }
-
-    public void Initialize(long teacherId)
+    public ExamSessionOverview(long teacherId)
     {
         _teacherId = teacherId;
+        InitializeComponent();
+        DataContext = this;
         LoadSessions();
     }
 

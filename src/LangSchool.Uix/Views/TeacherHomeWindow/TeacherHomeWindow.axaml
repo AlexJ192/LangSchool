@@ -1,6 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="clr-namespace:LangSchool.Uix.Views"
         x:Class="LangSchool.Uix.Views.TeacherHomeWindow"
         Title="Početna - Predavač" Height="600" Width="900"
         WindowStartupLocation="CenterScreen">
@@ -11,14 +10,16 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Moji ispiti"
+                        Click="MyExamsButton_Click"
+                        Padding="15,8"
+                        FontSize="14"/>
                 <Button Content="Odjavi se"
                         Click="LogoutButton_Click"
                         Padding="15,8"
                         FontSize="14"/>
             </StackPanel>
         </Border>
-
-        <views:ExamSessionManager Grid.Row="1" x:Name="SessionManager" />
     </Grid>
 </Window>

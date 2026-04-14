@@ -8,6 +8,11 @@ public partial class TeacherHomeWindow : HomeWindow
     public TeacherHomeWindow(long userId) : base(userId)
     {
         InitializeComponent();
-        SessionManager.Initialize(userId);
+    }
+
+    private async void MyExamsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var examSessionOverview = new ExamSessionOverview(UserId);
+        await examSessionOverview.ShowDialog(this);
     }
 }

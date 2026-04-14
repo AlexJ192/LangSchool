@@ -1,6 +1,10 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="LangSchool.Uix.Views.ExamSessionManager">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.ExamSessionOverview"
+        Title="Moji ispiti"
+        Width="1200"
+        Height="800"
+        WindowStartupLocation="CenterOwner">
     <Border Background="#ECF0F1" Padding="20">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*">
             <TextBlock Grid.Row="0"
@@ -118,4 +122,4 @@
 
         </Grid>
     </Border>
-</UserControl>
+</Window>
