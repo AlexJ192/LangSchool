@@ -8,25 +8,39 @@ public class StudentDbRepository : Subject
 {
     public StudentDbRepository() {}
 
-    public Student Update(Student student)
+    public int Delete(long userId)
+    {
+        UserDbRepository userRepository = new UserDbRepository();
+        int userRowsAffected = userRepository.Delete(userId);
+        
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+        DELETE FROM students
+        WHERE id = @userId";
+        
+        IDbDataParameter idParam = CreateDataParameter(command, "@userId", userId);
+            
+        command.Parameters.Add(idParam);
+            
+        int rowsAffected = command.ExecuteNonQuery();
+        return rowsAffected + userRowsAffected;
+    }
+    
+    public int Update(Student student)
     {
         if (student == null)
         {
             throw new ArgumentNullException(nameof(student), "Value cannot be null");
         }
+        if (student.User == null)
+        {
+            throw new ArgumentNullException(nameof(student), "Value cannot be null");
+        }
+        
         UserDbRepository userRepository = new UserDbRepository();
-        User user;
-        try
-        {
-            user = userRepository.Update(student.User);
-        }
-        catch (ArgumentNullException ex)
-        {
-            Console.WriteLine($"Null argument: {ex.ParamName}");
-            throw new ArgumentNullException(nameof(user), "Value cannot be null");
-        }
-
-        Console.WriteLine(user.Id);
+        int userRowsAffected = userRepository.Update(student.User);
         
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
@@ -49,12 +63,12 @@ public class StudentDbRepository : Subject
         command.Parameters.Add(idParam);
         
         int rowsAffected = command.ExecuteNonQuery();
-        Console.WriteLine($"Rows affected: {rowsAffected}");
+        return rowsAffected + userRowsAffected;
         
-        Student updatedStudent = new Student(student.Id, student.EducationLevel, student.PenaltyPoints, student.IsBlocked ,student.User);
+        /*Student updatedStudent = new Student(student.Id, student.EducationLevel, student.PenaltyPoints, student.IsBlocked ,student.User);
         NotifyObservers();
 
-        return updatedStudent;
+        return updatedStudent;*/
     }
     public Student? GetById(long id)
     {

@@ -9,6 +9,24 @@ public class UserDbRepository : Subject
 {
     public UserDbRepository() {}
 
+    public int Delete(long userId)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            UPDATE users
+            SET role = -1
+            WHERE id = @userId";
+        
+        IDbDataParameter idParam = CreateDataParameter(command, "@userId", userId);
+        
+        command.Parameters.Add(idParam);
+        
+        int rowsAffected = command.ExecuteNonQuery();
+        return rowsAffected;
+    }
+    
     private IDbDataParameter CreateDataParameter(IDbCommand command, string parameterName, object value)
     {
         IDbDataParameter param = command.CreateParameter();
@@ -16,7 +34,7 @@ public class UserDbRepository : Subject
         param.Value = value;
         return param;
     }
-    public User Update(User user)
+    public int Update(User user)
     {
         if (user == null)
         {
@@ -52,13 +70,14 @@ public class UserDbRepository : Subject
         command.Parameters.Add(phoneNumberParam);
         command.Parameters.Add(idParam);
         
-        command.ExecuteNonQuery();
+        int rowsAffected = command.ExecuteNonQuery();
+        return rowsAffected;
 
-        User updatedUser = new User(user.Id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
+        /*User updatedUser = new User(user.Id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
 
         NotifyObservers();
 
-        return updatedUser;
+        return updatedUser;*/
     }
     public User CreateStudentUser(User user)
     {

@@ -129,7 +129,10 @@ public partial class ProfileWindow : Window
 
     private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        _studentRepository.Delete(_userId);
+        LogInForm loginForm = new LogInForm();
+        loginForm.Show();
+        Close();
     }
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)
