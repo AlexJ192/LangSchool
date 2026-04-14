@@ -3,7 +3,7 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class ExamSessionRepository
+public class ExamSessionDbRepository : IExamSessionDbRepository
 {
     public ExamSession FindById(long id)
     {

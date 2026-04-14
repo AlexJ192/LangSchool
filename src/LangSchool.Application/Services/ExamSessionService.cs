@@ -5,13 +5,13 @@ namespace LangSchool.Application.Services;
 
 public class ExamSessionService
 {
-    private readonly ExamSessionRepository _sessionRepository;
+    private readonly ExamSessionDbRepository _sessionRepository;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
     private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
-    public ExamSessionService(ExamSessionRepository? examSessionRepository = null)
+    public ExamSessionService(ExamSessionDbRepository? examSessionRepository = null)
     {
-        _sessionRepository = examSessionRepository ?? new ExamSessionRepository();
+        _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
 
     public ExamSession CreateSession(

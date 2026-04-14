@@ -10,7 +10,7 @@ namespace LangSchool.Uix.Views;
 
 public partial class ExamSessionManager : UserControl
 {
-    private readonly ExamSessionRepository _sessionRepository = new();
+    private readonly ExamSessionDbRepository _sessionRepository = new();
     private readonly ExamSessionService _examSessionService = new();
     private long _teacherId;
     private long? _editingSessionId;
