@@ -10,30 +10,30 @@ namespace LangSchool.Uix.Views;
 public static class TeacherHelper
 {
     private static TeacherService? _teacherService;
-    
+
     private static TeacherService GetTeacherService()
     {
         _teacherService ??= new TeacherService(new TeacherDbRepository());
         return _teacherService;
     }
-    
+
     public static void LoadAllTeachers(ObservableCollection<Teacher> teachers)
     {
-        List<Teacher> allTeachers = GetTeacherService().GetAllTeachers(); 
+        List<Teacher> allTeachers = GetTeacherService().GetAllTeachers();
         teachers.Clear();
-        foreach(Teacher teacher in allTeachers) 
+        foreach (Teacher teacher in allTeachers)
             teachers.Add(teacher);
     }
-    
+
     public static void ShowStatusMessage(TextBlock statusText, string message, bool isError = false)
     {
         statusText.Text = message;
         statusText.Foreground = isError ? new SolidColorBrush(Colors.Red) : new SolidColorBrush(Colors.Green);
         statusText.IsVisible = true;
     }
-    
-    public static void CleanForm(TextBox nameBox, TextBox surnameBox, ComboBox genderBox, 
-        DatePicker datePicker, TextBox phoneBox, TextBox emailBox, TextBox passwordBox, 
+
+    public static void CleanForm(TextBox nameBox, TextBox surnameBox, ComboBox genderBox,
+        DatePicker datePicker, TextBox phoneBox, TextBox emailBox, TextBox passwordBox,
         TextBox languageBox, ComboBox languageLevelBox)
     {
         nameBox.Text = string.Empty;
@@ -46,8 +46,8 @@ public static class TeacherHelper
         languageBox.Text = string.Empty;
         languageLevelBox.SelectedIndex = -1;
     }
-    
-    public static void PopulateForm(Teacher teacher, TextBox nameBox, TextBox surnameBox, ComboBox genderBox, DatePicker datePicker, TextBox phoneBox, 
+
+    public static void PopulateForm(Teacher teacher, TextBox nameBox, TextBox surnameBox, ComboBox genderBox, DatePicker datePicker, TextBox phoneBox,
         TextBox emailBox, TextBox passwordBox, TextBox languageBox, ComboBox languageLevelBox)
     {
         nameBox.Text = teacher.Name;
@@ -58,18 +58,18 @@ public static class TeacherHelper
         emailBox.Text = teacher.EmailAddress;
         passwordBox.Text = teacher.Password;
         languageBox.Text = teacher.Language;
-        
-        string level = teacher.LanguageLevel.ToString();
+
+        string languageLevel = teacher.LanguageLevel.ToString();
         for (int i = 0; i < languageLevelBox.Items.Count; i++)
         {
-            if (languageLevelBox.Items[i] is ComboBoxItem item && item.Content?.ToString() == level)
+            if (languageLevelBox.Items[i] is ComboBoxItem item && item.Content?.ToString() == languageLevel)
             {
                 languageLevelBox.SelectedIndex = i;
                 break;
             }
         }
     }
-    
+
     public static Gender GetGenderFromComboBox(ComboBox genderBox)
     {
         return genderBox.SelectedIndex switch
@@ -79,7 +79,7 @@ public static class TeacherHelper
             _ => Gender.Other
         };
     }
-    
+
     public static LanguageLevel GetLanguageLevelFromComboBox(ComboBox languageLevelBox)
     {
         return languageLevelBox.SelectedIndex switch

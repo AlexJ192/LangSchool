@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.CreateTeacherWindow"
-        Title="Dodaj predavaca" Height="600" Width="500"
+        Title="Dodaj predavača" Height="600" Width="500"
         WindowStartupLocation="CenterOwner">
     
     <StackPanel Margin="12" Spacing="8">
@@ -29,8 +29,8 @@
         <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap"/>
         
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-            <Button Content="Dodaj predavaca" Click="AddItem_Click" Width="200"></Button>
-            <Button Content="Zatvori" Click="Back_Click" Width="200"></Button>
+            <Button Content="Dodaj predavača" Click="CreateTeacherButton_Click" Width="200"></Button>
+            <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>
         </StackPanel>
     </StackPanel>
 </Window>

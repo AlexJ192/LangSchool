@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.ReleaseTeacherWindow"
-        Title="Oslobodi predavaca" Height="700" Width="800"
+        Title="Oslobodi predavača" Height="700" Width="800"
         WindowStartupLocation="CenterOwner">
     
     <Grid RowDefinitions="Auto,*,Auto,*,Auto,Auto,Auto,Auto">
@@ -22,22 +22,22 @@
                 Margin="10" 
                 Padding="10">
             <StackPanel Spacing="10">
-                <TextBlock Text="Odaberi predavaca za oslobadjanje:"/>
+                <TextBlock Text="Odaberi predavača za oslobađanje:"/>
                 
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <TextBox Grid.Column="1" x:Name="TeacherIdBox" Watermark="Unesite ID predavaca"/>
-                    <Button Grid.Column="2" x:Name="LoadTeacherButton" Content="Ucitaj kurseve" Click="LoadTeacher_Click" Width="120"/>
+                    <TextBox Grid.Column="1" x:Name="TeacherIdBox" Watermark="Unesite ID predavača"/>
+                    <Button Grid.Column="2" x:Name="LoadTeacherButton" Content="Učitaj kurseve" Click="LoadTeacherCoursesButton_Click" Width="120"/>
                 </Grid>
             </StackPanel>
         </Border>
         
         <Border Grid.Row="3" Margin="10" Padding="10">
             <StackPanel Spacing="10">
-                <TextBlock Text="Aktivni kursevi predavaca:" FontWeight="Bold"/>
+                <TextBlock Text="Aktivni kursevi predavača:" FontWeight="Bold"/>
                 <Border Padding="10" MinHeight="120">
                     <ScrollViewer MaxHeight="120">
                         <StackPanel x:Name="CoursesPanel" Spacing="5">
-                            <TextBlock Text="Nema ucitanog predavaca"/>
+                            <TextBlock Text="Nema učitanog predavača"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Border>
@@ -46,18 +46,18 @@
         
         <Border Grid.Row="4" Margin="10" Padding="10">
             <StackPanel Spacing="10">
-                <TextBlock Text="Zameni predavaca na kursu:" FontWeight="Bold"/>
+                <TextBlock Text="Zameni predavača na kursu:" FontWeight="Bold"/>
                 
                 <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto">
                     <TextBlock Grid.Column="0" Text="kurs ID:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBox Grid.Column="1" x:Name="CourseIdBox" Width="80" Margin="0,0,10,0"/>
-                    <TextBlock Grid.Column="2" Text="Novi predavac ID:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBlock Grid.Column="2" Text="Novi predavač ID:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBox Grid.Column="3" x:Name="NewTeacherIdBox" Width="80" Margin="0,0,10,0"/>
                     
                     <Button Grid.Column="4" 
                             x:Name="ReplaceButton" 
                             Content="Zameni" 
-                            Click="ReplaceTeacher_Click"
+                            Click="ReplaceTeacherButton_Click"
                             Width="80"
                             IsEnabled="False"/>
                 </Grid>
@@ -72,11 +72,11 @@
                     Spacing="10" 
                     Margin="10">
             <Button x:Name="ReleaseButton" 
-                    Content="Oslobodi predavaca" 
-                    Click="ReleaseTeacher_Click" 
+                    Content="Oslobodi predavača" 
+                    Click="ReleaseTeacherButton_Click" 
                     Width="200" 
                     IsEnabled="False"/>
-            <Button Content="Zatvori" Click="Back_Click" Width="150"/>
+            <Button Content="Zatvori" Click="CloseButton_Click" Width="150"/>
         </StackPanel>
         
     </Grid>

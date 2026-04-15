@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.SearchTeachersWindow"
-        Title="Prikaz i pretraga predavaca" Height="600" Width="1000"
+        Title="Prikaz i pretraga predavača" Height="600" Width="1000"
         WindowStartupLocation="CenterOwner">
     
     <Grid RowDefinitions="Auto,Auto,Auto,Auto">
@@ -15,7 +15,7 @@
                 <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="100"/>
                 <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="100"/>
                 <DataGridTextColumn Header="Pol" Binding="{Binding Gender}" Width="100"/>
-                <DataGridTextColumn Header="Datum rodjenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
+                <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
                 <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
@@ -53,7 +53,7 @@
                 </Grid>
                 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-                    <Button x:Name="SearchButton" Content="Pretrazi" Click="SearchButton_Click" Width="100"/>
+                    <Button x:Name="SearchButton" Content="Pretraži" Click="SearchButton_Click" Width="100"/>
                     <Button x:Name="ResetButton" Content="Resetuj" Click="ResetButton_Click" Width="100"/>
                 </StackPanel>
             </StackPanel>
@@ -62,7 +62,7 @@
         <TextBlock x:Name="StatusMessage" Grid.Row="2" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Margin="10"/>
         
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
-            <Button Content="Zatvori" Click="Back_Click" Width="150"/>
+            <Button Content="Zatvori" Click="CloseButton_Click" Width="150"/>
         </StackPanel>
         
     </Grid>
