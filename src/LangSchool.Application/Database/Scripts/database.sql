@@ -17,7 +17,7 @@ CREATE TABLE students (
 CREATE TABLE teachers (
     id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     language VARCHAR(100) NOT NULL,
-    language_level VARCHAR(2) NOT NULL CHECK(language_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+    language_level VARCHAR(100) NOT NULL,
     date_added DATE NOT NULL
 );
 

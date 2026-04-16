@@ -10,34 +10,34 @@ public partial class DirectorHomeWindow : HomeWindow
         InitializeComponent();
     }
 
-    private async void CreateTeacher_Click(object? sender, RoutedEventArgs e)
+    private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
-        CreateTeacherWindow teacher = new CreateTeacherWindow();
-        await teacher.ShowDialog(this);
+        CreateTeacherWindow window = new CreateTeacherWindow();
+        await window.ShowDialog(this);
     }
 
-    private async void UpdateTeacher_Click(object? sender, RoutedEventArgs e)
+    private async void UpdateTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
-        UpdateTeacherWindow teacher = new UpdateTeacherWindow();
-        await teacher.ShowDialog(this);
+        UpdateTeacherWindow window = new UpdateTeacherWindow();
+        await window.ShowDialog(this);
     }
 
-    private async void DeleteTeacher_Click(object? sender, RoutedEventArgs e)
+    private async void DeleteTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
-        DeleteTeacherWindow teacher = new DeleteTeacherWindow();
-        await teacher.ShowDialog(this);
+        DeleteTeacherWindow window = new DeleteTeacherWindow();
+        await window.ShowDialog(this);
     }
 
-    private async void ReleaseTeacher_Click(object? sender, RoutedEventArgs e)
+    private async void ReleaseTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
-        ReleaseTeacherWindow teacher = new ReleaseTeacherWindow();
-        await teacher.ShowDialog(this);
+        ReleaseTeacherWindow window = new ReleaseTeacherWindow();
+        await window.ShowDialog(this);
     }
 
-    private async void SearchTeachers_Click(object? sender, RoutedEventArgs e)
+    private async void SearchTeachersButton_Click(object? sender, RoutedEventArgs e)
     {
-        SearchTeachersWindow teacher = new SearchTeachersWindow();
-        await teacher.ShowDialog(this);
+        SearchTeachersWindow window = new SearchTeachersWindow();
+        await window.ShowDialog(this);
     }
 
     private async void ClassroomCountConfig_Click(object? sender, RoutedEventArgs e)

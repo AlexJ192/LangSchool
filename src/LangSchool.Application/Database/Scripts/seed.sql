@@ -16,7 +16,11 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'German', 'B2', '2026-03-03'), (4, 'Italian', 'C1', '2026-02-02'), (7, 'French', 'A2', '2026-01-01'), (10, 'French', 'A2', '2025-12-12');
+INSERT INTO teachers (id, language, language_level, date_added) VALUES 
+(2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'), 
+(4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'), 
+(7, 'Španski, Nemački', 'A1, A1', '2026-01-01'), 
+(10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
 
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
