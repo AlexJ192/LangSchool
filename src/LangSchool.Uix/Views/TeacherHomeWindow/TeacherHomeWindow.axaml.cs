@@ -7,7 +7,7 @@ public partial class TeacherHomeWindow : HomeWindow
 {
     public TeacherHomeWindow(long userId) : base(userId)
     {
-        //InitializeComponent();
+        InitializeComponent();
     }
 
     private async void MyExamsButton_Click(object? sender, RoutedEventArgs e)
