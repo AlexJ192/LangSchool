@@ -1,4 +1,4 @@
--- Seed data for users table
+-- Početni podaci za tabelu users
 INSERT INTO users (name, surname, gender, birthday, phone_number, email, password, role) VALUES
 ('Marko', 'Marković', 0, '2000-05-15', '+381-60-1234567', 'marko@example.com', 'marko123', 0),
 ('Ana', 'Anić', 1, '1998-08-22', '+381-60-1234568', 'ana@example.com', 'ana123', 1),
@@ -21,8 +21,6 @@ INSERT INTO teachers (id, language, language_level, date_added) VALUES
 (4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'), 
 (7, 'Španski, Nemački', 'A1, A1', '2026-01-01'), 
 (10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
-
-INSERT INTO config(classroom_count) VALUES (2);
 
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
@@ -47,3 +45,5 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
 (10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
 (2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
+
+INSERT INTO config(classroom_count) VALUES (2);

@@ -13,7 +13,7 @@ public partial class DeleteTeacherWindow : Window
     private TeacherService _teacherService;
     private ObservableCollection<Teacher> _teachers;
     private Teacher? _selectedTeacher;
-
+    
     public DeleteTeacherWindow()
     {
         InitializeComponent();
@@ -23,11 +23,11 @@ public partial class DeleteTeacherWindow : Window
         TeacherHelper.LoadAllTeachers(_teachers);
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
-
+    
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         _selectedTeacher = TeachersGrid.SelectedItem as Teacher;
-
+        
         if (_selectedTeacher != null)
         {
             DeleteButton.IsEnabled = true;
@@ -54,7 +54,7 @@ public partial class DeleteTeacherWindow : Window
             DeleteButton.IsEnabled = false;
             _selectedTeacher = null;
         }
-        catch (Exception ex)
+        catch(Exception ex)
         {
             TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }

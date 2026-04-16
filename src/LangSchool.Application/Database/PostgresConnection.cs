@@ -21,7 +21,7 @@ public static class PostgresConnection
 
         if (!File.Exists(configPath))
         {
-            throw new FileNotFoundException($"Configuration file not found at: {configPath}");
+            throw new FileNotFoundException($"Konfiguracioni fajl nije pronađen na putanji: {configPath}");
         }
 
         var json = File.ReadAllText(configPath);
@@ -34,7 +34,7 @@ public static class PostgresConnection
 
         if (string.IsNullOrEmpty(connectionString))
         {
-            throw new InvalidOperationException("Connection string 'DefaultConnection' not found in configuration.");
+            throw new InvalidOperationException("Konekcioni string 'DefaultConnection' nije pronađen u konfiguraciji.");
         }
 
         return connectionString;

@@ -16,7 +16,7 @@ public partial class ReleaseTeacherWindow : Window
     private ObservableCollection<Teacher> _teachers;
     private Teacher? _currentTeacher;
     private List<Course> _currentCourses;
-
+    
     public ReleaseTeacherWindow()
     {
         InitializeComponent();
@@ -24,14 +24,14 @@ public partial class ReleaseTeacherWindow : Window
         _courseService = new CourseService(new CourseDbRepository());
         _teachers = new ObservableCollection<Teacher>();
         _currentCourses = new List<Course>();
-
+        
         TeachersGrid.ItemsSource = _teachers;
-
+        
         TeacherHelper.LoadAllTeachers(_teachers);
-
+        
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
-
+    
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         Teacher? selectedTeacher = TeachersGrid.SelectedItem as Teacher;
@@ -48,7 +48,7 @@ public partial class ReleaseTeacherWindow : Window
             TeacherHelper.ShowStatusMessage(StatusMessage, "Neispravan ID predavača!", true);
             return;
         }
-
+        
         try
         {
             _currentTeacher = _teacherService.GetAllTeachers().FirstOrDefault(teacher => teacher.Id == teacherId);
@@ -66,12 +66,12 @@ public partial class ReleaseTeacherWindow : Window
             TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
-
+    
     private void LoadTeacherCourses()
     {
         List<Course> allCourses = _courseService.FindCourseByTeacher(_currentTeacher!.Id);
         _currentCourses = allCourses.Where(course => course.Status == CourseStatus.Scheduled || course.Status == CourseStatus.Active).ToList();
-
+            
         CoursesPanel.Children.Clear();
         if (_currentCourses.Count == 0)
         {
@@ -80,7 +80,7 @@ public partial class ReleaseTeacherWindow : Window
             ReplaceButton.IsEnabled = false;
         }
         else
-        {
+        { 
             CoursesPanel.Children.Add(new TextBlock { Text = $"Ukupno aktivnih kurseva: {_currentCourses.Count}", });
 
             foreach (Course course in _currentCourses)
@@ -101,13 +101,13 @@ public partial class ReleaseTeacherWindow : Window
             TeacherHelper.ShowStatusMessage(StatusMessage, "Neispravan ID kursa!", true);
             return;
         }
-
+        
         if (!long.TryParse(NewTeacherIdBox.Text, out long newTeacherId))
         {
             TeacherHelper.ShowStatusMessage(StatusMessage, "Neispravan ID novog predavača!", true);
             return;
         }
-
+        
         try
         {
             _courseService.ReplaceTeacher(courseId, newTeacherId);
@@ -129,13 +129,13 @@ public partial class ReleaseTeacherWindow : Window
             TeacherHelper.ShowStatusMessage(StatusMessage, "Prvo učitajte predavača!", true);
             return;
         }
-
+        
         if (_currentCourses.Count > 0)
         {
             TeacherHelper.ShowStatusMessage(StatusMessage, $"Ne možete osloboditi predavača dok ima {_currentCourses.Count} kurs/eva! Prvo zamenite sve kurseve.", true);
             return;
         }
-
+        
         try
         {
             TeacherHelper.ShowStatusMessage(StatusMessage, $" Predavač {_currentTeacher.Name} {_currentTeacher.Surname} je uspešno oslobođen!", false);
@@ -153,7 +153,7 @@ public partial class ReleaseTeacherWindow : Window
     {
         Close();
     }
-
+    
     private void ResetTeacherDisplay()
     {
         TeacherIdBox.Text = "";

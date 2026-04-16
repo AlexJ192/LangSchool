@@ -12,7 +12,7 @@ public partial class SearchTeachersWindow : Window
     private TeacherService _teacherService;
     private ObservableCollection<Teacher> _teachers;
     private List<Teacher> _allTeachers;
-
+    
     public SearchTeachersWindow()
     {
         InitializeComponent();
@@ -81,7 +81,7 @@ public partial class SearchTeachersWindow : Window
 
         return filtered.ToList();
     }
-
+    
     private void SearchButton_Click(object? sender, RoutedEventArgs e)
     {
         try
@@ -97,19 +97,19 @@ public partial class SearchTeachersWindow : Window
             _teachers.Clear();
             foreach (Teacher teacher in filtered)
                 _teachers.Add(teacher);
-
+            
             if (_teachers.Count == 0)
                 TeacherHelper.ShowStatusMessage(StatusMessage, "Ne postoji predavač koji odgovara kriterijumima", false);
             else
                 StatusMessage.IsVisible = false;
-
+            
         }
         catch (Exception ex)
         {
             TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
-
+    
     private void ResetButton_Click(object? sender, RoutedEventArgs e)
     {
         LanguageFilterBox.Text = "";

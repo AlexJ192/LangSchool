@@ -10,21 +10,21 @@ namespace LangSchool.Uix.Views;
 public static class TeacherHelper
 {
     private static TeacherService? _teacherService;
-
+    
     private static TeacherService GetTeacherService()
     {
         _teacherService ??= new TeacherService(new TeacherDbRepository());
         return _teacherService;
     }
-
+    
     public static void LoadAllTeachers(ObservableCollection<Teacher> teachers)
     {
-        List<Teacher> allTeachers = GetTeacherService().GetAllTeachers();
+        List<Teacher> allTeachers = GetTeacherService().GetAllTeachers(); 
         teachers.Clear();
-        foreach (Teacher teacher in allTeachers)
+        foreach(Teacher teacher in allTeachers) 
             teachers.Add(teacher);
     }
-
+    
     public static void ShowStatusMessage(TextBlock statusText, string message, bool isError = false)
     {
         statusText.Text = message;
@@ -60,7 +60,7 @@ public static class TeacherHelper
         languageBox.Text = teacher.Language;
         languageLevelBox.Text = teacher.LanguageLevel;
     }
-
+    
     public static Gender GetGenderFromComboBox(ComboBox genderBox)
     {
         return genderBox.SelectedIndex switch

@@ -36,28 +36,11 @@ public class CourseDbRepository : ICourseRepository
 
     public long Insert(Course course)
     {
-     using IDbConnection connection = PostgresConnection.CreateConnection();
-     using IDbCommand command = connection.CreateCommand();
-     command.CommandText ="INSERT INTO courses(teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES (@teacherId,@language,@languageLevel,@durationInWeeks,@classDays,@startDate,@isOnline,@maxStudents,@status) RETURNING id";
-     AddParameter(command, "@teacherId", course.TeacherId);
-     AddParameter(command, "@language", course.Language);
-     AddParameter(command, "@languageLevel", course.LanguageLevel.ToString());
-     AddParameter(command, "@durationInWeeks", course.DurationInWeeks);
-     AddParameter(command, "@classDays", (int)course.ClassDays);
-     AddParameter(command, "@startDate", course.StartDate.ToDateTime(TimeOnly.MinValue));
-     AddParameter(command, "@isOnline", course.IsOnline);
-     AddParameter(command, "@maxStudents", (object?)course.MaxStudents ?? DBNull.Value);
-     AddParameter(command, "@status", (int)course.Status);
-     
-     return Convert.ToInt64(command.ExecuteScalar());
-    }
-
-    public bool Update(Course course)
-    {
-        using  IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = PostgresConnection.CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText ="UPDATE courses SET language= @language,language_level= @languageLevel,duration_in_weeks= @durationInWeeks,class_days= @classDays,start_date= @startDate,is_online= @isOnline,max_students= @maxStudents,status= @status WHERE id=@id";
-        AddParameter(command,"@language", course.Language);
+        command.CommandText = "INSERT INTO courses(teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES (@teacherId,@language,@languageLevel,@durationInWeeks,@classDays,@startDate,@isOnline,@maxStudents,@status) RETURNING id";
+        AddParameter(command, "@teacherId", course.TeacherId);
+        AddParameter(command, "@language", course.Language);
         AddParameter(command, "@languageLevel", course.LanguageLevel.ToString());
         AddParameter(command, "@durationInWeeks", course.DurationInWeeks);
         AddParameter(command, "@classDays", (int)course.ClassDays);
@@ -65,18 +48,35 @@ public class CourseDbRepository : ICourseRepository
         AddParameter(command, "@isOnline", course.IsOnline);
         AddParameter(command, "@maxStudents", (object?)course.MaxStudents ?? DBNull.Value);
         AddParameter(command, "@status", (int)course.Status);
-        AddParameter(command,"@id", course.Id);
-        int rowsModified=command.ExecuteNonQuery();
-        return rowsModified>0;
+
+        return Convert.ToInt64(command.ExecuteScalar());
+    }
+
+    public bool Update(Course course)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE courses SET language= @language,language_level= @languageLevel,duration_in_weeks= @durationInWeeks,class_days= @classDays,start_date= @startDate,is_online= @isOnline,max_students= @maxStudents,status= @status WHERE id=@id";
+        AddParameter(command, "@language", course.Language);
+        AddParameter(command, "@languageLevel", course.LanguageLevel.ToString());
+        AddParameter(command, "@durationInWeeks", course.DurationInWeeks);
+        AddParameter(command, "@classDays", (int)course.ClassDays);
+        AddParameter(command, "@startDate", course.StartDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@isOnline", course.IsOnline);
+        AddParameter(command, "@maxStudents", (object?)course.MaxStudents ?? DBNull.Value);
+        AddParameter(command, "@status", (int)course.Status);
+        AddParameter(command, "@id", course.Id);
+        int rowsModified = command.ExecuteNonQuery();
+        return rowsModified > 0;
     }
     public bool Delete(long courseId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText ="DELETE FROM courses WHERE id=@id";
+        command.CommandText = "DELETE FROM courses WHERE id=@id";
         AddParameter(command, "@id", courseId);
-        int rowsDeleted=command.ExecuteNonQuery();
-        return rowsDeleted>0;
+        int rowsDeleted = command.ExecuteNonQuery();
+        return rowsDeleted > 0;
     }
 
     public bool Cancel(long courseId)
@@ -84,8 +84,8 @@ public class CourseDbRepository : ICourseRepository
         using IDbConnection connection = PostgresConnection.CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE courses SET status= @status WHERE id=@id";
-        AddParameter(command,"@status",(int)CourseStatus.Cancelled);
-        AddParameter(command,"@id",courseId);
+        AddParameter(command, "@status", (int)CourseStatus.Cancelled);
+        AddParameter(command, "@id", courseId);
         int rowsCancelled = command.ExecuteNonQuery();
         return rowsCancelled > 0;
     }
@@ -98,8 +98,8 @@ public class CourseDbRepository : ICourseRepository
         AddParameter(command, "@cancelled", (int)CourseStatus.Cancelled);
         AddParameter(command, "@excludeId", excludeCourseId);
         AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command,"@endDate", endDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command,"@days",(int)days);
+        AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@days", (int)days);
         return Convert.ToInt32(command.ExecuteScalar());
     }
 
@@ -109,23 +109,31 @@ public class CourseDbRepository : ICourseRepository
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM courses WHERE teacher_id= @teacherId AND status != @cancelled AND id!= @excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))>@startDate AND (class_days & @days)!=0";
         AddParameter(command, "@teacherId", teacherId);
-        AddParameter(command,"@cancelled", (int)CourseStatus.Cancelled);
+        AddParameter(command, "@cancelled", (int)CourseStatus.Cancelled);
         AddParameter(command, "@excludeId", excludeCourseId);
         AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
         AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
         AddParameter(command, "@days", (int)days);
-        return  Convert.ToInt32(command.ExecuteScalar()) > 0;
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
-    
+
     public void ReplaceTeacher(long courseId, long teacherId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
-        
         IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE courses SET teacher_id = @teacher_id WHERE id = @id";
         AddParameter(command, "@id", courseId);
         AddParameter(command, "@teacher_id", teacherId);
         command.ExecuteNonQuery();
+    }
+
+    public bool UpdateClassroomCount(int classroomNumber)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE config SET classroom_count= @classroom_count";
+        AddParameter(command, "@classroom_count", classroomNumber);
+        return command.ExecuteNonQuery() > 0;
     }
 
     public int GetTotalClassroomCount()
@@ -150,7 +158,7 @@ public class CourseDbRepository : ICourseRepository
         {
             startDate = DateOnly.FromDateTime(Convert.ToDateTime(reader["start_date"]));
         }
-        
+
         int? maxStudents = reader["max_students"] == DBNull.Value ? null : Convert.ToInt32(reader["max_students"]);
 
         return Course.LoadFromDatabase(
