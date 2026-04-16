@@ -13,7 +13,7 @@
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                 <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="100"/>
                 <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="100"/>
-                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="100"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
                 <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
             </DataGrid.Columns>
         </DataGrid>

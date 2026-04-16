@@ -24,8 +24,8 @@
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
                 <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
-                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="80"/>
-                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="80"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
+                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
             </DataGrid.Columns>
         </DataGrid>
         

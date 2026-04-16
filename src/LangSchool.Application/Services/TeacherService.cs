@@ -23,11 +23,22 @@ public class TeacherService : UserService
 
         if (string.IsNullOrWhiteSpace(teacher.Language))
             throw new Exception("Jezik je obavezno polje!");
+        
+        if (string.IsNullOrWhiteSpace(teacher.LanguageLevel))
+            throw new Exception("Nivo jezika je obavezno polje!");
 
-        if (teacher.LanguageLevel != LanguageLevel.A1 && teacher.LanguageLevel != LanguageLevel.A2 &&
-            teacher.LanguageLevel != LanguageLevel.B1 && teacher.LanguageLevel != LanguageLevel.B2 &&
-            teacher.LanguageLevel != LanguageLevel.C1 && teacher.LanguageLevel != LanguageLevel.C2)
-            throw new Exception("Izaberite nivo jezika!");
+        List<string> languages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
+        List<string> languageLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
+        
+        if (languages.Count != languageLevels.Count)
+            throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
+        
+        var validLevels = new[] { "A1", "A2", "B1", "B2", "C1", "C2" };
+        foreach (string languageLevel in languageLevels)
+        {
+            if (!validLevels.Contains(languageLevel))
+                throw new Exception($"Nevažeći nivo: {languageLevel}. Dozvoljeni nivoi: A1, A2, B1, B2, C1, C2");
+        }
     }
 
     public void CreateTeacher(Teacher teacher)

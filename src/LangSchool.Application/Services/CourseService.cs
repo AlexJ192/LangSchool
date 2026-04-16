@@ -60,30 +60,25 @@ public class CourseService
         _courseRepository.Cancel(courseId);
     }
     
-    public void ReplaceTeacher(long courseId, long teacherId)
+    public void ReplaceTeacher(long courseId, long newTeacherId)
     {
-        var course = FindCourseById(courseId);
-        if(course == null)
-            throw new CourseValidationException("Kurs nije pronadjen!");
-        
+        var course = FindExistingCourse(courseId);
+        var newTeacher = GetTeacher(newTeacherId);
+        ValidateTeacherSuitability(newTeacher, course);
+        _courseRepository.ReplaceTeacher(courseId, newTeacherId);
+    }
+    
+    private Teacher GetTeacher(long teacherId)
+    {
         var teacherRepository = new TeacherDbRepository();
-        var newTeacher = teacherRepository.GetById(teacherId);
-        
-        if (newTeacher == null)
-            throw new CourseValidationException($"Predavac sa ID {teacherId} ne postoji!");
-    
-        if (newTeacher.Language != course.Language)
-            throw new CourseValidationException($"Novi predavac predaje {newTeacher.Language}, a kurs je {course.Language}!");
-    
-        if (newTeacher.LanguageLevel < course.LanguageLevel)
-            throw new CourseValidationException($"Novi predavac ima nivo {newTeacher.LanguageLevel}, a kurs zahteva {course.LanguageLevel}!");
-        
-        _courseRepository.ReplaceTeacher(courseId, teacherId);
+        var teacher = teacherRepository.GetById(teacherId);
+        return teacher ?? throw new CourseValidationException($"Predavač sa ID {teacherId} ne postoji");
     }
     
     public class CourseValidationException : Exception {
         public CourseValidationException(string message) : base(message) {}
     }
+    
     private void ValidateNewCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents) {
         ValidateLanguage(language);
         ValidateDuration(durationInWeeks);
@@ -160,5 +155,34 @@ public class CourseService
         }
     }
 
-   
+    private void ValidateTeacherSuitability(Teacher teacher, Course course)
+    {
+        List<string> teacherLanguages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
+        List<string> teacherLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
+    
+        string courseLanguage = course.Language;
+        string courseLevel = course.LanguageLevel.ToString();
+    
+        for (int i = 0; i < teacherLanguages.Count && i < teacherLevels.Count; i++)
+        {
+            if (teacherLanguages[i].Equals(courseLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                if (IsLevelSufficient(teacherLevels[i], courseLevel))
+                {
+                    return;
+                }
+            }
+        }
+    
+        throw new CourseValidationException($"Predavač {teacher.Name} {teacher.Surname} ne može predavati kurs {course.Language} {course.LanguageLevel}! Proverite jezik i nivo.");
+    }
+    
+    private bool IsLevelSufficient(string teacherLevel, string requiredLevel)
+    {
+        var levels = new[] { "A1", "A2", "B1", "B2", "C1", "C2" };
+        int teacherIndex = Array.IndexOf(levels, teacherLevel);
+        int requiredIndex = Array.IndexOf(levels, requiredLevel);
+    
+        return teacherIndex >= requiredIndex;
+    }
 }

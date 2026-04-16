@@ -24,7 +24,7 @@ public partial class CreateTeacherWindow : Window
             Teacher teacher = new Teacher(NameBox.Text, SurnameBox.Text, TeacherHelper.GetGenderFromComboBox(GenderBox),
                 DatePicker.SelectedDate?.DateTime ?? DateTime.Now,
                 PhoneBox.Text, EmailBox.Text, PasswordBox.Text, LanguageBox.Text,
-                TeacherHelper.GetLanguageLevelFromComboBox(LanguageLevelBox), DateTime.Now);
+                LanguageLevelBox.Text, DateTime.Now);
             _teacherService.CreateTeacher(teacher);
             TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač je uspešno dodat!", isError: false);
             TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,

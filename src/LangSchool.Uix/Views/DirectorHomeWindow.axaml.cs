@@ -42,7 +42,7 @@ public partial class DirectorHomeWindow : HomeWindow
 
     private async void ClassroomCountConfig_Click(object? sender, RoutedEventArgs e)
     {
-        //var window = new ClassroomConfigWindow();
-        //await window.ShowDialog(this);
+        var window = new ClassroomConfigWindow();
+        await window.ShowDialog(this);
     }
 }

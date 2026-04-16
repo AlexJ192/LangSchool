@@ -16,23 +16,34 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'German', 'B2', '2026-03-03'), (4, 'Italian', 'C1', '2026-02-02'), (7, 'French', 'A2', '2026-01-01'), (10, 'French', 'A2', '2025-12-12');
-
--- Seed data for courses table
-INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'German','B2',6,1|4,'2026-04-16',true,NULL,0),
-(4,'Italian','C1',8,2|8|16,'2026-05-02',false,15,0),
-(7,'French','A2',4,2|32,'2026-06-05',false,30,0);
+INSERT INTO teachers (id, language, language_level, date_added) VALUES 
+(2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'), 
+(4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'), 
+(7, 'Španski, Nemački', 'A1, A1', '2026-01-01'), 
+(10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
 
 INSERT INTO config(classroom_count) VALUES (2);
 
+-- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
-(2, 'English', 'A2', '2026-05-10 10:00:00', 25, 0),
-(4, 'German', 'B1', '2026-05-17 12:00:00', 20, 0),
-(7, 'Spanish', 'A1', '2026-05-24 09:30:00', 18, 0),
-(10, 'French', 'B2', '2026-06-07 11:00:00', 16, 0),
-(2, 'Italian', 'A2', '2026-06-14 14:00:00', 15, 0),
-(4, 'English', 'C1', '2026-04-01 13:00:00', 12, 2),
-(7, 'German', 'A1', '2026-03-15 08:30:00', 20, 2),
-(10, 'Russian', 'B1', '2026-04-20 10:30:00', 14, 1),
-(2, 'Chinese', 'A1', '2026-05-03 15:00:00', 10, 3);
+(2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 0),
+(4, 'Nemački', 'B1', '2026-05-17 12:00:00', 20, 0),
+(7, 'Španski', 'A1', '2026-05-24 09:30:00', 18, 0),
+(10, 'Francuski', 'B2', '2026-06-07 11:00:00', 16, 0),
+(2, 'Italijanski', 'A2', '2026-06-14 14:00:00', 15, 0),
+(4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
+(7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
+(10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
+(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3);
+
+-- Seed data for courses table
+INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0),
+(4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
+(7,'Španski','A1',4,2|32,'2026-04-05',false,30,1),
+(10,'Francuski','B2',6,1|8,'2026-05-20',false,20,0),
+(2,'Italijanski','A2',4,4|16,'2026-06-01',true,null,0),
+(4,'Engleski','C1',8,2|32,'2026-07-01',true,null,0),
+(7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
+(10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
+(2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);

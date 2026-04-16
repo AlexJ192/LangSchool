@@ -26,18 +26,42 @@ public partial class SearchTeachersWindow : Window
         TeacherHelper.LoadAllTeachers(_teachers);
     }
 
-    public static List<Teacher> FilterTeachers(List<Teacher> allTeachers, string? language, LanguageLevel? level, DateOnly? dateFrom, DateOnly? dateTo)
+    public static List<Teacher> FilterTeachers(List<Teacher> allTeachers, string? language, string? languageLevel, DateOnly? dateFrom, DateOnly? dateTo)
     {
         IEnumerable<Teacher> filtered = allTeachers.AsEnumerable();
+        
+        if (!string.IsNullOrWhiteSpace(language) && !string.IsNullOrWhiteSpace(languageLevel))
+        {
+            string searchLanguage = language.Trim().ToLower();
+            string searchLevel = languageLevel.Trim().ToUpper();
+        
+            filtered = filtered.Where(teacher =>
+            {
+                string[] teacherLanguages = teacher.Language.Split(',');
+                string[] teacherLevels = teacher.LanguageLevel.Split(',');
+            
+                for (int i = 0; i < teacherLanguages.Length && i < teacherLevels.Length; i++)
+                {
+                    if (teacherLanguages[i].Trim().ToLower().Contains(searchLanguage) && 
+                        teacherLevels[i].Trim().ToUpper().Contains(searchLevel))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            });
+        }
 
         if (!string.IsNullOrWhiteSpace(language))
         {
-            filtered = filtered.Where(t => t.Language.Contains(language, StringComparison.OrdinalIgnoreCase));
+            string searchText = language.Trim().ToLower();
+            filtered = filtered.Where(teacher => teacher.Language.ToLower().Contains(searchText));
         }
 
-        if (level.HasValue)
+        if (!string.IsNullOrWhiteSpace(languageLevel))
         {
-            filtered = filtered.Where(t => t.LanguageLevel == level.Value);
+            string searchLevels = languageLevel.Trim().ToUpper();
+            filtered = filtered.Where(teacher => teacher.LanguageLevel.ToUpper().Contains(searchLevels));
         }
 
         if (dateFrom.HasValue && dateTo.HasValue)
@@ -63,16 +87,7 @@ public partial class SearchTeachersWindow : Window
         try
         {
             string? languageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? null : LanguageFilterBox.Text.Trim();
-
-            LanguageLevel? languageLevelFilter = null;
-            if (LevelFilterBox.SelectedItem is ComboBoxItem selectedLevel && selectedLevel.Content != null)
-            {
-                string levelValue = selectedLevel.Content.ToString()!;
-                if (!string.IsNullOrEmpty(levelValue))
-                {
-                    languageLevelFilter = Enum.Parse<LanguageLevel>(levelValue);
-                }
-            }
+            string? languageLevelFilter = string.IsNullOrWhiteSpace(LevelFilterBox.Text) ? null : LevelFilterBox.Text.Trim();
 
             DateOnly? dateFromFilter = DateFromPicker.SelectedDate.HasValue ? DateOnly.FromDateTime(DateFromPicker.SelectedDate.Value.DateTime) : null;
             DateOnly? dateToFilter = DateToPicker.SelectedDate.HasValue ? DateOnly.FromDateTime(DateToPicker.SelectedDate.Value.DateTime) : null;
@@ -98,7 +113,7 @@ public partial class SearchTeachersWindow : Window
     private void ResetButton_Click(object? sender, RoutedEventArgs e)
     {
         LanguageFilterBox.Text = "";
-        LevelFilterBox.SelectedItem = null;
+        LevelFilterBox.Text = "";
         DateFromPicker.SelectedDate = null;
         DateToPicker.SelectedDate = null;
         TeacherHelper.LoadAllTeachers(_teachers);

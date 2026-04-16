@@ -54,7 +54,7 @@ public partial class UpdateTeacherWindow : Window
             string email = string.IsNullOrWhiteSpace(EmailBox.Text) ? _selectedTeacher.EmailAddress : EmailBox.Text;
             Teacher teacher = new Teacher(_selectedTeacher.Id, NameBox.Text, SurnameBox.Text, (Gender)GenderBox.SelectedIndex,
                 DatePicker.SelectedDate?.DateTime ?? DateTime.Now, PhoneBox.Text, email, PasswordBox.Text, LanguageBox.Text,
-                (LanguageLevel)LanguageLevelBox.SelectedIndex, _selectedTeacher.DateAdded);
+                LanguageLevelBox.Text, _selectedTeacher.DateAdded);
             _teacherService.UpdateTeacher(teacher);
 
             TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač je uspesno izmenjen!", isError: false);

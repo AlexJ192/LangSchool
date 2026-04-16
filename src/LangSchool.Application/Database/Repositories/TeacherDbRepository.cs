@@ -61,7 +61,7 @@ public class TeacherDbRepository : ITeacherRepository
         
         AddParameter(teacherCommand, "@id", usersId);
         AddParameter(teacherCommand, "@language", teacher.Language);
-        AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel.ToString());
+        AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel);
         AddParameter(teacherCommand, "@date_added", DateTime.Now);
         
         teacherCommand.ExecuteNonQuery();
@@ -91,7 +91,7 @@ public class TeacherDbRepository : ITeacherRepository
         
         AddParameter(teacherCommand, "@id", teacher.Id);
         AddParameter(teacherCommand, "@language", teacher.Language);
-        AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel.ToString());
+        AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel);
 
         teacherCommand.ExecuteNonQuery();
     }
@@ -178,9 +178,8 @@ public class TeacherDbRepository : ITeacherRepository
     
     private static Teacher MapDbRowToTeacher(IDataRecord reader)
     {
-        LanguageLevel languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString());
         return new Teacher(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]), 
                 ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(), 
-                reader["language"].ToString(), languageLevel, ConvertToDateTime(reader["date_added"]));
+                reader["language"].ToString(), reader["language_level"].ToString(), ConvertToDateTime(reader["date_added"]));
     }
 }

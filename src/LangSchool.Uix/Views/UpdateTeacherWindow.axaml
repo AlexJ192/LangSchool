@@ -25,8 +25,8 @@
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
                 <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
-                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="80"/>
-                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="80"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
+                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
             </DataGrid.Columns>
         </DataGrid>
         
@@ -44,14 +44,7 @@
             <TextBox x:Name="EmailBox" Watermark="Email"></TextBox>
             <TextBox x:Name="PasswordBox" Watermark="Lozinka"></TextBox>
             <TextBox x:Name="LanguageBox" Watermark="Jezici" IsEnabled="False"></TextBox>
-            <ComboBox x:Name="LanguageLevelBox" HorizontalAlignment="Stretch" IsEnabled="False">
-                <ComboBoxItem Content="A1"></ComboBoxItem>
-                <ComboBoxItem Content="A2"></ComboBoxItem>
-                <ComboBoxItem Content="B1"></ComboBoxItem>
-                <ComboBoxItem Content="B2"></ComboBoxItem>
-                <ComboBoxItem Content="C1"></ComboBoxItem>
-                <ComboBoxItem Content="C2"></ComboBoxItem>
-            </ComboBox>
+            <TextBox x:Name="LanguageLevelBox" Watermark="Nivoi" IsEnabled="False"/>
             
             <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap"/>
             

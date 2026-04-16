@@ -83,7 +83,7 @@ public partial class ReleaseTeacherWindow : Window
         {
             CoursesPanel.Children.Add(new TextBlock { Text = $"Ukupno aktivnih kurseva: {_currentCourses.Count}", });
 
-            foreach (var course in _currentCourses)
+            foreach (Course course in _currentCourses)
             {
                 var courseInfo = new TextBlock { Text = $"ID: {course.Id} | {course.Language} {course.LanguageLevel} | {course.StartDate:dd.MM.yyyy}" };
                 CoursesPanel.Children.Add(courseInfo);

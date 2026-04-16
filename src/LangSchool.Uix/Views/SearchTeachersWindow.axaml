@@ -19,7 +19,7 @@
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
                 <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
-                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="100"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
                 <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
                 <DataGridTextColumn Header="Datum dodavanja" Binding="{Binding DateAdded, StringFormat='dd.MM.yyyy'}" Width="100"/>
             </DataGrid.Columns>
@@ -31,17 +31,10 @@
                 
                 <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*">
                     <TextBlock Grid.Column="0" Text="Jezik:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBox Grid.Column="1" x:Name="LanguageFilterBox" Watermark="Jezik" Margin="0,0,10,0"/>
+                    <TextBox Grid.Column="1" x:Name="LanguageFilterBox" Margin="0,0,10,0"/>
                     
                     <TextBlock Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <ComboBox Grid.Column="3" x:Name="LevelFilterBox" Margin="0,0,10,0">
-                        <ComboBoxItem Content="A1"/>
-                        <ComboBoxItem Content="A2"/>
-                        <ComboBoxItem Content="B1"/>
-                        <ComboBoxItem Content="B2"/>
-                        <ComboBoxItem Content="C1"/>
-                        <ComboBoxItem Content="C2"/>
-                    </ComboBox>
+                    <TextBox Grid.Column="3" x:Name="LevelFilterBox" Margin="0,0,10,0"/>
                 </Grid>
                     
                 <Grid  ColumnDefinitions="Auto,*,Auto,*">

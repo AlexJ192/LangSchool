@@ -34,7 +34,7 @@ public static class TeacherHelper
 
     public static void CleanForm(TextBox nameBox, TextBox surnameBox, ComboBox genderBox,
         DatePicker datePicker, TextBox phoneBox, TextBox emailBox, TextBox passwordBox,
-        TextBox languageBox, ComboBox languageLevelBox)
+        TextBox languageBox, TextBox languageLevelBox)
     {
         nameBox.Text = string.Empty;
         surnameBox.Text = string.Empty;
@@ -44,11 +44,11 @@ public static class TeacherHelper
         emailBox.Text = string.Empty;
         passwordBox.Text = string.Empty;
         languageBox.Text = string.Empty;
-        languageLevelBox.SelectedIndex = -1;
+        languageLevelBox.Text = string.Empty;
     }
 
     public static void PopulateForm(Teacher teacher, TextBox nameBox, TextBox surnameBox, ComboBox genderBox, DatePicker datePicker, TextBox phoneBox,
-        TextBox emailBox, TextBox passwordBox, TextBox languageBox, ComboBox languageLevelBox)
+        TextBox emailBox, TextBox passwordBox, TextBox languageBox, TextBox languageLevelBox)
     {
         nameBox.Text = teacher.Name;
         surnameBox.Text = teacher.Surname;
@@ -58,16 +58,7 @@ public static class TeacherHelper
         emailBox.Text = teacher.EmailAddress;
         passwordBox.Text = teacher.Password;
         languageBox.Text = teacher.Language;
-
-        string languageLevel = teacher.LanguageLevel.ToString();
-        for (int i = 0; i < languageLevelBox.Items.Count; i++)
-        {
-            if (languageLevelBox.Items[i] is ComboBoxItem item && item.Content?.ToString() == languageLevel)
-            {
-                languageLevelBox.SelectedIndex = i;
-                break;
-            }
-        }
+        languageLevelBox.Text = teacher.LanguageLevel;
     }
 
     public static Gender GetGenderFromComboBox(ComboBox genderBox)
@@ -77,20 +68,6 @@ public static class TeacherHelper
             0 => Gender.Male,
             1 => Gender.Female,
             _ => Gender.Other
-        };
-    }
-
-    public static LanguageLevel GetLanguageLevelFromComboBox(ComboBox languageLevelBox)
-    {
-        return languageLevelBox.SelectedIndex switch
-        {
-            0 => LanguageLevel.A1,
-            1 => LanguageLevel.A2,
-            2 => LanguageLevel.B1,
-            3 => LanguageLevel.B2,
-            4 => LanguageLevel.C1,
-            5 => LanguageLevel.C2,
-            _ => LanguageLevel.A1
         };
     }
 }
