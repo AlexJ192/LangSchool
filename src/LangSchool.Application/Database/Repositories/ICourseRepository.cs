@@ -11,6 +11,8 @@ public interface ICourseRepository
     List<Course> FindByTeacherId(long teacherId);
     List<Course> GetAvailableCourses();
     int GetTotalClassroomCount();
-    bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId=0);
-    int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate,ClassDays days, long excludeCourseId=0);
+    bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0);
+    int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0);
+    void ReplaceTeacher(long courseId, long teacherId);
+    bool UpdateClassroomCount(int classroomNumber);
 }

@@ -17,13 +17,33 @@
                         FontSize="14"/>
             </StackPanel>
         </Border>
-
-        <Grid Grid.Row="1">
-            <TextBlock Text="Dobrodošli, direktore!" 
-                       HorizontalAlignment="Center" 
-                       VerticalAlignment="Center" 
-                       FontSize="24"
-                       Foreground="Black"/>
+        
+        <Grid Grid.Row="1" Background="#2C3E50">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="20">
+                <Button Content="Kreiraj predavača"
+                        Width="200"
+                        Height="40"
+                        Click="CreateTeacher_Click"/> 
+                <Button Content="Izmeni predavača"
+                        Width="200"
+                        Height="40"
+                        Click="UpdateTeacher_Click"/> 
+                <Button Content="Obrisi predavača"
+                        Width="200"
+                        Height="40"
+                        Click="DeleteTeacher_Click"/> 
+                <Button Content="Oslobodi predavača"
+                        Width="200"
+                        Height="40"
+                        Click="ReleaseTeacher_Click"/>
+                <Button Content="Prikazi i pretrazi predavača"
+                        Width="200"
+                        Height="40"
+                        Click="SearchTeachers_Click"/>
+                <Button Content="Upravljanje učionicama" Padding="16,8" Click="ClassroomCountConfig_Click"/>
+            </StackPanel>
         </Grid>
     </Grid>
 </Window>

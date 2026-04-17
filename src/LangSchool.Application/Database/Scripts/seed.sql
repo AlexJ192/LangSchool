@@ -1,4 +1,4 @@
--- Seed data for users table
+-- Početni podaci za tabelu users
 INSERT INTO users (name, surname, gender, birthday, phone_number, email, password, role) VALUES
 ('Marko', 'Marković', 0, '2000-05-15', '+381-60-1234567', 'marko@example.com', 'marko123', 0),
 ('Ana', 'Anić', 1, '1998-08-22', '+381-60-1234568', 'ana@example.com', 'ana123', 1),
@@ -43,12 +43,30 @@ INSERT INTO posts (title, content, created_at, user_id) VALUES
     ( 'Film', 'Pogledala sam odličan film sinoć.', '2024-01-22 20:00:00', 8),
     ( 'Trening', 'Redovno treniram u teretani.', '2024-01-25 06:30:00', 8);
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id) VALUES (2), (4), (7), (10);
+INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'German', 'B2', '2026-03-03'), (4, 'Italian', 'C1', '2026-02-02'), (7, 'French', 'A2', '2026-01-01'), (10, 'French', 'A2', '2025-12-12');
+
+-- Seed data for exam_sessions table
+INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
+(2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 0),
+(4, 'Nemački', 'B1', '2026-05-17 12:00:00', 20, 0),
+(7, 'Španski', 'A1', '2026-05-24 09:30:00', 18, 0),
+(10, 'Francuski', 'B2', '2026-06-07 11:00:00', 16, 0),
+(2, 'Italijanski', 'A2', '2026-06-14 14:00:00', 15, 0),
+(4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
+(7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
+(10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
+(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3);
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'German','B2',6,1|4,'2026-04-16',true,NULL,0),
-(4,'Italian','C1',8,2|8|16,'2026-05-02',false,15,0),
-(7,'French','A2',4,2|32,'2026-06-05',false,30,0);
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0),
+(4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
+(7,'Španski','A1',4,2|32,'2026-04-05',false,30,1),
+(10,'Francuski','B2',6,1|8,'2026-05-20',false,20,0),
+(2,'Italijanski','A2',4,4|16,'2026-06-01',true,null,0),
+(4,'Engleski','C1',8,2|32,'2026-07-01',true,null,0),
+(7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
+(10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
+(2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
 
 INSERT INTO config(classroom_count) VALUES (2);

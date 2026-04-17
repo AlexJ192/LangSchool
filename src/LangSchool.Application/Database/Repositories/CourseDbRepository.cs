@@ -117,6 +117,25 @@ public class CourseDbRepository : ICourseRepository
         return  Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
+    public void ReplaceTeacher(long courseId, long teacherId)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE courses SET teacher_id = @teacher_id WHERE id = @id";
+        AddParameter(command, "@id", courseId);
+        AddParameter(command, "@teacher_id", teacherId);
+        command.ExecuteNonQuery();
+    }
+
+    public bool UpdateClassroomCount(int classroomNumber)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE config SET classroom_count= @classroom_count";
+        AddParameter(command, "@classroom_count", classroomNumber);
+        return command.ExecuteNonQuery() > 0;
+    }
+
     public int GetTotalClassroomCount()
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();

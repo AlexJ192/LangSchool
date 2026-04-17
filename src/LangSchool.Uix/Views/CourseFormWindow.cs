@@ -16,8 +16,8 @@ public partial class CourseFormWindow : Window
 
     public CourseFormWindow(long teacherId, Course? existingCourse)
     {
-        _teacherId=teacherId;
-        _existingCourse=existingCourse;
+        _teacherId = teacherId;
+        _existingCourse = existingCourse;
         _courseService = new CourseService(new CourseDbRepository());
         InitializeComponent();
         Title = existingCourse == null ? "Novi kurs" : "Izmena kursa";
@@ -29,10 +29,10 @@ public partial class CourseFormWindow : Window
 
     private void LoadCourseDataIntoForm(Course course)
     {
-        LanguageTextBox.Text=course.Language;
-        LanguageLevelComboBox.SelectedIndex=(int)course.LanguageLevel;
-        DurationInWeeksInput.Value=course.DurationInWeeks;
-        StartDatePicker.SelectedDate=course.StartDate.ToDateTime(TimeOnly.MinValue);
+        LanguageTextBox.Text = course.Language;
+        LanguageLevelComboBox.SelectedIndex = (int)course.LanguageLevel;
+        DurationInWeeksInput.Value = course.DurationInWeeks;
+        StartDatePicker.SelectedDate = course.StartDate.ToDateTime(TimeOnly.MinValue);
         SetClassDaysCheckBoxes(course.ClassDays);
         if (course.IsOnline)
         {
@@ -43,8 +43,8 @@ public partial class CourseFormWindow : Window
         {
             InPersonRadioButton.IsChecked = true;
             MaxStudentsPanel.IsVisible = true;
-            MaxStudentsInput.Value=course.MaxStudents ?? throw new InvalidOperationException("Neophodno je uneti pozitivan broj učenika za časove koji se održavaju uživo.");
-            
+            MaxStudentsInput.Value = course.MaxStudents ?? throw new InvalidOperationException("Neophodno je uneti pozitivan broj učenika za časove koji se održavaju uživo.");
+
         }
     }
 
@@ -63,7 +63,7 @@ public partial class CourseFormWindow : Window
     {
         MaxStudentsPanel.IsVisible = InPersonRadioButton.IsChecked == true;
     }
-    private void CancelButton_Click(object? sender, RoutedEventArgs e)=>Close();
+    private void CancelButton_Click(object? sender, RoutedEventArgs e) => Close();
 
     private void SaveButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -96,7 +96,7 @@ public partial class CourseFormWindow : Window
 
     private bool TryCollectFormData(out CourseFormInput formInput)
     {
-        formInput=default;
+        formInput = default;
         string language = LanguageTextBox.Text?.Trim() ?? "";
         if (string.IsNullOrEmpty(language))
         {
