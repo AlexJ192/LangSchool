@@ -88,16 +88,20 @@ public class UserDbRepository : Subject, IUserRepository
                 password = @password,
                 name = @name,
                 surname = @surname,
+                gender = @gender,
                 birthday = @birthDay,
-                phone_number = @phoneNumber
+                phone_number = @phoneNumber,
+                role = @role
             WHERE id = @userId;";
         
         AddParameter(command, "@email", user.EmailAddress);
         AddParameter(command, "@password", user.Password);
         AddParameter(command, "@name", user.Name);
         AddParameter(command, "@surname", user.Surname);
+        AddParameter(command, "@gender", (int)user.Gender);
         AddParameter(command, "@birthDay", user.BirthDay);
         AddParameter(command, "@phoneNumber", user.PhoneNumber);
+        AddParameter(command, "@role", (int)user.Role);
         AddParameter(command, "@userId", user.Id);
 
         int rowsAffected = (int)command.ExecuteNonQuery();

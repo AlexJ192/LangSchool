@@ -10,7 +10,7 @@ public class StudentDbRepository : Subject, IStudentRepository
     
     private static Student MapDbRowToStudent(IDataRecord reader)
     {
-        EducationLevel educationLevel= Enum.Parse<EducationLevel>(reader["education_level"].ToString());
+        EducationLevel educationLevel = (EducationLevel)Convert.ToInt32(reader["education_level"]);
         return new Student(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]),
             ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(),
             educationLevel, Convert.ToInt32(reader["penalty_points"]), Convert.ToBoolean(reader["is_blocked"]));
@@ -89,13 +89,16 @@ public class StudentDbRepository : Subject, IStudentRepository
     public Student? GetById(long id)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();;
-            
+        
         IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT users.*, students.education_level, students.penalty_points, students.is_blocked FROM users INNER JOIN students ON users.id = students.id WHERE users.id = @userId;";
         AddParameter(command, "@userId", id);
 
         IDataReader reader = command.ExecuteReader();
-        reader.Read();
+
+        if (!reader.Read())
+            return null;
+        
         Student student = MapDbRowToStudent(reader);
         return student;
     }
@@ -159,8 +162,8 @@ public class StudentDbRepository : Subject, IStudentRepository
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText =
-            "SSELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id WHERE ee.student_id = @studentId  AND es.status = 1;";
-        AddParameter(command, "@id", student.Id);
+            "SELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id WHERE ee.student_id = @studentId  AND es.status = 1;";
+        AddParameter(command, "@studentId", student.Id);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 

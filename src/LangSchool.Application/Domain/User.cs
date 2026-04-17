@@ -26,7 +26,9 @@ public class User
         Password = password;
         Role = role;
     }
-    public User(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
+
+    public User(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber,
+        string emailAddress, string password, Role role)
     {
         Id = id;
         Name = name;
@@ -51,7 +53,7 @@ public class User
         Role = Role.Student;
         Posts = null;
     }
-    
+
     public User(string emailAddress, string password, string name, string surname, DateTime birthDay, Gender gender, string phoneNumber)
     {
         EmailAddress = emailAddress;
@@ -66,7 +68,7 @@ public class User
         PhoneNumber = "";
         Posts = null;
     }
-    
+
     public User(long id, string emailAddress, string password, string name, string surname, DateTime birthDay)
     {
         Id = id;
@@ -90,5 +92,10 @@ public class User
 
         Posts.Add(post);
         post.User = this;
+    }
+
+    public void Delete()
+    {
+        Role = Role.Deleted;
     }
 }

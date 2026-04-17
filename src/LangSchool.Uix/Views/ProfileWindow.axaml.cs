@@ -101,10 +101,17 @@ public partial class ProfileWindow : Window
 
     private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        _studentService.DeleteStudent(_userId);
-        LogInForm loginForm = new LogInForm();
-        loginForm.Show();
-        Close();
+        try
+        {
+            _studentService.DeleteStudent(_userId);
+            LogInForm loginForm = new LogInForm();
+            loginForm.Show();
+            Close();
+        }
+        catch (Exception ex)
+        {
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Greska: " + ex.Message, isError: true);
+        }
     }
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)

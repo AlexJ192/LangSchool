@@ -36,7 +36,6 @@ public class StudentService : UserService
     public void UpdateStudent(Student student)
     {
         ValidateStudent(student);
-
         Student? existingStudent = _studentRepository.GetById(student.Id);
 
         if (existingStudent == null)
@@ -55,6 +54,9 @@ public class StudentService : UserService
 
     public void DeleteStudent(Student student)
     {
+        student.Delete();
+        UpdateStudent(student);
+
         bool hasActiveCourse = _studentRepository.HasActiveCourse(student);
         bool hasExamSessions = _studentRepository.HasExamCourse(student);
         if (!hasActiveCourse && !hasExamSessions)
@@ -68,7 +70,8 @@ public class StudentService : UserService
     public void DeleteStudent(long userId)
     {
         Student student = GetStudentById(userId);
-        DeleteStudent(student);
+        student.Delete();
+        UpdateStudent(student);
     }
 
     public List<Student> GetAllTeachers()

@@ -2,7 +2,6 @@ namespace LangSchool.Application.Domain;
 
 public class Student : User
 {
-    public long Id { get; private set; }
     public EducationLevel EducationLevel { get; private set; }
     public int PenaltyPoints { get; private set; }
     public bool IsBlocked { get; private set; }

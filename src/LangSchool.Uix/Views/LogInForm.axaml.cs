@@ -27,6 +27,13 @@ public partial class LogInForm : Window
             long userId = authResult.Value.Id;
             Role role = authResult.Value.Role;
 
+            if (role == Role.Deleted)
+            {
+                ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
+                ErrorMessageTextBlock.IsVisible = true;
+                return;
+            }
+            
             Window homeWindow = role switch
             {
                 Role.Student => new StudentHomeWindow(userId),
