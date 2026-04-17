@@ -23,6 +23,11 @@
                             Padding="15,8"
                             Margin="0,0,10,0"
                             FontSize="14"/>
+                    <Button Content="Ispiti"
+                            Click="ExamButton_Click"
+                            Padding="15,8"
+                            Margin="0,0,10,0"
+                            FontSize="14"/>
                     <Button Content="Nova objava"
                             Click="NewPostButton_Click"
                             Padding="15,8"

@@ -15,7 +15,7 @@ public class User
     public Role Role { get; private set; }
     public List<Post>? Posts { get; private set; }
 
-    protected User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
+    public User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
     {
         Name = name;
         Surname = surname;
@@ -26,7 +26,19 @@ public class User
         Password = password;
         Role = role;
     }
-    public User(long id, string emailAddress, string password, string name, string surname, DateTime birthDay, Gender gender, string phoneNumber)
+    public User(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
+    {
+        Id = id;
+        Name = name;
+        Surname = surname;
+        Gender = gender;
+        BirthDay = dateOfBirth;
+        PhoneNumber = phoneNumber;
+        EmailAddress = emailAddress;
+        Password = password;
+        Role = role;
+    }
+    /*public User(long id, string emailAddress, string password, string name, string surname, DateTime birthDay, Gender gender, string phoneNumber)
     {
         Id = id;
         EmailAddress = emailAddress;
@@ -67,7 +79,7 @@ public class User
         Gender = Gender.Other;
         PhoneNumber = "";
         Posts = null;
-    }
+    }*/
 
     public void AddPost(Post post)
     {

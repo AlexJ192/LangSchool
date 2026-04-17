@@ -12,6 +12,7 @@ namespace LangSchool.Uix.Views;
 
 public partial class ExamSessionOverview : Window
 {
+    private readonly bool _isStudent;
     private readonly ExamSessionDbRepository _sessionRepository = new();
     private readonly ExamSessionService _examSessionService = new();
     private readonly long _teacherId;
@@ -19,15 +20,16 @@ public partial class ExamSessionOverview : Window
 
     public ObservableCollection<ExamSessionViewModel> Sessions { get; } = [];
 
-    public ExamSessionOverview(long teacherId)
+    public ExamSessionOverview(long teacherId, bool isStudent = false)
     {
+        _isStudent = isStudent;
         _teacherId = teacherId;
         InitializeComponent();
         DataContext = this;
-        LoadSessions();
+        LoadSessionsWraper();
     }
 
-    private void RefreshButton_Click(object? sender, RoutedEventArgs e) => LoadSessions();
+    private void RefreshButton_Click(object? sender, RoutedEventArgs e) => LoadSessionsWraper();
 
     private void CreateSessionButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -175,7 +177,7 @@ public partial class ExamSessionOverview : Window
 
         int? maxStudentsFilter = null;
 
-        LoadSessions(languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
+        LoadSessionsWraper(languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
     }
 
     private void ResetSessionButton_Click(object? sender, RoutedEventArgs e)
@@ -184,7 +186,7 @@ public partial class ExamSessionOverview : Window
         LevelFilterComboBox.SelectedItem = null;
         StartDateFromPicker.SelectedDate = null;
         StartDateToPicker.SelectedDate = null;
-        LoadSessions();
+        LoadSessionsWraper();
     }
 
     private void PopulateForm(ExamSessionViewModel selectedSession)
@@ -218,6 +220,51 @@ public partial class ExamSessionOverview : Window
         }
 
         ClearMessage();
+    }
+
+    private void LoadAvailableSessions(
+        string? languageFilter = null,
+        LanguageLevel? levelFilter = null,
+        DateOnly? startDateFilter = null,
+        DateOnly? endDateFilter = null,
+        int? maxStudentsFilter = null)
+    {
+        Sessions.Clear();
+        var allSessions = _sessionRepository.FindAvailableSessions();
+        var filteredSessions = FilterSessions(
+            allSessions,
+            languageFilter,
+            levelFilter,
+            startDateFilter,
+            endDateFilter,
+            maxStudentsFilter);
+
+        foreach (var session in filteredSessions)
+        {
+            Sessions.Add(new ExamSessionViewModel(session));
+        }
+
+        ClearMessage();
+    }
+
+    private void LoadSessionsWraper(
+        string? languageFilter = null,
+        LanguageLevel? levelFilter = null,
+        DateOnly? startDateFilter = null,
+        DateOnly? endDateFilter = null,
+        int? maxStudentsFilter = null)
+    {
+        if (_isStudent)
+        {
+            LoadAvailableSessions(languageFilter, levelFilter,
+                startDateFilter, endDateFilter, maxStudentsFilter);
+            HideComponents();
+        }
+        else
+        {
+            LoadSessions(languageFilter, levelFilter, startDateFilter,
+                endDateFilter, maxStudentsFilter);
+        }
     }
 
     private static List<ExamSession> FilterSessions(
@@ -345,5 +392,11 @@ public partial class ExamSessionOverview : Window
     {
         MessageTextBlock.Text = "";
         MessageTextBlock.IsVisible = false;
+    }
+
+    private void HideComponents()
+    {
+        ManagmentHeader.IsVisible = false;
+        MenagmentBlock.IsVisible = false;
     }
 }

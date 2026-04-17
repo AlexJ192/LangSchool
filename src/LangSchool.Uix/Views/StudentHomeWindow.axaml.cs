@@ -42,4 +42,10 @@ public partial class StudentHomeWindow : Window
         var window = new CourseOverviewWindow(_userId, true);
         await window.ShowDialog(this);
     }
+
+    private async void ExamButton_Click(object? sender, RoutedEventArgs e)
+    {
+        ExamSessionOverview examOverview = new ExamSessionOverview(_userId, true);
+        await examOverview.ShowDialog(this);
+    }
 }

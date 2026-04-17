@@ -14,7 +14,7 @@ public partial class TeacherHomeWindow : Window
 
     private async void MyExamsButton_Click(object? sender, RoutedEventArgs e)
     {
-        var examSessionOverview = new ExamSessionOverview(UserId);
+        var examSessionOverview = new ExamSessionOverview(_userId);
         await examSessionOverview.ShowDialog(this);
     }
 
@@ -26,6 +26,8 @@ public partial class TeacherHomeWindow : Window
 
     private void LogoutButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        LogInForm loginForm = new LogInForm();
+        loginForm.Show();
+        this.Close();
     }
 }

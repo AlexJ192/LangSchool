@@ -210,34 +210,6 @@ public class CourseDbRepository : ICourseRepository
         {
             courses.Add(MapDbRowToCourse(reader));
         }
-        /*while (reader.Read())
-        {
-            long id = reader.GetInt64(reader.GetOrdinal("id"));
-            long teacherId = reader.GetInt64(reader.GetOrdinal("teacher_id"));
-            string language = reader.GetString(reader.GetOrdinal("language"));
-        
-            LanguageLevel languageLevel = (LanguageLevel)reader.GetInt32(reader.GetOrdinal("language_level"));
-            ClassDays classDays = (ClassDays)reader.GetInt32(reader.GetOrdinal("class_days"));
-            CourseStatus status = (CourseStatus)reader.GetInt32(reader.GetOrdinal("status"));
-
-            int duration = reader.GetInt32(reader.GetOrdinal("duration_in_weeks"));
-        
-            DateTime startDateTime = reader.GetDateTime(reader.GetOrdinal("start_date"));
-            DateOnly startDate = DateOnly.FromDateTime(startDateTime);
-
-            bool isOnline = reader.GetBoolean(reader.GetOrdinal("is_online"));
-        
-            int ordinalMax = reader.GetOrdinal("max_students");
-            int? maxStudents = reader.IsDBNull(ordinalMax)
-                ? null : reader.GetInt32(ordinalMax);
-
-            Course course = Course.LoadFromDatabase(
-                id, teacherId, language, languageLevel, duration,
-                classDays, startDate, isOnline, maxStudents, status
-            );
-
-            courses.Add(course);
-        }*/
 
         return courses;
     }

@@ -48,7 +48,7 @@ public class TeacherDbRepository : ITeacherRepository
         AddParameter(userCommand, "@name", teacher.Name);
         AddParameter(userCommand, "@surname", teacher.Surname);
         AddParameter(userCommand, "@gender", (int)teacher.Gender);
-        AddParameter(userCommand, "@birthday", teacher.DateOfBirth);
+        AddParameter(userCommand, "@birthday", teacher.BirthDay);
         AddParameter(userCommand, "@phone_number", teacher.PhoneNumber);
         AddParameter(userCommand, "@email", teacher.EmailAddress);
         AddParameter(userCommand, "@password", teacher.Password);
@@ -78,7 +78,7 @@ public class TeacherDbRepository : ITeacherRepository
         AddParameter(userCommand, "@name", teacher.Name);
         AddParameter(userCommand, "@surname", teacher.Surname);
         AddParameter(userCommand, "@gender", (int)teacher.Gender);
-        AddParameter(userCommand, "@birthday", teacher.DateOfBirth);
+        AddParameter(userCommand, "@birthday", teacher.BirthDay);
         AddParameter(userCommand, "@phone_number", teacher.PhoneNumber);
         AddParameter(userCommand, "@email", teacher.EmailAddress);
         AddParameter(userCommand, "@password", teacher.Password);

@@ -14,15 +14,22 @@ public class CourseService
         _courseRepository = courseRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
+    
     public List<Course> FindCourseByTeacher(long teacherId)
     {
         return _courseRepository.FindByTeacherId(teacherId);
     }
+    
     private Course FindExistingCourse(long courseId)
     {
         return _courseRepository.FindById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
     }
 
+    public List<Course> FindAvailableCourses()
+    {
+        return _courseRepository.GetAvailableCourses();
+    }
+    
     public Course? FindCourseById(long id) => _courseRepository.FindById(id);
 
     public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
@@ -40,6 +47,7 @@ public class CourseService
         course.SetId(newId);
         return newId;
     }
+    
     public void UpdateCourse(long courseId, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
         var courseFromDb = FindExistingCourse(courseId);
@@ -56,6 +64,7 @@ public class CourseService
         _courseRepository.Update(updatedCourse);
 
     }
+    
     public bool DeleteCourse(long courseId)
     {
         var course = FindExistingCourse(courseId);
@@ -66,6 +75,7 @@ public class CourseService
         return _courseRepository.Delete(courseId);
 
     }
+    
     public void CancelCourse(long courseId)
     {
         var course = FindExistingCourse(courseId);
@@ -106,6 +116,7 @@ public class CourseService
     {
         public CourseValidationException(string message) : base(message) { }
     }
+    
     private void ValidateNewCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
         ValidateLanguage(language);

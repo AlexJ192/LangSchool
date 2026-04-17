@@ -5,10 +5,36 @@ using LangSchool.Application.Observer;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class UserDbRepository : Subject
+public class UserDbRepository : Subject, IUserRepository
 {
     public UserDbRepository() {}
+    
+    private static DateTime ConvertToDateTime(object value)
+    {
+        if (value == null || value == DBNull.Value)
+            return DateTime.MinValue;
 
+        if (value is DateOnly dateOnly)
+            return dateOnly.ToDateTime(TimeOnly.MinValue);
+
+        if (value is DateTime dateTime)
+            return dateTime;
+
+        return Convert.ToDateTime(value);
+    }
+    private static User MapDbRowToUser(IDataRecord reader)
+    {
+        return new User(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]),
+            ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(), (Role) Convert.ToInt32(reader["role"]));
+    }
+    private static void AddParameter(IDbCommand command, string name, object value)
+    {
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
+    }
+    
     public (long Id, Role Role)? AuthenticateUser(string email, string password)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -16,16 +42,9 @@ public class UserDbRepository : Subject
         IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT id, role FROM users WHERE email = @email AND password = @password";
 
-        IDbDataParameter emailParam = command.CreateParameter();
-        emailParam.ParameterName = "@email";
-        emailParam.Value = email;
-        command.Parameters.Add(emailParam);
-
-        IDbDataParameter passwordParam = command.CreateParameter();
-        passwordParam.ParameterName = "@password";
-        passwordParam.Value = password;
-        command.Parameters.Add(passwordParam);
-
+        AddParameter(command, "@email", email);
+        AddParameter(command, "@password", password);
+        
         using IDataReader reader = command.ExecuteReader();
         if (reader.Read())
         {
@@ -36,6 +55,7 @@ public class UserDbRepository : Subject
 
         return null;
     }
+    
     public int Delete(long userId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -46,21 +66,12 @@ public class UserDbRepository : Subject
             SET role = 3
             WHERE id = @userId";
         
-        IDbDataParameter idParam = CreateDataParameter(command, "@userId", userId);
-        
-        command.Parameters.Add(idParam);
+        AddParameter(command, "@userId", userId);
         
         int rowsAffected = command.ExecuteNonQuery();
         return rowsAffected;
     }
     
-    private IDbDataParameter CreateDataParameter(IDbCommand command, string parameterName, object value)
-    {
-        IDbDataParameter param = command.CreateParameter();
-        param.ParameterName = parameterName;
-        param.Value = value;
-        return param;
-    }
     public int Update(User user)
     {
         if (user == null)
@@ -79,23 +90,15 @@ public class UserDbRepository : Subject
                 surname = @surname,
                 birthday = @birthDay,
                 phone_number = @phoneNumber
-            WHERE id = @userId";
+            WHERE id = @userId;";
         
-        IDbDataParameter emailAddressParam = CreateDataParameter(command, "@email", user.EmailAddress);
-        IDbDataParameter passwordParam = CreateDataParameter(command, "@password", user.Password);
-        IDbDataParameter nameParam = CreateDataParameter(command, "@name", user.Name);
-        IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
-        IDbDataParameter birthDayParam = CreateDataParameter(command, "@birthDay", user.BirthDay);
-        IDbDataParameter phoneNumberParam = CreateDataParameter(command, "@phoneNumber", user.PhoneNumber);
-        IDbDataParameter idParam = CreateDataParameter(command, "@userId", user.Id);
-
-        command.Parameters.Add(emailAddressParam);
-        command.Parameters.Add(passwordParam);
-        command.Parameters.Add(nameParam);
-        command.Parameters.Add(surnameParam);
-        command.Parameters.Add(birthDayParam);
-        command.Parameters.Add(phoneNumberParam);
-        command.Parameters.Add(idParam);
+        AddParameter(command, "@email", user.EmailAddress);
+        AddParameter(command, "@password", user.Password);
+        AddParameter(command, "@name", user.Name);
+        AddParameter(command, "@surname", user.Surname);
+        AddParameter(command, "@birthDay", user.BirthDay);
+        AddParameter(command, "@phoneNumber", user.PhoneNumber);
+        AddParameter(command, "@userId", user.Id);
 
         int rowsAffected = (int)command.ExecuteNonQuery();
         return rowsAffected;
@@ -106,7 +109,7 @@ public class UserDbRepository : Subject
 
         return updatedUser;*/
     }
-    public User CreateStudentUser(User user)
+    public long Insert(User user)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
 
@@ -114,31 +117,21 @@ public class UserDbRepository : Subject
         command.CommandText = @"
             INSERT INTO users (email, password, name, surname, birthday, gender, phone_number)
             VALUES (@email, @password, @name, @surname, @birthDay, @gender, @phoneNumber)
-            RETURNING id";
+            RETURNING id;";
         
-        IDbDataParameter emailParam = CreateDataParameter(command, "@email", user.EmailAddress);
-        IDbDataParameter passwordParam = CreateDataParameter(command, "@password", user.Password);
-        IDbDataParameter nameParam = CreateDataParameter(command, "@name", user.Name);
-        IDbDataParameter surnameParam = CreateDataParameter(command, "@surname", user.Surname);
-        IDbDataParameter birthDayParam = CreateDataParameter(command, "@birthDay", user.BirthDay);
-        IDbDataParameter genderParam = CreateDataParameter(command, "@gender", (int)user.Gender);
-        IDbDataParameter phoneNumberParam = CreateDataParameter(command, "@phoneNumber", user.PhoneNumber);
-        
-        command.Parameters.Add(emailParam);
-        command.Parameters.Add(passwordParam);
-        command.Parameters.Add(nameParam);
-        command.Parameters.Add(surnameParam);
-        command.Parameters.Add(birthDayParam);
-        command.Parameters.Add(genderParam);
-        command.Parameters.Add(phoneNumberParam);
+        AddParameter(command, "@email", user.EmailAddress);
+        AddParameter(command, "@password", user.Password);
+        AddParameter(command, "@name", user.Name);
+        AddParameter(command, "@surname", user.Surname);
+        AddParameter(command, "@birthDay", user.BirthDay);
+        AddParameter(command, "@gender", (int)user.Gender);
+        AddParameter(command, "@phoneNumber", user.PhoneNumber);
         
         long id = Convert.ToInt64(command.ExecuteScalar());
 
-        User createdUser = new User(id, user.EmailAddress, user.Password, user.Name, user.Surname, user.BirthDay, user.Gender, user.PhoneNumber);
-
         NotifyObservers();
 
-        return createdUser;
+        return id;
     }
     
     public User? GetById(long id)
@@ -147,7 +140,7 @@ public class UserDbRepository : Subject
             
         IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT * FROM users WHERE id = @userId";
-        command.Parameters.Add(CreateDataParameter(command, "@userId", id));
+        AddParameter(command, "@userId", id);
 
         IDataReader reader = command.ExecuteReader();
         
@@ -164,12 +157,12 @@ public class UserDbRepository : Subject
                 string password = reader.GetString(reader.GetOrdinal("password"));
                 string name = reader.GetString(reader.GetOrdinal("name"));
                 string surname = reader.GetString(reader.GetOrdinal("surname"));
-                DateTime birthday = reader.GetDateTime(reader.GetOrdinal("birthday"));
+                DateTime birthDay = reader.GetDateTime(reader.GetOrdinal("birthday"));
                 Gender gender = (Gender)reader.GetInt32(reader.GetOrdinal("gender"));
                 string phoneNumber = reader.GetString(reader.GetOrdinal("phone_number"));
-                int role = reader.GetInt32(reader.GetOrdinal("role"));
+                Role role = (Role)reader.GetInt32(reader.GetOrdinal("role"));
 
-                user = new User(userId, email, password, name, surname, birthday, gender, phoneNumber);
+                user = new User(userId, name, surname, gender, birthDay, phoneNumber, email, password, role);
 
                 return user;
             }
@@ -187,15 +180,8 @@ public class UserDbRepository : Subject
         command.CommandText = "SELECT id FROM users WHERE email = @email AND password = @password";
 
         // Parametrizovani upiti sprečavaju SQL injection napade
-        IDbDataParameter emailParam = command.CreateParameter();
-        emailParam.ParameterName = "@email";
-        emailParam.Value = email;
-        command.Parameters.Add(emailParam);
-
-        IDbDataParameter passwordParam = command.CreateParameter();
-        passwordParam.ParameterName = "@password";
-        passwordParam.Value = password;
-        command.Parameters.Add(passwordParam);
+        AddParameter(command, "@email", email);
+        AddParameter(command, "@password", password);
 
         // ExecuteScalar vraća prvu kolonu prvog reda (id u ovom slučaju)
         object? result = command.ExecuteScalar();
@@ -208,6 +194,24 @@ public class UserDbRepository : Subject
         return null;
     }
 
+    public bool EmailExists(string email)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+        SELECT EXISTS (
+            SELECT 1 FROM users WHERE email = @email
+        )";
+
+        AddParameter(command, "@email", email);
+
+        bool exists = (bool)command.ExecuteScalar();
+        return exists;
+    }
+    
+    
     public User? GetWithPosts(long userId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -216,11 +220,11 @@ public class UserDbRepository : Subject
         // LEFT JOIN vraća korisnika čak i ako nema objave
         // Rezultat: ako korisnik ima 3 objave, dobijamo 3 reda sa istim korisnikom
         command.CommandText = @"
-            SELECT u.id, u.email, u.password, u.name, u.surname, u.birthday,
+            SELECT u.id, u.email, u.gender, u.password, u.name, u.surname, u.birthday, u.phone_number, u.role,
                    p.id AS post_id, p.title, p.content, p.created_at
             FROM users u
             LEFT JOIN posts p ON u.id = p.user_id
-            WHERE u.id = @userId";
+            WHERE u.id = 12;";
 
         IDbDataParameter userIdParam = command.CreateParameter();
         userIdParam.ParameterName = "@userId";
@@ -243,25 +247,19 @@ public class UserDbRepository : Subject
             // Kreiramo User objekat samo jednom (prvi red)
             if (user == null)
             {
-                // Indeksi kolona odgovaraju redosledu u SELECT listi (0-based)
-                long id = reader.GetInt64(0);
-                string email = reader.GetString(1);
-                string password = reader.GetString(2);
-                string name = reader.GetString(3);
-                string surname = reader.GetString(4);
-                DateTime birthday = reader.GetDateTime(5);
-
-                user = new User(id, email, password, name, surname, birthday);
+                Gender gender= Enum.Parse<Gender>(reader["gender"].ToString());
+                user = new User(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]),
+                    ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(), (Role) Convert.ToInt32(reader["role"]));
             }
 
             // IsDBNull proverava da li je vrednost NULL u bazi
             // Ako korisnik nema objave, post_id će biti NULL
-            if (reader.IsDBNull(6)) continue;
+            if (reader.IsDBNull(9)) continue;
 
-            long postId = reader.GetInt64(6);
-            string title = reader.GetString(7);
-            string content = reader.GetString(8);
-            DateTime createdAt = reader.GetDateTime(9);
+            long postId = Convert.ToInt64(reader["post_id"]);
+            string title = Convert.ToString(reader["title"]);
+            string content = Convert.ToString(reader["content"]);
+            DateTime createdAt = Convert.ToDateTime(reader["created_at"]);
 
             Post post = new Post(postId, title, content, createdAt);
             // AddPost metoda povezuje objavu sa korisnikom
@@ -269,23 +267,5 @@ public class UserDbRepository : Subject
         }
 
         return user;
-    }
-    
-    public bool EmailExists(string email)
-    {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-        connection.Open();
-
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"
-        SELECT EXISTS (
-            SELECT 1 FROM users WHERE email = @email
-        )";
-
-        IDbDataParameter param = CreateDataParameter(command, "@email", email);
-        command.Parameters.Add(param);
-
-        bool exists = (bool)command.ExecuteScalar();
-        return exists;
     }
 }

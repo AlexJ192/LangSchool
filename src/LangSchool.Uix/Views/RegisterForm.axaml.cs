@@ -2,18 +2,19 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using Avalonia.Media;
+using LangSchool.Application.Services;
 
 namespace LangSchool.Uix.Views;
 
 public partial class RegisterForm : Window
 {
-    private readonly UserDbRepository _userRepository;
-    private readonly StudentDbRepository _studentRepository;
+    private readonly StudentService _studentRepository;
 
     public RegisterForm(PostDbRepository? postRepository = null)
     {
         InitializeComponent();
-        _studentRepository = new StudentDbRepository();
+        _studentRepository = new StudentService();
     }
 
     private void CancleButton_Click(object? sender, RoutedEventArgs e)
@@ -31,23 +32,31 @@ public partial class RegisterForm : Window
         string? surname = LastNameBox.Text;
         string? phone = PhoneBox.Text;
         string? password = PasswordBox.Text;
-        // string? username = UsernameBox.Text;
         string? email = EmailBox.Text;
+        int penaltyPoints = 0;
+        bool isBlocked = false;
         
         var genderChoice = (GenderBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        
-        Gender gender = genderChoice switch
-        {
-            "Muski" => Gender.Male,
-            "Zenski" => Gender.Female,
-            "Drugo" => Gender.Other,
-            _ => throw new ArgumentException("Invalid status")
-        };
-        
-        var education = (EducationBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        DateTime? birthDay = BirthDatePicker.SelectedDate?.DateTime;
+        Gender gender = TeacherHelper.GetGenderFromComboBox(GenderBox);
 
-        var nameError = ValidateField(name, "Ime");
+        DateTime birthDay = BirthDatePicker.SelectedDate?.DateTime ?? DateTime.Now;
+
+        try
+        {
+            var education = EducationLevelHelper.ToEnum((EducationBox.SelectedItem as ComboBoxItem)?.Content?.ToString());
+            Student student = new Student(name, surname, gender, birthDay, phone, email, password, education,
+                penaltyPoints, isBlocked);
+            _studentRepository.CreateStudent(student);
+            LogInForm logInForm = new LogInForm();
+            logInForm.Show();
+            this.Close();
+        }
+        catch (Exception ex)
+        {
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Greska: " + ex.Message, isError: true);
+        }
+        
+        /*var nameError = ValidateField(name, "Ime");
         var surnameError = ValidateField(surname, "Prezime");
         var genderError = ValidateField(gender, "Pol");
         var birthError = ValidateField(birthDay, "Datum rodjenja");
@@ -81,16 +90,10 @@ public partial class RegisterForm : Window
             educationError == null &&
             !emailExists)
         {
-            int penaltyPoints = 0;
-            bool isBlocked = false;
-
-            User user = new User(email, password, name, surname, birthDay.Value, gender, phone);
-            Student student = new Student(education, penaltyPoints, isBlocked, user);
-            _studentRepository.Create(student);
-            LogInForm logInForm = new LogInForm();
-            logInForm.Show();
-            this.Close();
-        }
+            
+            
+            
+        }*/
     }
     
     private string? ValidateField<T>(T? value, string fieldName)

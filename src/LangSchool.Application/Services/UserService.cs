@@ -26,7 +26,7 @@ public class UserService
         if (user.Gender != Gender.Male && user.Gender != Gender.Female && user.Gender != Gender.Other)
             throw new Exception("Izaberite pol!");
 
-        if (user.DateOfBirth == DateTime.MinValue)
+        if (user.BirthDay == DateTime.MinValue || user.BirthDay == DateTime.Now)
             throw new Exception("Datum rodjenja je obavezno polje!");
 
         if (!Regex.IsMatch(user.EmailAddress, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
@@ -38,11 +38,11 @@ public class UserService
         if (!Regex.IsMatch(user.Surname, @"^[a-zA-Z]+$"))
             throw new Exception("Nevazece prezime!");
 
-        if (user.DateOfBirth > DateTime.Now)
+        if (user.BirthDay > DateTime.Now)
             throw new Exception("Datum rodjenja ne moze biti u buducnosti!");
 
-        if (DateTime.Now.Year - user.DateOfBirth.Year < 18)
-            throw new Exception("Korisnik mora imati najmanje 18 godina!");
+        if (DateTime.Now.Year - user.BirthDay.Year < 6)
+            throw new Exception("Korisnik mora imati najmanje 6 godina!");
 
         if (user.Password.Length < 6)
             throw new Exception("Lozinka mora najmanje imati 6 karaktera!");

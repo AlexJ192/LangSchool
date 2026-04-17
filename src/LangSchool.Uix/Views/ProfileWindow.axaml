@@ -30,6 +30,11 @@
                             Padding="15,8"
                             Margin="0,0,10,0"
                             FontSize="14"/>
+                    <Button Content="Ispiti"
+                            Click="ExamButton_Click"
+                            Padding="15,8"
+                            Margin="0,0,10,0"
+                            FontSize="14"/>
                     <Button Content="Odjavi se"
                             Click="LogoutButton_Click"
                             Padding="15,8"
@@ -125,6 +130,11 @@
                 <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EducationErrorTextBox"
                            Foreground="Red" FontSize="12" 
                            TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Grid.Row="4"
+                           x:Name="StatusMessage"
+                           IsVisible="False"
+                           TextWrapping="Wrap"/>
             </StackPanel>
         </Grid>
     </Grid>

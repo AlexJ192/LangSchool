@@ -33,6 +33,7 @@ public partial class CourseOverviewWindow : Window
     {
         if (_isStudent)
         {
+            DisableButtons();
             LoadAvailableCourses(languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
         }
         else
@@ -190,5 +191,13 @@ public partial class CourseOverviewWindow : Window
         DurationFilterInput.Value = 0;
         OnlineFilterComboBox.SelectedItem = null;
         LoadCoursesWraper();
+    }
+
+    private void DisableButtons()
+    {
+        CreateCourseButton.IsVisible = false;
+        UpdateCourseButton.IsVisible = false;
+        DeleteCourseButton.IsVisible = false;
+        CancelCourseButton.IsVisible = false;
     }
 }

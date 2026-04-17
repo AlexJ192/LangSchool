@@ -14,12 +14,12 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 
 -- Seed data for students table (role = 0)
 INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
-    (1, 'Fakultet', 2, FALSE),
-    (3, 'Osnovna skola', 0, FALSE),
-    (5, 'Master', 1, FALSE),
-    (6, 'Fakultet', 1, FALSE),
-    (8, 'Master', 0, FALSE),
-    (9, 'Fakultet', 0, FALSE);
+    (1, 2, 2, FALSE),
+    (3, 0, 0, FALSE),
+    (5, 4, 1, FALSE),
+    (6, 3, 1, FALSE),
+    (8, 2, 0, FALSE),
+    (9, 1, 0, FALSE);
 
 INSERT INTO posts (title, content, created_at, user_id) VALUES
     ( 'Moj prvi post', 'Ovo je moj prvi post na platformi!', '2024-01-15 10:30:00', 1),

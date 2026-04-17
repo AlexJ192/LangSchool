@@ -2,50 +2,36 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
 
 namespace LangSchool.Uix.Views;
 
 public partial class ProfileWindow : Window
 {
     private readonly long _userId;
-    private readonly UserDbRepository _userRepository;
-    private readonly StudentDbRepository _studentRepository;
+    private readonly StudentService _studentService;
     
-    public ProfileWindow(long userId, UserDbRepository? userRepository = null, StudentDbRepository? studentRepository = null)
+    public ProfileWindow(long userId, StudentService? studentService = null)
     {
         InitializeComponent();
         _userId = userId;
-        _userRepository = userRepository ?? new UserDbRepository();
-        _studentRepository = studentRepository ?? new StudentDbRepository();
+        _studentService = studentService ?? new StudentService();
         this.Opened += (_, _) => SetUpPage();
     }
 
     private void SetUpPage()
     {
         Student student = null;
-        User user = null;
-        try
-        {
-            student = _studentRepository.GetById(_userId);
-            user = student.User;
-        }
-        catch (ArgumentNullException ex)
-        {
-            Console.WriteLine($"Null argument: {ex.ParamName}");
-            LogInForm loginForm = new LogInForm();
-            loginForm.Show();
-            this.Close();
-            return;
-        }
+        student = _studentService.GetStudentById(_userId);
 
-        FirstNameBox.Text = user.Name;
-        LastNameBox.Text = user.Surname;
-        BirthDatePicker.SelectedDate = user.BirthDay;
-        PhoneBox.Text = user.PhoneNumber;
-        EmailBox.Text = user.EmailAddress;
-        PasswordBox.Text = user.Password;
+        FirstNameBox.Text = student.Name;
+        LastNameBox.Text = student.Surname;
+        BirthDatePicker.SelectedDate = student.BirthDay;
+        PhoneBox.Text = student.PhoneNumber;
+        EmailBox.Text = student.EmailAddress;
+        PasswordBox.Text = student.Password;
 
-        string gender = user.Gender switch
+        string gender = student.Gender switch
         {
             Gender.Male => "Muski",
             Gender.Female => "Zenski",
@@ -64,7 +50,7 @@ public partial class ProfileWindow : Window
         
         foreach (ComboBoxItem item in EducationBox.Items)
         {
-            if (item.Content?.ToString() == student.EducationLevel)
+            if (item.Content?.ToString() == EducationLevelHelper.ToString(student.EducationLevel))
             {
                 EducationBox.SelectedItem = item;
                 break;
@@ -74,14 +60,15 @@ public partial class ProfileWindow : Window
 
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
     {
-        HideErrorWrapper();
+        //HideErrorWrapper();
         
         string? name = FirstNameBox.Text;
         string? surname = LastNameBox.Text;
         string? phone = PhoneBox.Text;
         string? password = PasswordBox.Text;
-        // string? username = UsernameBox.Text;
         string? email = EmailBox.Text;
+        int penaltyPoints = 0;
+        bool isBlocked = false;
         
         var genderChoice = (GenderBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
         Gender gender = genderChoice switch
@@ -92,60 +79,29 @@ public partial class ProfileWindow : Window
             _ => throw new ArgumentException("Invalid status")
         };
         
-        var education = (EducationBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        DateTime? birthDay = BirthDatePicker.SelectedDate?.DateTime;
-
-        var nameError = ValidateField(name, "Ime");
-        var surnameError = ValidateField(surname, "Prezime");
-        var genderError = ValidateField(gender, "Pol");
-        var birthError = ValidateField(birthDay, "Datum rodjenja");
-        var phoneError = ValidateField(phone, "Telefon");
-        // var usernameError = ValidateField(username, "Username");
-        var emailError = ValidateField(email, "Email");
-        var passwordError = ValidateField(password, "Sifra");
-        var educationError = ValidateField(education, "Strucna sprema");
-        
-        ShowError(NameErrorTextBox, nameError);
-        ShowError(SurnameErrorTextBox, surnameError);
-        ShowError(GenderErrorTextBox, genderError);
-        ShowError(BirthDayErrorTextBox, birthError);
-        ShowError(PhoneErrorTextBox, phoneError);
-        // ShowError(UsernameErrorTextBox, usernameError);
-        ShowError(EmailErrorTextBox, emailError);
-        ShowError(PasswordErrorTextBox, passwordError);
-        ShowError(EducationErrorTextBox, educationError);
-        
-        bool emailExists = _userRepository.EmailExists(email);
-        MatchingEmailsErrorTextBox.IsVisible = emailExists;
-        
-        if (nameError == null &&
-            surnameError == null &&
-            genderError == null &&
-            birthError == null &&
-            phoneError == null &&
-            // usernameError == null &&
-            emailError == null &&
-            passwordError == null &&
-            educationError == null &&
-            !emailExists)
+        DateTime birthDay = BirthDatePicker.SelectedDate?.DateTime ?? DateTime.Now;
+        try
         {
-            int penaltyPoints = 0;
-            bool isBlocked = false;
+            var education = EducationLevelHelper.ToEnum((EducationBox.SelectedItem as ComboBoxItem)?.Content?.ToString());
+            Student student = new Student(_userId, name, surname, gender, birthDay, phone, email, password, education,
+                penaltyPoints, isBlocked);
+            StudentDbRepository repo = new StudentDbRepository();
+            repo.Update(student);
 
-            User user = new User(_userId, email, password, name, surname, birthDay.Value, gender, phone);
-            Student student = new Student(_userId, education, penaltyPoints, isBlocked, user);
-            _studentRepository.Update(student);
-            
             // refreshing this page after update
-            ProfileWindow profileWindow = new ProfileWindow(_userId, _userRepository, _studentRepository);
+            ProfileWindow profileWindow = new ProfileWindow(_userId, _studentService);
             profileWindow.Show();
             Close();
+        }
+        catch (Exception ex)
+        {
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Greska: " + ex.Message, isError: true);
         }
     }
 
     private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        _studentRepository.Delete(_userId);
+        _studentService.DeleteStudent(_userId);
         LogInForm loginForm = new LogInForm();
         loginForm.Show();
         Close();
@@ -203,5 +159,10 @@ public partial class ProfileWindow : Window
     {
         var window = new CourseOverviewWindow(_userId, true);
         await window.ShowDialog(this);
+    }
+    private async void ExamButton_Click(object? sender, RoutedEventArgs e)
+    {
+        ExamSessionOverview examOverview = new ExamSessionOverview(_userId, true);
+        await examOverview.ShowDialog(this);
     }
 }

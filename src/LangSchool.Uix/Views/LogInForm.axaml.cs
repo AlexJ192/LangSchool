@@ -45,10 +45,10 @@ public partial class LogInForm : Window
         }
     }
 
-    private void RegisterButton_Click(object? sender, RoutedEventArgs e)
+    private async void RegisterButton_Click(object? sender, RoutedEventArgs e)
     {
         RegisterForm registerForm = new RegisterForm();
-        registerForm.Show();
+        await registerForm.ShowDialog(this);
         this.Close();
     }
 }
