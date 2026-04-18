@@ -104,7 +104,7 @@ public class CourseService
         ValidateTeacherSuitability(newTeacher, course);
         _courseRepository.ReplaceTeacher(courseId, newTeacherId);
     }
-
+    
     private Teacher GetTeacher(long teacherId)
     {
         var teacherRepository = new TeacherDbRepository();
@@ -271,5 +271,4 @@ public class CourseService
 
         return teacherIndex >= requiredIndex;
     }
-
 }

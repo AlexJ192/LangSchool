@@ -49,7 +49,7 @@
             <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap"/>
             
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-                <Button x:Name="UpdateButton" Content="Izmeni predavaca" Click="UpdateTeacherButton_Click" Width="200"></Button>
+                <Button x:Name="UpdateButton" Content="Izmeni predavača" Click="UpdateTeacherButton_Click" Width="200"></Button>
                 <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>
             </StackPanel>
         </StackPanel>

@@ -51,7 +51,7 @@ public class TeacherDbRepository : ITeacherRepository
     }
 
     public void Update(Teacher teacher)
-    {
+    { 
         using IDbConnection connection = PostgresConnection.CreateConnection();
         using IDbCommand userCommand = connection.CreateCommand();
         userCommand.CommandText = "UPDATE users SET name = @name, surname = @surname, gender = @gender, birthday = @birthday, phone_number = @phoneNumber, email = @email, password = @password,  role = @role WHERE id = @id";
@@ -67,10 +67,10 @@ public class TeacherDbRepository : ITeacherRepository
         AddParameter(userCommand, "@role", (int)teacher.Role);
 
         userCommand.ExecuteNonQuery();
-
+        
         IDbCommand teacherCommand = connection.CreateCommand();
         teacherCommand.CommandText = "UPDATE teachers SET language = @language,  language_level = @language_level WHERE id = @id";
-
+        
         AddParameter(teacherCommand, "@id", teacher.Id);
         AddParameter(teacherCommand, "@language", teacher.Language);
         AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel);
@@ -87,14 +87,14 @@ public class TeacherDbRepository : ITeacherRepository
 
         AddParameter(teacherCommand, "@id", teacher.Id);
         teacherCommand.ExecuteNonQuery();
-
+        
         IDbCommand userCommand = connection.CreateCommand();
         userCommand.CommandText = "DELETE FROM users WHERE id = @id";
-
+        
         AddParameter(userCommand, "@id", teacher.Id);
         userCommand.ExecuteNonQuery();
     }
-
+    
     public List<Teacher> GetAllTeachers()
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -136,13 +136,13 @@ public class TeacherDbRepository : ITeacherRepository
     {
         if (value is DateOnly dateOnly)
             return dateOnly.ToDateTime(TimeOnly.MinValue);
-
+    
         if (value is DateTime dateTime)
             return dateTime;
-
+    
         return Convert.ToDateTime(value);
     }
-
+    
     private static void AddParameter(IDbCommand command, string name, object value)
     {
         IDbDataParameter parameter = command.CreateParameter();
@@ -150,7 +150,7 @@ public class TeacherDbRepository : ITeacherRepository
         parameter.Value = value;
         command.Parameters.Add(parameter);
     }
-
+    
     private static Teacher MapDbRowToTeacher(IDataRecord reader)
     {
         return new Teacher(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]), 

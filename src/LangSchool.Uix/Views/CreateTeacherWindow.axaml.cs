@@ -10,7 +10,7 @@ namespace LangSchool.Uix.Views;
 public partial class CreateTeacherWindow : Window
 {
     private TeacherService _teacherService;
-
+    
     public CreateTeacherWindow()
     {
         InitializeComponent();

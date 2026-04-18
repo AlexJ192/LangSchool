@@ -22,11 +22,12 @@ INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
     (9, 1, 0, FALSE);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id, language, language_level, date_added) VALUES
-    (2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'),
-    (4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'),
-    (7, 'Španski, Nemački', 'A1, A1', '2026-01-01'),
-    (10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
+INSERT INTO teachers (id, language, language_level, date_added) VALUES 
+(2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'), 
+(4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'), 
+(7, 'Španski, Nemački', 'A1, A1', '2026-01-01'), 
+(10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
+
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
 (2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 0),

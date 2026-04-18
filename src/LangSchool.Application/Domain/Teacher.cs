@@ -1,7 +1,7 @@
 namespace LangSchool.Application.Domain;
 
 public class Teacher : User
-{
+{ 
     public string Language { get; private set; }
     public string LanguageLevel { get; private set; }
     public DateTime DateAdded { get; private set; }

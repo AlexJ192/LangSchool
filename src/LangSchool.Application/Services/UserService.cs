@@ -2,7 +2,6 @@ using System.Reflection.Metadata;
 using System.Text.RegularExpressions;
 
 namespace LangSchool.Application.Services;
-
 using LangSchool.Application.Domain;
 
 public abstract class UserService
