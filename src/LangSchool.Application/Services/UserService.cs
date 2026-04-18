@@ -28,19 +28,19 @@ public abstract class UserService
             throw new UserValidationException("Izaberite pol!");
 
         if (user.DateOfBirth == DateTime.MinValue || user.DateOfBirth == DateTime.Now)
-            throw new UserValidationException("Datum rodjenja je obavezno polje!");
+            throw new UserValidationException("Datum rođenja  je obavezno polje!");
 
         if (!Regex.IsMatch(user.EmailAddress, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            throw new UserValidationException("Nevazeci email!");
+            throw new UserValidationException("Nevažeči  email!");
 
         if (!Regex.IsMatch(user.Name, @"^[a-zA-Z]+$"))
-            throw new UserValidationException("Nevazece ime!");
+            throw new UserValidationException("Nevažeće  ime!");
 
         if (!Regex.IsMatch(user.Surname, @"^[a-zA-Z]+$"))
-            throw new UserValidationException("Nevazece prezime!");
+            throw new UserValidationException("Nevažeće  prezime!");
 
         if (user.DateOfBirth > DateTime.Now)
-            throw new UserValidationException("Datum rodjenja ne moze biti u buducnosti!");
+            throw new UserValidationException("Datum rođenja  ne može  biti u budućnosti!");
 
         if (DateTime.Now.Year - user.DateOfBirth.Year < 6)
             throw new UserValidationException("Korisnik mora imati najmanje 6 godina!");
@@ -50,7 +50,7 @@ public abstract class UserService
 
         string cleanedPhone = user.PhoneNumber.Replace("+", "").Replace("-", "").Replace(" ", "");
         if (!Regex.IsMatch(cleanedPhone, @"^\d{8,15}$"))
-            throw new UserValidationException("Nevazeci broj telefona!");
+            throw new UserValidationException("Nevažeći  broj telefona!");
     }
 
     public class UserValidationException : Exception

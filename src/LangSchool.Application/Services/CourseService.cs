@@ -243,10 +243,33 @@ public class CourseService
 
     private void ValidateTeacherSuitability(Teacher teacher, Course course)
     {
-        if (teacher.Language != course.Language)
-            throw new CourseValidationException($"Novi predavač predaje {teacher.Language}, a kurs je {course.Language}");
-        if (teacher.LanguageLevel < course.LanguageLevel)
-            throw new CourseValidationException($"Novi predavač ima nivo {teacher.LanguageLevel}, a kurs zahteva {course.LanguageLevel} ");
+        List<string> teacherLanguages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
+        List<string> teacherLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
+    
+        string courseLanguage = course.Language;
+        string courseLevel = course.LanguageLevel.ToString();
+    
+        for (int i = 0; i < teacherLanguages.Count && i < teacherLevels.Count; i++)
+        {
+            if (teacherLanguages[i].Equals(courseLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                if (IsLevelSufficient(teacherLevels[i], courseLevel))
+                {
+                    return;
+                }
+            }
+        }
+    
+        throw new CourseValidationException($"Predavač {teacher.Name} {teacher.Surname} ne može predavati kurs {course.Language} {course.LanguageLevel}! Proverite jezik i nivo.");
+    }
+
+    private bool IsLevelSufficient(string teacherLevel, string requiredLevel)
+    {
+        var levels = new[] { "A1", "A2", "B1", "B2", "C1", "C2" };
+        int teacherIndex = Array.IndexOf(levels, teacherLevel);
+        int requiredIndex = Array.IndexOf(levels, requiredLevel);
+
+        return teacherIndex >= requiredIndex;
     }
 
 }

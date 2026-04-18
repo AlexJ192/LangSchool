@@ -21,30 +21,12 @@ INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
     (8, 2, 0, FALSE),
     (9, 1, 0, FALSE);
 
-INSERT INTO posts (title, content, created_at, user_id) VALUES
-    ( 'Moj prvi post', 'Ovo je moj prvi post na platformi!', '2024-01-15 10:30:00', 1),
-    ( 'Zanimljiv dan', 'Danas sam imao vrlo zanimljiv dan na fakultetu.', '2024-01-17 09:15:00', 1),
-    ( 'Programiranje', 'Učim C# i Avalonia, jako je interesantno!', '2024-01-20 14:30:00', 1),
-    ( 'Dobrodošli', 'Drago mi je što sam ovde.', '2024-01-16 14:20:00', 2),
-    ( 'Vikend planovi', 'Šta planirate za vikend?', '2024-01-19 16:00:00', 2),
-    ( 'Nova knjiga', 'Počela sam da čitam novu knjigu o programiranju.', '2024-01-22 11:00:00', 2),
-    ( 'Nova tema', 'Želim da podelim nešto interesantno o bazama podataka.', '2024-01-18 11:45:00', 3),
-    ( 'SQL je moćan', 'SQL je neverovatno moćan jezik za rad sa podacima.', '2024-01-21 10:00:00', 3),
-    ( 'Postgres', 'Postgres je odličan sistem za upravljanje bazama.', '2024-01-23 15:30:00', 3),
-    ( 'Učenje programiranja', 'Programiranje je fascinantno!', '2024-01-20 08:30:00', 4),
-    ( 'Moj projekat', 'Radim na zanimljivom projektu.', '2024-01-22 13:15:00', 4),
-    ( 'Pozdrav svima', 'Zdravo svima iz zajednice!', '2024-01-21 12:00:00', 5),
-    ( 'Sport', 'Volim da trčim ujutru pre posla.', '2024-01-23 07:00:00', 5),
-    ( 'Muzika', 'Slušam jazz muziku dok programiram.', '2024-01-24 18:30:00', 5),
-    ( 'Moje iskustvo', 'Delim svoje iskustvo sa bazama podataka.', '2024-01-22 15:30:00', 6),
-    ( 'Kafa', 'Najbolja kafa je ujutru!', '2024-01-24 08:00:00', 6),
-    ( 'Fudbal', 'Volim da gledam fudbal vikendom.', '2024-01-21 16:00:00', 7),
-    ( 'Putovanje', 'Planiram putovanje na more.', '2024-01-24 12:00:00', 7),
-    ( 'Film', 'Pogledala sam odličan film sinoć.', '2024-01-22 20:00:00', 8),
-    ( 'Trening', 'Redovno treniram u teretani.', '2024-01-25 06:30:00', 8);
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'Engleski', 'A2', '2026-03-03'), (4, 'Nemački', 'B1', '2026-02-02'), (7, 'Španski', 'A1', '2026-01-01'), (10, 'Francuski', 'B2', '2025-12-12');
-
+INSERT INTO teachers (id, language, language_level, date_added) VALUES
+    (2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'),
+    (4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'),
+    (7, 'Španski, Nemački', 'A1, A1', '2026-01-01'),
+    (10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
 (2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 0),

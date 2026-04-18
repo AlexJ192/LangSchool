@@ -34,7 +34,7 @@ public static class TeacherHelper
 
     public static void CleanForm(TextBox nameBox, TextBox surnameBox, ComboBox genderBox,
         DatePicker datePicker, TextBox phoneBox, TextBox emailBox, TextBox passwordBox,
-        TextBox languageBox, ComboBox languageLevelBox)
+        TextBox languageBox, TextBox languageLevelBox)
     {
         nameBox.Text = string.Empty;
         surnameBox.Text = string.Empty;
@@ -44,11 +44,11 @@ public static class TeacherHelper
         emailBox.Text = string.Empty;
         passwordBox.Text = string.Empty;
         languageBox.Text = string.Empty;
-        languageLevelBox.SelectedIndex = -1;
+        languageLevelBox.Text = string.Empty;
     }
 
     public static void PopulateForm(Teacher teacher, TextBox nameBox, TextBox surnameBox, ComboBox genderBox, DatePicker datePicker, TextBox phoneBox,
-        TextBox emailBox, TextBox passwordBox, TextBox languageBox, ComboBox languageLevelBox)
+        TextBox emailBox, TextBox passwordBox, TextBox languageBox, TextBox languageLevelBox)
     {
         nameBox.Text = teacher.Name;
         surnameBox.Text = teacher.Surname;
@@ -58,16 +58,7 @@ public static class TeacherHelper
         emailBox.Text = teacher.EmailAddress;
         passwordBox.Text = teacher.Password;
         languageBox.Text = teacher.Language;
-
-        string level = teacher.LanguageLevel.ToString();
-        for (int i = 0; i < languageLevelBox.Items.Count; i++)
-        {
-            if (languageLevelBox.Items[i] is ComboBoxItem item && item.Content?.ToString() == level)
-            {
-                languageLevelBox.SelectedIndex = i;
-                break;
-            }
-        }
+        languageLevelBox.Text = teacher.LanguageLevel;
     }
 
     public static Gender GetGenderFromComboBox(ComboBox genderBox)
