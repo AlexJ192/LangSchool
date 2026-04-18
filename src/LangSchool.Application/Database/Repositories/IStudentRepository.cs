@@ -4,12 +4,12 @@ namespace LangSchool.Application.Database.Repositories;
 
 public interface IStudentRepository
 {
-    int Delete(long userId);
-    int Update(Student student);
-    Student? GetById(long id);
-    public Student? GetByEmail(string email);
     long Insert(Student student);
-    bool HasActiveCourse(Student student);
-    bool HasExamCourse(Student student);
+    int Update(Student student);
+    void Delete(long studentId);
+    Student? GetById(long id);
+    Student? GetByEmail(string email);
     List<Student> GetAllStudents();
+    bool HasActiveCourseOrExam(long studentId);
+   
 }

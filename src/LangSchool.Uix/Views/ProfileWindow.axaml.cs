@@ -8,94 +8,44 @@ namespace LangSchool.Uix.Views;
 
 public partial class ProfileWindow : Window
 {
-    private readonly long _userId;
+    private readonly long _studentId;
     private readonly StudentService _studentService;
     
-    public ProfileWindow(long userId, StudentService? studentService = null)
+    public ProfileWindow(long studentId, StudentService? studentService = null)
     {
         InitializeComponent();
-        _userId = userId;
+        _studentId = studentId;
         _studentService = studentService ?? new StudentService();
         this.Opened += (_, _) => SetUpPage();
     }
 
     private void SetUpPage()
     {
-        Student student = null;
-        student = _studentService.GetStudentById(_userId);
-
+        Student student = _studentService.GetStudentById(_studentId);
         FirstNameBox.Text = student.Name;
         LastNameBox.Text = student.Surname;
-        BirthDatePicker.SelectedDate = student.BirthDay;
+        BirthDatePicker.SelectedDate = student.DateOfBirth;
         PhoneBox.Text = student.PhoneNumber;
         EmailBox.Text = student.EmailAddress;
         PasswordBox.Text = student.Password;
-
-        string gender = student.Gender switch
-        {
-            Gender.Male => "Muski",
-            Gender.Female => "Zenski",
-            Gender.Other => "Drugo",
-            _ => throw new ArgumentException("Invalid status")
-        };
-        foreach (ComboBoxItem item in GenderBox.Items)
-        {
-            if (item.Content?.ToString() == gender)
-            {
-                GenderBox.SelectedItem = item;
-                break;
-            }
-        }
+        SelectComboBoxByContent(GenderBox, MapGenderToDisplay(student.Gender));
+        SelectComboBoxByContent(EducationBox, EducationLevelHelper.ToString(student.EducationLevel));
         GenderBox.IsEnabled = false;
-        
-        foreach (ComboBoxItem item in EducationBox.Items)
-        {
-            if (item.Content?.ToString() == EducationLevelHelper.ToString(student.EducationLevel))
-            {
-                EducationBox.SelectedItem = item;
-                break;
-            }
         }
-    }
 
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
     {
-        //HideErrorWrapper();
-        
-        string? name = FirstNameBox.Text;
-        string? surname = LastNameBox.Text;
-        string? phone = PhoneBox.Text;
-        string? password = PasswordBox.Text;
-        string? email = EmailBox.Text;
-        int penaltyPoints = 0;
-        bool isBlocked = false;
-        
-        var genderChoice = (GenderBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        Gender gender = genderChoice switch
-        {
-            "Muski" => Gender.Male,
-            "Zenski" => Gender.Female,
-            "Drugo" => Gender.Other,
-            _ => throw new ArgumentException("Invalid status")
-        };
-        
-        DateTime birthDay = BirthDatePicker.SelectedDate?.DateTime ?? DateTime.Now;
+        if (!CollectFormData(out var updatedStudent))
+            return;
         try
         {
-            var education = EducationLevelHelper.ToEnum((EducationBox.SelectedItem as ComboBoxItem)?.Content?.ToString());
-            Student student = new Student(_userId, name, surname, gender, birthDay, phone, email, password, education,
-                penaltyPoints, isBlocked);
-            StudentDbRepository repo = new StudentDbRepository();
-            repo.Update(student);
-
-            // refreshing this page after update
-            ProfileWindow profileWindow = new ProfileWindow(_userId, _studentService);
-            profileWindow.Show();
+            _studentService.UpdateStudent(updatedStudent);
+            new ProfileWindow(_studentId, _studentService).Show();
             Close();
         }
-        catch (Exception ex)
+        catch (UserService.UserValidationException exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Greska: " + ex.Message, isError: true);
+            TeacherHelper.ShowStatusMessage(StatusMessage,exception.Message,isError:true);
         }
     }
 
@@ -103,29 +53,64 @@ public partial class ProfileWindow : Window
     {
         try
         {
-            _studentService.DeleteStudent(_userId);
-            LogInForm loginForm = new LogInForm();
-            loginForm.Show();
-            Close();
+            _studentService.DeleteStudent(_studentId);
+            NavigateToLogin();
         }
-        catch (Exception ex)
+        catch (UserService.UserValidationException exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Greska: " + ex.Message, isError: true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
         }
     }
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)
     {
-        StudentHomeWindow homeWindow = new StudentHomeWindow(_userId);
+        StudentHomeWindow homeWindow = new StudentHomeWindow(_studentId);
         homeWindow.Show();
         Close();
     }
 
-    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    private void LogoutButton_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
+
+    private bool CollectFormData(out Student student)
     {
-        LogInForm loginForm = new LogInForm();
-        loginForm.Show();
-        Close();
+        student = null;
+        if (BirthDatePicker.SelectedDate == null)
+        {
+            TeacherHelper.ShowStatusMessage(StatusMessage,"Datum rođenja je obavezno polje",isError:true);
+            return false;
+        }
+
+        if (EducationBox.SelectedItem is not ComboBoxItem selectedEducation)
+        {
+            TeacherHelper.ShowStatusMessage(StatusMessage,"Stručna sprema je obavezno polje.",isError:true);
+            return false;
+        }
+
+        try
+        {
+            var education = EducationLevelHelper.ToEnum(selectedEducation.Content?.ToString());
+            var gender = TeacherHelper.GetGenderFromComboBox(GenderBox);
+            var dateOfBirth = BirthDatePicker.SelectedDate.Value.DateTime;
+            student = new Student(
+                id: _studentId,
+                name: FirstNameBox.Text ?? "",
+                surname: LastNameBox.Text ?? "",
+                gender: gender,
+                dateOfBirth: dateOfBirth,
+                phoneNumber: PhoneBox.Text ?? "",
+                emailAddress: EmailBox.Text ?? "",
+                password: PasswordBox.Text ?? "",
+                educationLevel: education,
+                penaltyPoints: 0,
+                isBlocked: false
+            );
+            return true;
+        }
+        catch (ArgumentException exception)
+        {
+            TeacherHelper.ShowStatusMessage(StatusMessage,exception.Message,isError:true);
+            return false;
+        }
     }
     
     private string? ValidateField<T>(T? value, string fieldName)
@@ -149,27 +134,39 @@ public partial class ProfileWindow : Window
         errorBlock.IsVisible = false;
     }
 
-    private void HideErrorWrapper()
+    private static void SelectComboBoxByContent(ComboBox comboBox, string content)
     {
-        HideError(NameErrorTextBox);
-        HideError(SurnameErrorTextBox);
-        HideError(GenderErrorTextBox);
-        HideError(BirthDayErrorTextBox);
-        HideError(PhoneErrorTextBox);
-        // HideError(UsernameErrorTextBox);
-        HideError(EmailErrorTextBox);
-        HideError(PasswordErrorTextBox);
-        HideError(EducationErrorTextBox);
+        foreach (ComboBoxItem item in comboBox.Items)
+        {
+            if (item.Content?.ToString() == content)
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
     }
 
+    private static string MapGenderToDisplay(Gender gender) => gender switch
+    {
+        Gender.Male => "Muski",
+        Gender.Female => "Ženski",
+        Gender.Other => "Ostalo",
+        _ => throw new ArgumentOutOfRangeException(nameof(gender))
+    };
+
+    private void NavigateToLogin()
+    {
+        new LogInForm().Show();
+        Close();
+    }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_userId, true);
+        var window = new CourseOverviewWindow(_studentId, true);
         await window.ShowDialog(this);
     }
     private async void ExamButton_Click(object? sender, RoutedEventArgs e)
     {
-        ExamSessionOverview examOverview = new ExamSessionOverview(_userId, true);
+        ExamSessionOverview examOverview = new ExamSessionOverview(_studentId, true);
         await examOverview.ShowDialog(this);
     }
 }

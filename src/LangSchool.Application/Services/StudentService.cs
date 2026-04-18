@@ -7,12 +7,19 @@ namespace LangSchool.Application.Services;
 public class StudentService : UserService
 {
     private readonly IStudentRepository _studentRepository;
-
+    
     public StudentService(IStudentRepository? studentRepository = null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
     }
-
+    public void RegisterStudent(Student student)
+    {
+        ValidateStudent(student);
+        ValidateEducationLevel(student.EducationLevel);
+        if (_studentRepository.GetByEmail(student.EmailAddress) != null)
+            throw new UserValidationException("Student sa ovom email adresom već postoji!");
+        _studentRepository.Insert(student);
+    }
     public void ValidateStudent(Student student)
     {
         ValidateUser(student);
@@ -36,53 +43,41 @@ public class StudentService : UserService
     public void UpdateStudent(Student student)
     {
         ValidateStudent(student);
-        Student? existingStudent = _studentRepository.GetById(student.Id);
-
-        if (existingStudent == null)
-            throw new Exception("Student nije pronadjen");
-
-        if (existingStudent.EmailAddress != student.EmailAddress)
-        {
-            Student? studentWithSameEmail = _studentRepository.GetByEmail(student.EmailAddress);
-
-            if (studentWithSameEmail != null)
-                throw new Exception("Email vec postoji! Izaberite drugi email!");
-        }
-
+        ValidateEducationLevel(student.EducationLevel);
+        
+        Student existing = GetStudentById(student.Id);
+        
+        bool emailChangedToExistingOne=existing.EmailAddress != student.EmailAddress && _studentRepository.GetByEmail(student.EmailAddress) != null;
+        if (emailChangedToExistingOne)
+            throw new UserValidationException("Email adresa već postoji. Izaberite drugi email!");
+        if (_studentRepository.HasActiveCourseOrExam(student.Id))
+            throw new UserValidationException(
+                "Nije moguće izmeniti podatke dok ste prijavljeni na aktivan ispit ili kurs.");
         _studentRepository.Update(student);
     }
-
-    public void DeleteStudent(Student student)
+    
+    
+    public void DeleteStudent(long studentId)
     {
-        student.Delete();
-        UpdateStudent(student);
-
-        bool hasActiveCourse = _studentRepository.HasActiveCourse(student);
-        bool hasExamSessions = _studentRepository.HasExamCourse(student);
-        if (!hasActiveCourse && !hasExamSessions)
-            _studentRepository.Delete(student.Id);
-        else if (hasActiveCourse)
-            throw new Exception("Predavac ima bar jedan aktivan kurs! Ne mozete ga obrisati!");
-        else if (hasExamSessions)
-            throw new Exception("Predavac ima termin ispita! Ne mozete ga obrisati!");
+        GetStudentById(studentId);
+        _studentRepository.Delete(studentId);
     }
     
-    public void DeleteStudent(long userId)
-    {
-        Student student = GetStudentById(userId);
-        student.Delete();
-        UpdateStudent(student);
-    }
-
     public List<Student> GetAllTeachers()
     {
         return _studentRepository.GetAllStudents();
     }
     
-    public Student GetStudentById(long userId)
+    public Student GetStudentById(long studentId)
     {
-        return _studentRepository.GetById(userId);
+        return _studentRepository.GetById(studentId)
+               ?? throw new UserValidationException("Student nije pronađen.");
     }
 
+    private static void ValidateEducationLevel(EducationLevel level)
+    {
+        if (!Enum.IsDefined(typeof(EducationLevel), level))
+            throw new UserValidationException("Odaberite ispravnu stručnu spremu.");
+    }
     
 }

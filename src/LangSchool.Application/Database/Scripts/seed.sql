@@ -43,7 +43,7 @@ INSERT INTO posts (title, content, created_at, user_id) VALUES
     ( 'Film', 'Pogledala sam odličan film sinoć.', '2024-01-22 20:00:00', 8),
     ( 'Trening', 'Redovno treniram u teretani.', '2024-01-25 06:30:00', 8);
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'German', 'B2', '2026-03-03'), (4, 'Italian', 'C1', '2026-02-02'), (7, 'French', 'A2', '2026-01-01'), (10, 'French', 'A2', '2025-12-12');
+INSERT INTO teachers (id, language, language_level, date_added) VALUES (2, 'Engleski', 'A2', '2026-03-03'), (4, 'Nemački', 'B1', '2026-02-02'), (7, 'Španski', 'A1', '2026-01-01'), (10, 'Francuski', 'B2', '2025-12-12');
 
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
@@ -59,7 +59,7 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0),
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,1),
 (4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
 (7,'Španski','A1',4,2|32,'2026-04-05',false,30,1),
 (10,'Francuski','B2',6,1|8,'2026-05-20',false,20,0),

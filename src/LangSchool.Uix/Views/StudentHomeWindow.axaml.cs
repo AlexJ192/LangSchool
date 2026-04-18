@@ -7,20 +7,11 @@ namespace LangSchool.Uix.Views;
 public partial class StudentHomeWindow : Window
 {
     private readonly long _userId;
-    private readonly PostDbRepository _postRepository;
 
-    public StudentHomeWindow(long userId, PostDbRepository? postRepository = null)
+    public StudentHomeWindow(long userId)
     {
         InitializeComponent();
         _userId = userId;
-        _postRepository = postRepository ?? new PostDbRepository();
-    }
-
-    private void PostsButton_Click(object? sender, RoutedEventArgs e)
-    {
-        PostsWindow profileWindow = new PostsWindow(_userId, _postRepository);
-        profileWindow.Show();
-        Close();
     }
 
     private void LogoutButton_Click(object? sender, RoutedEventArgs e)

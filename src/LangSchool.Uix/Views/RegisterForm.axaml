@@ -20,7 +20,7 @@
                         FontSize="14"/>
                 
                 <Button Content="Odustani"
-                        Click="CancleButton_Click"
+                        Click="CancelButton_Click"
                         Padding="15,8"
                         FontSize="14"/>
             </StackPanel>

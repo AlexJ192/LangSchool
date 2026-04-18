@@ -53,7 +53,7 @@ public static class TeacherHelper
         nameBox.Text = teacher.Name;
         surnameBox.Text = teacher.Surname;
         genderBox.SelectedIndex = (int)teacher.Gender;
-        datePicker.SelectedDate = teacher.BirthDay;
+        datePicker.SelectedDate = teacher.DateOfBirth;
         phoneBox.Text = teacher.PhoneNumber;
         emailBox.Text = teacher.EmailAddress;
         passwordBox.Text = teacher.Password;
