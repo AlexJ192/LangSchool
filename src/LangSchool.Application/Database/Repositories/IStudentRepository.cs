@@ -9,7 +9,5 @@ public interface IStudentRepository
     void Delete(long studentId);
     Student? GetById(long id);
     Student? GetByEmail(string email);
-    List<Student> GetAllStudents();
     bool HasActiveCourseOrExam(long studentId);
-
 }

@@ -63,11 +63,6 @@ public class StudentService : UserService
         _studentRepository.Delete(studentId);
     }
 
-    public List<Student> GetAllTeachers()
-    {
-        return _studentRepository.GetAllStudents();
-    }
-
     public Student GetStudentById(long studentId)
     {
         return _studentRepository.GetById(studentId)

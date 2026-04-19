@@ -68,18 +68,6 @@ public class StudentDbRepository : IStudentRepository
         return reader.Read() ? MapDbRowToStudent(reader) : null;
     }
 
-    public List<Student> GetAllStudents()
-    {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT users.*, students.education_level, students.penalty_points, students.is_blocked FROM users INNER JOIN students ON users.id = students.id WHERE users.role = @role;";
-        AddParameter(command, "@role", (int)Role.Student);
-        var students = new List<Student>();
-        using IDataReader reader = command.ExecuteReader();
-        while (reader.Read())
-            students.Add(MapDbRowToStudent(reader));
-        return students;
-    }
     public bool HasActiveCourseOrExam(long studentId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
