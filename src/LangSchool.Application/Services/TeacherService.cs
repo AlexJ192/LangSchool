@@ -8,7 +8,7 @@ namespace LangSchool.Application.Service;
 public class TeacherService : UserService
 {
     private readonly ITeacherRepository _teacherRepository;
-    
+
     public TeacherService(ITeacherRepository teacherRepository)
     {
         _teacherRepository = teacherRepository;
@@ -17,7 +17,7 @@ public class TeacherService : UserService
     public void ValidateTeacher(Teacher teacher)
     {
         ValidateUser(teacher);
-        
+
         if (string.IsNullOrWhiteSpace(teacher.Id.ToString()))
             throw new Exception("Unesite Id predavača!");
 
@@ -29,10 +29,10 @@ public class TeacherService : UserService
 
         List<string> languages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
         List<string> languageLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
-        
+
         if (languages.Count != languageLevels.Count)
             throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
-        
+
         var validLevels = new[] { "A1", "A2", "B1", "B2", "C1", "C2" };
         foreach (string languageLevel in languageLevels)
         {
@@ -40,9 +40,9 @@ public class TeacherService : UserService
                 throw new Exception($"Nevažeći nivo: {languageLevel}. Dozvoljeni nivoi: A1, A2, B1, B2, C1, C2");
         }
     }
-    
+
     public void CreateTeacher(Teacher teacher)
-    { 
+    {
         ValidateTeacher(teacher);
 
         if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null)
@@ -53,7 +53,7 @@ public class TeacherService : UserService
     public void UpdateTeacher(Teacher teacher)
     {
         ValidateTeacher(teacher);
-        
+
         Teacher? existingTeacher = _teacherRepository.GetById(teacher.Id);
 
         if (existingTeacher == null)
@@ -66,7 +66,7 @@ public class TeacherService : UserService
             if (teacherWithSameEmail != null)
                 throw new Exception("Email već postoji! Izaberite drugi email!");
         }
-        
+
         _teacherRepository.Update(teacher);
     }
 
@@ -74,7 +74,7 @@ public class TeacherService : UserService
     {
         bool hasActiveCourse = _teacherRepository.HasActiveCourse(teacher);
         bool hasExamSessions = _teacherRepository.HasExamCourse(teacher);
-        if (!hasActiveCourse  && !hasExamSessions)
+        if (!hasActiveCourse && !hasExamSessions)
             _teacherRepository.Delete(teacher);
         else if (hasActiveCourse)
             throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");

@@ -10,16 +10,17 @@ public class CourseService
 
     public CourseService(
         ICourseRepository courseRepository,
-        IExamSessionDbRepository? examSessionRepository = null) {
+        IExamSessionDbRepository? examSessionRepository = null)
+    {
         _courseRepository = courseRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
-    
+
     public List<Course> FindCourseByTeacher(long teacherId)
     {
         return _courseRepository.FindByTeacherId(teacherId);
     }
-    
+
     private Course FindExistingCourse(long courseId)
     {
         return _courseRepository.FindById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
@@ -29,17 +30,18 @@ public class CourseService
     {
         return _courseRepository.GetAvailableCourses();
     }
-    
+
     public Course? FindCourseById(long id) => _courseRepository.FindById(id);
 
     public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
         ValidateNewCourse(teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents);
         var endDate = startDate.AddDays(durationInWeeks * 7);
-        ValidateTeacherScheduleConflict(teacherId,startDate,endDate,classDays);
+        ValidateTeacherScheduleConflict(teacherId, startDate, endDate, classDays);
         ValidateTeacherExamSessionConflict(teacherId, startDate, endDate, classDays);
-        if (!isOnline) {
-            ValidateClassroomAvailability(startDate,endDate,classDays);
+        if (!isOnline)
+        {
+            ValidateClassroomAvailability(startDate, endDate, classDays);
         }
         var course = Course.CreateNew(teacherId, language, languageLevel, durationInWeeks, classDays, startDate,
             isOnline, maxStudents);
@@ -47,24 +49,25 @@ public class CourseService
         course.SetId(newId);
         return newId;
     }
-    
+
     public void UpdateCourse(long courseId, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
         var courseFromDb = FindExistingCourse(courseId);
         ValidateCourseModificationTimeframe(courseFromDb);
         ValidateExistingCourse(courseFromDb);
         var endDate = startDate.AddDays(durationInWeeks * 7);
-        ValidateTeacherScheduleConflict(teacherId,startDate, endDate, classDays,excludeCourseId:courseId);
+        ValidateTeacherScheduleConflict(teacherId, startDate, endDate, classDays, excludeCourseId: courseId);
         ValidateTeacherExamSessionConflict(teacherId, startDate, endDate, classDays);
-        if (!isOnline) {
-            ValidateClassroomAvailability(startDate,endDate,classDays,excludeCourseId:courseId);
+        if (!isOnline)
+        {
+            ValidateClassroomAvailability(startDate, endDate, classDays, excludeCourseId: courseId);
         }
         var updatedCourse = Course.LoadFromDatabase(courseId, teacherId, language, languageLevel, durationInWeeks,
             classDays, startDate, isOnline, maxStudents, courseFromDb.Status);
         _courseRepository.Update(updatedCourse);
 
     }
-    
+
     public bool DeleteCourse(long courseId)
     {
         var course = FindExistingCourse(courseId);
@@ -75,7 +78,7 @@ public class CourseService
         return _courseRepository.Delete(courseId);
 
     }
-    
+
     public void CancelCourse(long courseId)
     {
         var course = FindExistingCourse(courseId);
@@ -104,7 +107,7 @@ public class CourseService
         ValidateTeacherSuitability(newTeacher, course);
         _courseRepository.ReplaceTeacher(courseId, newTeacherId);
     }
-    
+
     private Teacher GetTeacher(long teacherId)
     {
         var teacherRepository = new TeacherDbRepository();
@@ -116,7 +119,7 @@ public class CourseService
     {
         public CourseValidationException(string message) : base(message) { }
     }
-    
+
     private void ValidateNewCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
         ValidateLanguage(language);
@@ -186,8 +189,10 @@ public class CourseService
         _ => ClassDays.None
     };
 
-    private static void ValidateCourseModificationTimeframe(Course course) {
-        if (!course.CanBeUpdated) {
+    private static void ValidateCourseModificationTimeframe(Course course)
+    {
+        if (!course.CanBeUpdated)
+        {
             throw new CourseValidationException("Kurs ne može biti izmenjen i/ili otkazan 7 dana pre datuma početka kursa.");
         }
     }
@@ -245,10 +250,10 @@ public class CourseService
     {
         List<string> teacherLanguages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
         List<string> teacherLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
-    
+
         string courseLanguage = course.Language;
         string courseLevel = course.LanguageLevel.ToString();
-    
+
         for (int i = 0; i < teacherLanguages.Count && i < teacherLevels.Count; i++)
         {
             if (teacherLanguages[i].Equals(courseLanguage, StringComparison.OrdinalIgnoreCase))
@@ -259,7 +264,7 @@ public class CourseService
                 }
             }
         }
-    
+
         throw new CourseValidationException($"Predavač {teacher.Name} {teacher.Surname} ne može predavati kurs {course.Language} {course.LanguageLevel}! Proverite jezik i nivo.");
     }
 

@@ -33,7 +33,7 @@ public partial class LogInForm : Window
                 ErrorMessageTextBlock.IsVisible = true;
                 return;
             }
-            
+
             Window homeWindow = role switch
             {
                 Role.Student => new StudentHomeWindow(userId),

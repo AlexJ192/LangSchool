@@ -4,15 +4,15 @@ using LangSchool.Application.Observer;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class StudentDbRepository :  IStudentRepository
+public class StudentDbRepository : IStudentRepository
 {
-    private readonly UserDbRepository _userRepository=new();
+    private readonly UserDbRepository _userRepository = new();
     public long Insert(Student student)
     {
-        long userId = _userRepository.Insert(student); 
+        long userId = _userRepository.Insert(student);
         using IDbConnection connection = PostgresConnection.CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        
+
         command.CommandText = @"
             INSERT INTO students (id, education_level, penalty_points, is_blocked)
             VALUES (@id, @educationLevel, @penaltyPoints, @isBlocked)";
@@ -23,7 +23,7 @@ public class StudentDbRepository :  IStudentRepository
         command.ExecuteNonQuery();
         return userId;
     }
-    
+
     public int Update(Student student)
     {
         int userRowsAffected = _userRepository.Update(student);
@@ -49,14 +49,14 @@ public class StudentDbRepository :  IStudentRepository
 
     public Student? GetById(long id)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();;
+        using IDbConnection connection = PostgresConnection.CreateConnection(); ;
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT users.*, students.education_level, students.penalty_points, students.is_blocked FROM users INNER JOIN students ON users.id = students.id WHERE users.id = @id";
         AddParameter(command, "@id", id);
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapDbRowToStudent(reader) : null;
     }
-    
+
     public Student? GetByEmail(string email)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -67,7 +67,7 @@ public class StudentDbRepository :  IStudentRepository
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapDbRowToStudent(reader) : null;
     }
-    
+
     public List<Student> GetAllStudents()
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -88,21 +88,21 @@ public class StudentDbRepository :  IStudentRepository
         AddParameter(command, "@id", studentId);
         return (bool)command.ExecuteScalar()!;
     }
-    
+
     private static Student MapDbRowToStudent(IDataRecord reader)
     {
         return new Student(
-            id: Convert.ToInt64(reader["id"]), 
-            name: reader["name"].ToString()!, 
-            surname: reader["surname"].ToString()!, 
+            id: Convert.ToInt64(reader["id"]),
+            name: reader["name"].ToString()!,
+            surname: reader["surname"].ToString()!,
             gender: (Gender)Convert.ToInt32(reader["gender"]),
-            dateOfBirth: ConvertToDateTime(reader["birthday"]), 
-            phoneNumber: reader["phone_number"].ToString()!, 
-            emailAddress: reader["email"].ToString()!, 
+            dateOfBirth: ConvertToDateTime(reader["birthday"]),
+            phoneNumber: reader["phone_number"].ToString()!,
+            emailAddress: reader["email"].ToString()!,
             password: reader["password"].ToString()!,
-            educationLevel:(EducationLevel)Convert.ToInt32(reader["education_level"]), 
-            penaltyPoints: Convert.ToInt32(reader["penalty_points"]), 
-            isBlocked:Convert.ToBoolean(reader["is_blocked"]));
+            educationLevel: (EducationLevel)Convert.ToInt32(reader["education_level"]),
+            penaltyPoints: Convert.ToInt32(reader["penalty_points"]),
+            isBlocked: Convert.ToBoolean(reader["is_blocked"]));
     }
     private static DateTime ConvertToDateTime(object value)
     {

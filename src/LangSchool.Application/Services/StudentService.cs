@@ -7,7 +7,7 @@ namespace LangSchool.Application.Services;
 public class StudentService : UserService
 {
     private readonly IStudentRepository _studentRepository;
-    
+
     public StudentService(IStudentRepository? studentRepository = null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
@@ -44,10 +44,10 @@ public class StudentService : UserService
     {
         ValidateStudent(student);
         ValidateEducationLevel(student.EducationLevel);
-        
+
         Student existing = GetStudentById(student.Id);
-        
-        bool emailChangedToExistingOne=existing.EmailAddress != student.EmailAddress && _studentRepository.GetByEmail(student.EmailAddress) != null;
+
+        bool emailChangedToExistingOne = existing.EmailAddress != student.EmailAddress && _studentRepository.GetByEmail(student.EmailAddress) != null;
         if (emailChangedToExistingOne)
             throw new UserValidationException("Email adresa već postoji. Izaberite drugi email!");
         if (_studentRepository.HasActiveCourseOrExam(student.Id))
@@ -55,19 +55,19 @@ public class StudentService : UserService
                 "Nije moguće izmeniti podatke dok ste prijavljeni na aktivan ispit ili kurs.");
         _studentRepository.Update(student);
     }
-    
-    
+
+
     public void DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
         _studentRepository.Delete(studentId);
     }
-    
+
     public List<Student> GetAllTeachers()
     {
         return _studentRepository.GetAllStudents();
     }
-    
+
     public Student GetStudentById(long studentId)
     {
         return _studentRepository.GetById(studentId)
@@ -79,5 +79,5 @@ public class StudentService : UserService
         if (!Enum.IsDefined(typeof(EducationLevel), level))
             throw new UserValidationException("Odaberite ispravnu stručnu spremu.");
     }
-    
+
 }

@@ -25,7 +25,7 @@ public static class EducationLevelHelper
             _ => throw new ArgumentException($"Unknown education level: {value}")
         };
     }
-    
+
     public static string ToString(this EducationLevel level)
     {
         return level switch

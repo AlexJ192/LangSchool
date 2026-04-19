@@ -11,5 +11,5 @@ public interface IStudentRepository
     Student? GetByEmail(string email);
     List<Student> GetAllStudents();
     bool HasActiveCourseOrExam(long studentId);
-   
+
 }

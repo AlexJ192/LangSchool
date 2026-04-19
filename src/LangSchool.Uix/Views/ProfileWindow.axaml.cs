@@ -10,7 +10,7 @@ public partial class ProfileWindow : Window
 {
     private readonly long _studentId;
     private readonly StudentService _studentService;
-    
+
     public ProfileWindow(long studentId, StudentService? studentService = null)
     {
         InitializeComponent();
@@ -31,7 +31,7 @@ public partial class ProfileWindow : Window
         SelectComboBoxByContent(GenderBox, MapGenderToDisplay(student.Gender));
         SelectComboBoxByContent(EducationBox, EducationLevelHelper.ToString(student.EducationLevel));
         GenderBox.IsEnabled = false;
-        }
+    }
 
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -45,7 +45,7 @@ public partial class ProfileWindow : Window
         }
         catch (UserService.UserValidationException exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage,exception.Message,isError:true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
         }
     }
 
@@ -76,13 +76,13 @@ public partial class ProfileWindow : Window
         student = null;
         if (BirthDatePicker.SelectedDate == null)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage,"Datum rođenja je obavezno polje",isError:true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Datum rođenja je obavezno polje", isError: true);
             return false;
         }
 
         if (EducationBox.SelectedItem is not ComboBoxItem selectedEducation)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage,"Stručna sprema je obavezno polje.",isError:true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Stručna sprema je obavezno polje.", isError: true);
             return false;
         }
 
@@ -108,11 +108,11 @@ public partial class ProfileWindow : Window
         }
         catch (ArgumentException exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage,exception.Message,isError:true);
+            TeacherHelper.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
             return false;
         }
     }
-    
+
     private string? ValidateField<T>(T? value, string fieldName)
     {
         if (value == null)
@@ -123,7 +123,7 @@ public partial class ProfileWindow : Window
 
         return null;
     }
-    
+
     void ShowError(TextBlock errorBlock, string? message)
     {
         errorBlock.IsVisible = message != null;

@@ -6,7 +6,7 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class PostDbRepository : Subject
 {
-    public PostDbRepository() {}
+    public PostDbRepository() { }
 
     public Post Create(Post post, long userId)
     {

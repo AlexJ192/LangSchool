@@ -13,7 +13,7 @@ public abstract class User
     public string EmailAddress { get; private set; }
     public string Password { get; private set; }
     public Role Role { get; protected set; }
-    
+
 
     public User(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, Role role)
     {
@@ -43,6 +43,6 @@ public abstract class User
 
     public void MarkAsDeleted()
     {
-        Role=Role.Deleted;
+        Role = Role.Deleted;
     }
 }
