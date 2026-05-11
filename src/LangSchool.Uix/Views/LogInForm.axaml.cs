@@ -26,10 +26,11 @@ public partial class LogInForm : Window
         {
             long userId = authResult.Value.Id;
             Role role = authResult.Value.Role;
+            bool isDeleted=authResult.Value.IsDeleted;
 
-            if (role == Role.Deleted)
+            if (isDeleted)
             {
-                ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
+                ErrorMessageTextBlock.Text = "Vaš nalog je deaktiviran. Kontaktirajte administraciju.";
                 ErrorMessageTextBlock.IsVisible = true;
                 return;
             }

@@ -90,7 +90,8 @@ public class StudentDbRepository : IStudentRepository
             password: reader["password"].ToString()!,
             educationLevel: (EducationLevel)Convert.ToInt32(reader["education_level"]),
             penaltyPoints: Convert.ToInt32(reader["penalty_points"]),
-            isBlocked: Convert.ToBoolean(reader["is_blocked"]));
+            isBlocked: Convert.ToBoolean(reader["is_blocked"]),
+            isDeleted: Convert.ToBoolean(reader["is_deleted"]));
     }
     private static DateTime ConvertToDateTime(object value)
     {

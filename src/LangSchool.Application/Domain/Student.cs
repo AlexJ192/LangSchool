@@ -7,8 +7,8 @@ public class Student : User
     public bool IsBlocked { get; private set; }
 
     public Student(long id, string name, string surname, Gender gender, DateTime dateOfBirth,
-        string phoneNumber, string emailAddress, string password, EducationLevel educationLevel, int penaltyPoints, bool isBlocked)
-        : base(id, name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Student)
+        string phoneNumber, string emailAddress, string password, EducationLevel educationLevel, int penaltyPoints, bool isBlocked,bool isDeleted=false)
+        : base(id, name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Student,isDeleted)
     {
         EducationLevel = educationLevel;
         PenaltyPoints = penaltyPoints;
@@ -17,8 +17,8 @@ public class Student : User
 
     public Student(string name, string surname, Gender gender, DateTime dateOfBirth,
         string phoneNumber, string emailAddress, string password, EducationLevel educationLevel, int penaltyPoints,
-        bool isBlocked)
-        : base(name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Student)
+        bool isBlocked,bool isDeleted=false)
+        : base(name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Student,isDeleted)
     {
         EducationLevel = educationLevel;
         PenaltyPoints = penaltyPoints;
