@@ -9,5 +9,4 @@ public interface IUserRepository
     int Update(User user);
     int Delete(long userId);
     bool EmailExists(string email);
-
 }

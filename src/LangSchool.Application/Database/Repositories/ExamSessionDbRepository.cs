@@ -5,7 +5,7 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
 {
-    public ExamSession FindById(long id)
+    public ExamSession GetById(long id)
     {
         using IDbConnection connection = CreateConnection();
 
@@ -21,7 +21,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         return reader.Read() ? MapExamSession(reader) : throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
     }
 
-    public List<ExamSession> FindByTeacherId(long teacherId)
+    public List<ExamSession> GetByTeacherId(long teacherId)
     {
         using IDbConnection connection = CreateConnection();
 
@@ -44,7 +44,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         return sessions;
     }
 
-    public List<ExamSession> FindAvailableSessions()
+    public List<ExamSession> GetAvailableSessions()
     {
         using IDbConnection connection = CreateConnection();
 

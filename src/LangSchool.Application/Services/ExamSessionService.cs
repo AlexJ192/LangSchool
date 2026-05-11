@@ -38,7 +38,7 @@ public class ExamSessionService
         ValidateTeacherCourseOverlap(session);
 
         long createdId = _sessionRepository.Insert(session);
-        return _sessionRepository.FindById(createdId);
+        return _sessionRepository.GetById(createdId);
     }
 
     public ExamSession Update(
@@ -61,7 +61,7 @@ public class ExamSessionService
 
     public ExamSession Cancel(long id)
     {
-        var existingSession = _sessionRepository.FindById(id);
+        var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);
         ValidateSessionIsNotCanceled(existingSession);
 
@@ -70,7 +70,7 @@ public class ExamSessionService
 
     public void Delete(long id)
     {
-        var existingSession = _sessionRepository.FindById(id);
+        var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);
 
         _sessionRepository.Delete(id);
@@ -84,7 +84,7 @@ public class ExamSessionService
         DateTime? examDateTime = null,
         int? maxStudents = null, ExamSessionStatus? status = null)
     {
-        var existingSession = _sessionRepository.FindById(id);
+        var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);
         ValidateSessionIsNotCanceled(existingSession);
 
@@ -104,7 +104,7 @@ public class ExamSessionService
         }
 
         _sessionRepository.Update(updatedSession);
-        return _sessionRepository.FindById(id);
+        return _sessionRepository.GetById(id);
     }
 
     private static void ValidateSessionCanBeUpdated(ExamSession existingSession)

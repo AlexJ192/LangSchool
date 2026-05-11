@@ -205,7 +205,7 @@ public partial class ExamSessionOverview : Window
         int? maxStudentsFilter = null)
     {
         Sessions.Clear();
-        var allSessions = _sessionRepository.FindByTeacherId(_teacherId);
+        var allSessions = _sessionRepository.GetByTeacherId(_teacherId);
         var filteredSessions = FilterSessions(
             allSessions,
             languageFilter,
@@ -230,7 +230,7 @@ public partial class ExamSessionOverview : Window
         int? maxStudentsFilter = null)
     {
         Sessions.Clear();
-        var allSessions = _sessionRepository.FindAvailableSessions();
+        var allSessions = _sessionRepository.GetAvailableSessions();
         var filteredSessions = FilterSessions(
             allSessions,
             languageFilter,

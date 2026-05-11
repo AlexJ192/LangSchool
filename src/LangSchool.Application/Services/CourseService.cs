@@ -18,12 +18,12 @@ public class CourseService
 
     public List<Course> FindCourseByTeacher(long teacherId)
     {
-        return _courseRepository.FindByTeacherId(teacherId);
+        return _courseRepository.GetByTeacherId(teacherId);
     }
 
     private Course FindExistingCourse(long courseId)
     {
-        return _courseRepository.FindById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
+        return _courseRepository.GetById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
     }
 
     public List<Course> FindAvailableCourses()
@@ -31,7 +31,7 @@ public class CourseService
         return _courseRepository.GetAvailableCourses();
     }
 
-    public Course? FindCourseById(long id) => _courseRepository.FindById(id);
+    public Course? FindCourseById(long id) => _courseRepository.GetById(id);
 
     public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
@@ -162,7 +162,7 @@ public class CourseService
     private void ValidateTeacherExamSessionConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days)
     {
         bool hasConflict = _examSessionRepository
-            .FindByTeacherId(teacherId)
+            .GetByTeacherId(teacherId)
             .Where(session => !session.IsCancelled())
             .Any(session =>
             {

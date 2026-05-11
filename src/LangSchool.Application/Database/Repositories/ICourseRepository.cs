@@ -7,8 +7,8 @@ public interface ICourseRepository
     bool Update(Course course);
     bool Delete(long courseId);
     bool Cancel(long courseId);
-    Course? FindById(long id);
-    List<Course> FindByTeacherId(long teacherId);
+    Course? GetById(long id);
+    List<Course> GetByTeacherId(long teacherId);
     List<Course> GetAvailableCourses();
     int GetTotalClassroomCount();
     bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0);

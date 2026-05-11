@@ -6,7 +6,7 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class CourseDbRepository : BaseRepository,ICourseRepository
 {
-    public Course? FindById(long id)
+    public Course? GetById(long id)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
@@ -17,7 +17,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         return reader.Read() ? MapDbRowToCourse(reader) : null;
     }
 
-    public List<Course> FindByTeacherId(long teacherId)
+    public List<Course> GetByTeacherId(long teacherId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();

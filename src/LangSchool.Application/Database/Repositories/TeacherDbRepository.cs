@@ -50,26 +50,14 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
         teacherCommand.ExecuteNonQuery();
     }
 
+    private readonly UserDbRepository _userDbRepository=new();
+    
     public void Update(Teacher teacher)
     {
+        _userDbRepository.Update(teacher);
         using IDbConnection connection = CreateConnection();
-        using IDbCommand userCommand = connection.CreateCommand();
-        userCommand.CommandText = "UPDATE users SET name = @name, surname = @surname, gender = @gender, birthday = @birthday, phone_number = @phoneNumber, email = @email, password = @password,  role = @role , is_deleted= @isDeleted WHERE id = @id";
-
-        AddParameter(userCommand, "@id", teacher.Id);
-        AddParameter(userCommand, "@name", teacher.Name);
-        AddParameter(userCommand, "@surname", teacher.Surname);
-        AddParameter(userCommand, "@gender", (int)teacher.Gender);
-        AddParameter(userCommand, "@birthday", teacher.DateOfBirth);
-        AddParameter(userCommand, "@phoneNumber", teacher.PhoneNumber);
-        AddParameter(userCommand, "@email", teacher.EmailAddress);
-        AddParameter(userCommand, "@password", teacher.Password);
-        AddParameter(userCommand, "@role", (int)teacher.Role);
-        AddParameter(userCommand, "@isDeleted", teacher.IsDeleted);
-
-        userCommand.ExecuteNonQuery();
-
         IDbCommand teacherCommand = connection.CreateCommand();
+        
         teacherCommand.CommandText = "UPDATE teachers SET language = @language,  language_level = @language_level WHERE id = @id";
 
         AddParameter(teacherCommand, "@id", teacher.Id);
