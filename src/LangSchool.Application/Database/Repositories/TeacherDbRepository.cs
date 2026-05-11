@@ -3,11 +3,11 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class TeacherDbRepository : ITeacherRepository
+public class TeacherDbRepository : BaseRepository, ITeacherRepository
 {
     public Teacher? GetById(long id)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.id = @id AND users.role = @role";
         AddParameter(command, "@id", id);
@@ -17,9 +17,9 @@ public class TeacherDbRepository : ITeacherRepository
     }
     public Teacher? GetByEmail(string email)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.email = @email AND users.role = @role";
+        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.email = @email AND users.role = @role AND users.is_deleted";
         AddParameter(command, "@email", email);
         AddParameter(command, "@role", (int)Role.Teacher);
         using IDataReader reader = command.ExecuteReader();
@@ -28,9 +28,9 @@ public class TeacherDbRepository : ITeacherRepository
 
     public void Insert(Teacher teacher)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand userCommand = connection.CreateCommand();
-        userCommand.CommandText = "INSERT INTO users(name, surname, gender, birthday, phone_number, email, password, role) VALUES (@name, @surname, @gender, @birthday, @phoneNumber, @email, @password, @role) RETURNING id";
+        userCommand.CommandText = "INSERT INTO users(name, surname, gender, birthday, phone_number, email, password, role,is_deleted) VALUES (@name, @surname, @gender, @birthday, @phoneNumber, @email, @password, @role,@isDeleted) RETURNING id";
         AddParameter(userCommand, "@name", teacher.Name);
         AddParameter(userCommand, "@surname", teacher.Surname);
         AddParameter(userCommand, "@gender", (int)teacher.Gender);
@@ -39,6 +39,7 @@ public class TeacherDbRepository : ITeacherRepository
         AddParameter(userCommand, "@email", teacher.EmailAddress);
         AddParameter(userCommand, "@password", teacher.Password);
         AddParameter(userCommand, "@role", (int)teacher.Role);
+        AddParameter(userCommand,"@isDeleted", teacher.IsDeleted);
         long usersId = Convert.ToInt64(userCommand.ExecuteScalar());
         using IDbCommand teacherCommand = connection.CreateCommand();
         teacherCommand.CommandText = "INSERT INTO teachers(id, language, language_level, date_added) VALUES (@id, @language, @languageLevel, @date_added)";
@@ -51,9 +52,9 @@ public class TeacherDbRepository : ITeacherRepository
 
     public void Update(Teacher teacher)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand userCommand = connection.CreateCommand();
-        userCommand.CommandText = "UPDATE users SET name = @name, surname = @surname, gender = @gender, birthday = @birthday, phone_number = @phoneNumber, email = @email, password = @password,  role = @role WHERE id = @id";
+        userCommand.CommandText = "UPDATE users SET name = @name, surname = @surname, gender = @gender, birthday = @birthday, phone_number = @phoneNumber, email = @email, password = @password,  role = @role , is_deleted= @isDeleted WHERE id = @id";
 
         AddParameter(userCommand, "@id", teacher.Id);
         AddParameter(userCommand, "@name", teacher.Name);
@@ -64,6 +65,7 @@ public class TeacherDbRepository : ITeacherRepository
         AddParameter(userCommand, "@email", teacher.EmailAddress);
         AddParameter(userCommand, "@password", teacher.Password);
         AddParameter(userCommand, "@role", (int)teacher.Role);
+        AddParameter(userCommand, "@isDeleted", teacher.IsDeleted);
 
         userCommand.ExecuteNonQuery();
 
@@ -79,7 +81,7 @@ public class TeacherDbRepository : ITeacherRepository
 
     public void Delete(Teacher teacher)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection =CreateConnection();
         using IDbCommand teacherCommand = connection.CreateCommand();
 
         teacherCommand.CommandText = "DELETE FROM teachers WHERE id = @id";
@@ -88,7 +90,7 @@ public class TeacherDbRepository : ITeacherRepository
         teacherCommand.ExecuteNonQuery();
 
         IDbCommand userCommand = connection.CreateCommand();
-        userCommand.CommandText = "DELETE FROM users WHERE id = @id";
+        userCommand.CommandText = "UPDATE users SET is_deleted = true WHERE id = @id";
 
         AddParameter(userCommand, "@id", teacher.Id);
         userCommand.ExecuteNonQuery();
@@ -96,7 +98,7 @@ public class TeacherDbRepository : ITeacherRepository
 
     public List<Teacher> GetAllTeachers()
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
 
         command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.role = @role";
@@ -112,7 +114,7 @@ public class TeacherDbRepository : ITeacherRepository
 
     public bool HasActiveCourse(Teacher teacher)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText =
             "SELECT COUNT(*) FROM teachers INNER JOIN courses ON teachers.id = courses.teacher_id WHERE teachers.id = @id AND status IN (0, 1)";
@@ -122,7 +124,7 @@ public class TeacherDbRepository : ITeacherRepository
 
     public bool HasExamCourse(Teacher teacher)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
 
         command.CommandText =
@@ -130,24 +132,23 @@ public class TeacherDbRepository : ITeacherRepository
         AddParameter(command, "@id", teacher.Id);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
-
-    private static DateTime ConvertToDateTime(object value)
+    
+    public void Reactivate(Teacher teacher)
     {
-        if (value is DateOnly dateOnly)
-            return dateOnly.ToDateTime(TimeOnly.MinValue);
-
-        if (value is DateTime dateTime)
-            return dateTime;
-
-        return Convert.ToDateTime(value);
-    }
-
-    private static void AddParameter(IDbCommand command, string name, object value)
-    {
-        IDbDataParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand teacherCommand = connection.CreateCommand();
+        teacherCommand.CommandText = @"
+        INSERT INTO teachers(id, language, language_level, date_added) 
+        VALUES (@id, @language, @languageLevel, @date_added)";
+        AddParameter(teacherCommand, "@id", teacher.Id);
+        AddParameter(teacherCommand, "@language", teacher.Language);
+        AddParameter(teacherCommand, "@languageLevel", teacher.LanguageLevel);
+        AddParameter(teacherCommand, "@date_added", DateTime.Now);
+        teacherCommand.ExecuteNonQuery();
+        using IDbCommand userCommand = connection.CreateCommand();
+        userCommand.CommandText = "UPDATE users SET is_deleted = false WHERE id = @id";
+        AddParameter(userCommand, "@id", teacher.Id);
+        userCommand.ExecuteNonQuery();
     }
 
     private static Teacher MapDbRowToTeacher(IDataRecord reader)

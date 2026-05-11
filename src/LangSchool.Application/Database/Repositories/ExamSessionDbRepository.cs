@@ -3,11 +3,11 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class ExamSessionDbRepository : IExamSessionDbRepository
+public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
 {
     public ExamSession FindById(long id)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
@@ -23,7 +23,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
 
     public List<ExamSession> FindByTeacherId(long teacherId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
@@ -46,7 +46,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
 
     public List<ExamSession> FindAvailableSessions()
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = @"
@@ -85,7 +85,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
 
     public long Insert(ExamSession examSession)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
@@ -112,7 +112,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
 
     public void Update(ExamSession examSession)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
@@ -143,7 +143,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
 
     public void Delete(long id)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
@@ -161,7 +161,7 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
 
     public bool HasOverlappingSessions(DateTime start, DateTime end, long? excludeSessionId = null)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
         command.CommandText = """
@@ -199,12 +199,5 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
             maxStudents: Convert.ToInt32(row["max_students"]),
             status: (ExamSessionStatus)Convert.ToInt32(row["status"]));
     }
-
-    private static void AddParameter(IDbCommand command, string name, object value)
-    {
-        IDbDataParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
-    }
+    
 }

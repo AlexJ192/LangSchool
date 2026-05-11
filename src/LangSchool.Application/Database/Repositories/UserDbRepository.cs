@@ -4,11 +4,11 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class UserDbRepository : IUserRepository
+public class UserDbRepository : BaseRepository,IUserRepository
 {
     public (long Id, Role Role, bool IsDeleted)? AuthenticateUser(string email, string password)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
 
         command.CommandText = "SELECT id, role, is_deleted FROM users WHERE email = @email AND password = @password";
@@ -26,7 +26,7 @@ public class UserDbRepository : IUserRepository
     }
     public long Insert(User user)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
 
         command.CommandText = @"INSERT INTO users (name,surname,gender,birthday,phone_number,email,password,role,is_deleted)
@@ -41,11 +41,11 @@ public class UserDbRepository : IUserRepository
         AddParameter(command, "@password", user.Password);
         AddParameter(command, "@role", (int)user.Role);
         AddParameter(command,"@isDeleted", user.IsDeleted);
-        return Convert.ToInt64(command.ExecuteScalar()); ;
+        return Convert.ToInt64(command.ExecuteScalar()); 
     }
     public int Update(User user)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
 
         command.CommandText = @"UPDATE users SET name = @name,surname = @surname,gender = @gender,birthday = @birthDay,phone_number = @phoneNumber,email = @email,password = @password,
@@ -61,36 +61,30 @@ public class UserDbRepository : IUserRepository
         AddParameter(command, "@role", (int)user.Role);
         AddParameter(command, "@id", user.Id);
         AddParameter(command, "@isDeleted", user.IsDeleted);
-        return (int)command.ExecuteNonQuery(); ;
+        return command.ExecuteNonQuery(); 
 
     }
     public int Delete(long userId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
 
         command.CommandText = @"UPDATE users SET is_deleted = true WHERE id = @id";
         AddParameter(command, "@id", userId);
-        return command.ExecuteNonQuery(); ;
+        return command.ExecuteNonQuery(); 
     }
 
     public bool EmailExists(string email)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection =CreateConnection();
         using IDbCommand command = connection.CreateCommand();
 
-        command.CommandText = @"SELECT EXISTS (SELECT 1 FROM users WHERE email = @email)";
+        command.CommandText = @"SELECT EXISTS (SELECT 1 FROM users WHERE email = @email AND is_deleted=false)";
         AddParameter(command, "@email", email);
         return (bool)command.ExecuteScalar()!;
     }
 
-    private static void AddParameter(IDbCommand command, string name, object value)
-    {
-        IDbDataParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
-    }
+    
 
     
 

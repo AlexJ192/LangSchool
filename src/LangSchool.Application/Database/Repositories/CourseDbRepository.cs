@@ -4,11 +4,11 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class CourseDbRepository : ICourseRepository
+public class CourseDbRepository : BaseRepository,ICourseRepository
 {
     public Course? FindById(long id)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
 
         command.CommandText = "SELECT id,teacher_id,language,language_level,duration_in_weeks, class_days,start_date,is_online,max_students,status FROM courses WHERE id=@id";
@@ -19,7 +19,7 @@ public class CourseDbRepository : ICourseRepository
 
     public List<Course> FindByTeacherId(long teacherId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText =
             "SELECT id,teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status FROM courses WHERE teacher_id=@teacherId ORDER BY start_date";
@@ -36,7 +36,7 @@ public class CourseDbRepository : ICourseRepository
 
     public long Insert(Course course)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "INSERT INTO courses(teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES (@teacherId,@language,@languageLevel,@durationInWeeks,@classDays,@startDate,@isOnline,@maxStudents,@status) RETURNING id";
         AddParameter(command, "@teacherId", course.TeacherId);
@@ -54,7 +54,7 @@ public class CourseDbRepository : ICourseRepository
 
     public bool Update(Course course)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE courses SET language= @language,language_level= @languageLevel,duration_in_weeks= @durationInWeeks,class_days= @classDays,start_date= @startDate,is_online= @isOnline,max_students= @maxStudents,status= @status WHERE id=@id";
         AddParameter(command, "@language", course.Language);
@@ -71,7 +71,7 @@ public class CourseDbRepository : ICourseRepository
     }
     public bool Delete(long courseId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM courses WHERE id=@id";
         AddParameter(command, "@id", courseId);
@@ -81,7 +81,7 @@ public class CourseDbRepository : ICourseRepository
 
     public bool Cancel(long courseId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE courses SET status= @status WHERE id=@id";
         AddParameter(command, "@status", (int)CourseStatus.Cancelled);
@@ -92,7 +92,7 @@ public class CourseDbRepository : ICourseRepository
 
     public int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM courses WHERE is_online=false AND status!=@cancelled AND id!=@excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))> @startDate AND (class_days & @days)!=0";
         AddParameter(command, "@cancelled", (int)CourseStatus.Cancelled);
@@ -105,7 +105,7 @@ public class CourseDbRepository : ICourseRepository
 
     public bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM courses WHERE teacher_id= @teacherId AND status != @cancelled AND id!= @excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))>@startDate AND (class_days & @days)!=0";
         AddParameter(command, "@teacherId", teacherId);
@@ -119,7 +119,7 @@ public class CourseDbRepository : ICourseRepository
 
     public void ReplaceTeacher(long courseId, long teacherId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE courses SET teacher_id = @teacher_id WHERE id = @id";
         AddParameter(command, "@id", courseId);
@@ -129,7 +129,7 @@ public class CourseDbRepository : ICourseRepository
 
     public bool UpdateClassroomCount(int classroomNumber)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE config SET classroom_count= @classroom_count";
         AddParameter(command, "@classroom_count", classroomNumber);
@@ -138,7 +138,7 @@ public class CourseDbRepository : ICourseRepository
 
     public int GetTotalClassroomCount()
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT classroom_count FROM config LIMIT 1";
         return Convert.ToInt32(command.ExecuteScalar());
@@ -174,19 +174,11 @@ public class CourseDbRepository : ICourseRepository
             status: status
         );
     }
-
-    private static void AddParameter(IDbCommand command, string name, object value)
-    {
-        IDbDataParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
-    }
-
+    
     public List<Course> GetAvailableCourses()
     {
         List<Course> courses = new List<Course>();
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
 
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"
