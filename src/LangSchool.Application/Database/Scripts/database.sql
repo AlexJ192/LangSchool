@@ -17,7 +17,8 @@ CREATE TABLE users (
     phone_number VARCHAR(20) NOT NULL,
     email VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(50) NOT NULL,
-    role INT NOT NULL DEFAULT 0
+    role INT NOT NULL DEFAULT 0,
+    is_deleted BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE students(
@@ -79,3 +80,5 @@ CREATE TABLE exam_enrollments (
     status INT NOT NULL DEFAULT 0,
     PRIMARY KEY (student_id, exam_id)
 );
+
+
