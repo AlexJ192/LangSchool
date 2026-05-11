@@ -5,7 +5,6 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class TeacherDbRepository : ITeacherRepository
 {
-    private readonly UserDbRepository _userRepository = new();
     public Teacher? GetById(long id)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();

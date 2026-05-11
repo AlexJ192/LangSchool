@@ -4,6 +4,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using Avalonia.Media;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -62,7 +63,7 @@ public partial class RegisterForm : Window
 
         try
         {
-            var education = EducationLevelHelper.ToEnum(selectedEducation.Content?.ToString());
+            var education = EducationLevelViewModel.ToEnum(selectedEducation.Content?.ToString());
             var gender = TeacherHelper.GetGenderFromComboBox(GenderBox);
             var dateOfBirth = BirthDatePicker.SelectedDate.Value.DateTime;
             student = new Student(

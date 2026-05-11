@@ -8,7 +8,6 @@ public interface IUserRepository
     long Insert(User user);
     int Update(User user);
     int Delete(long userId);
-    User? GetById(long id);
     bool EmailExists(string email);
 
 }

@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -29,7 +30,7 @@ public partial class ProfileWindow : Window
         EmailBox.Text = student.EmailAddress;
         PasswordBox.Text = student.Password;
         SelectComboBoxByContent(GenderBox, MapGenderToDisplay(student.Gender));
-        SelectComboBoxByContent(EducationBox, EducationLevelHelper.ToString(student.EducationLevel));
+        SelectComboBoxByContent(EducationBox, EducationLevelViewModel.ToString(student.EducationLevel));
         GenderBox.IsEnabled = false;
     }
 
@@ -88,7 +89,7 @@ public partial class ProfileWindow : Window
 
         try
         {
-            var education = EducationLevelHelper.ToEnum(selectedEducation.Content?.ToString());
+            var education = EducationLevelViewModel.ToEnum(selectedEducation.Content?.ToString());
             var gender = TeacherHelper.GetGenderFromComboBox(GenderBox);
             var dateOfBirth = BirthDatePicker.SelectedDate.Value.DateTime;
             student = new Student(

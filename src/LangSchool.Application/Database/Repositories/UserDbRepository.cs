@@ -1,6 +1,5 @@
 using System.Data;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Observer;
 
 
 namespace LangSchool.Application.Database.Repositories;
@@ -73,18 +72,6 @@ public class UserDbRepository : IUserRepository
         return command.ExecuteNonQuery(); ;
     }
 
-    public User? GetById(long id)
-    {
-        using IDbConnection connection = PostgresConnection.CreateConnection(); ;
-        IDbCommand command = connection.CreateCommand();
-
-        command.CommandText = "SELECT * FROM users WHERE id = @id";
-        AddParameter(command, "@id", id);
-        using IDataReader reader = command.ExecuteReader();
-        return reader.Read() ? MapDbRowToUser(reader) : null;
-
-    }
-
     public bool EmailExists(string email)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -103,13 +90,7 @@ public class UserDbRepository : IUserRepository
         command.Parameters.Add(parameter);
     }
 
-    private static User MapDbRowToUser(IDataRecord reader)
-    {
-        // Users loaded generically are mapped to Student as a concrete fallback.
-        // For role-specific loading, use StudentDbRepository or TeacherDbRepository.
-        throw new InvalidOperationException(
-            "Generic user mapping is not supported. Use role-specific repositories.");
-    }
+    
 
 
 

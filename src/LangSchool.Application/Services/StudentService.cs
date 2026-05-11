@@ -14,7 +14,6 @@ public class StudentService : UserService
     public void RegisterStudent(Student student)
     {
         ValidateStudent(student);
-        ValidateEducationLevel(student.EducationLevel);
         if (_studentRepository.GetByEmail(student.EmailAddress) != null)
             throw new UserValidationException("Student sa ovom email adresom već postoji!");
         _studentRepository.Insert(student);
@@ -22,12 +21,11 @@ public class StudentService : UserService
     public void ValidateStudent(Student student)
     {
         ValidateUser(student);
-
         if (string.IsNullOrWhiteSpace(student.Id.ToString()))
             throw new Exception("Unesite Id studenta!");
 
         if (!Enum.IsDefined(typeof(EducationLevel), student.EducationLevel))
-            throw new Exception("Izaberite nivo obrazovanja!");
+            throw new Exception("Odaberite ispravnu stručnu spremu.");
     }
 
     public void CreateStudent(Student student)
@@ -42,8 +40,6 @@ public class StudentService : UserService
     public void UpdateStudent(Student student)
     {
         ValidateStudent(student);
-        ValidateEducationLevel(student.EducationLevel);
-
         Student existing = GetStudentById(student.Id);
 
         bool emailChangedToExistingOne = existing.EmailAddress != student.EmailAddress && _studentRepository.GetByEmail(student.EmailAddress) != null;
@@ -68,10 +64,6 @@ public class StudentService : UserService
                ?? throw new UserValidationException("Student nije pronađen.");
     }
 
-    private static void ValidateEducationLevel(EducationLevel level)
-    {
-        if (!Enum.IsDefined(typeof(EducationLevel), level))
-            throw new UserValidationException("Odaberite ispravnu stručnu spremu.");
-    }
+   
 
 }
