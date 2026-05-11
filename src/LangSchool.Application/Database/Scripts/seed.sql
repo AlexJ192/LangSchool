@@ -1,19 +1,25 @@
 -- Početni podaci za tabelu users
-INSERT INTO users (name, surname, gender, birthday, phone_number, email, password, role) VALUES
-('Marko', 'Marković', 0, '2000-05-15', '+381-60-1234567', 'marko@example.com', 'marko123', 0),
-('Ana', 'Anić', 1, '1998-08-22', '+381-60-1234568', 'ana@example.com', 'ana123', 1),
-('Petar', 'Petrović', 0, '2001-03-10', '+381-60-1234569', 'petar@example.com', 'petar123', 0),
-('Jovana', 'Jovanović', 1, '1999-11-30', '+381-60-1234570', 'jovana@example.com', 'jovana123', 1),
-('Stefan', 'Stefanović', 0, '2002-01-25', '+381-60-1234571', 'stefan@example.com', 'stefan123', 0),
-('Milica', 'Milić', 1, '2000-07-08', '+381-60-1234572', 'milica@example.com', 'milica123', 0),
-('Nikola', 'Nikolić', 0, '1997-12-18', '+381-60-1234573', 'nikola@example.com', 'nikola123', 1),
-('Ivana', 'Ivanović', 1, '2001-09-05', '+381-60-1234574', 'ivana@example.com', 'ivana123', 0),
-('Student', 'Test', 0, '2000-01-01', '+381-60-1234576', 'student@example.com', 'student123', 0),
-('Teacher', 'Test', 1, '1995-01-01', '+381-60-1234577', 'teacher@example.com', 'teacher123', 1),
-('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2);
+INSERT INTO users (name, surname, gender, birthday, phone_number, email, password, role,is_deleted) VALUES
+('Marko', 'Marković', 0, '2000-05-15', '+381-60-1234567', 'marko@example.com', 'marko123', 0,false),
+('Ana', 'Anić', 1, '1998-08-22', '+381-60-1234568', 'ana@example.com', 'ana123', 1,false),
+('Petar', 'Petrović', 0, '2001-03-10', '+381-60-1234569', 'petar@example.com', 'petar123', 0,false),
+('Jovana', 'Jovanović', 1, '1999-11-30', '+381-60-1234570', 'jovana@example.com', 'jovana123', 1,false),
+('Stefan', 'Stefanović', 0, '2002-01-25', '+381-60-1234571', 'stefan@example.com', 'stefan123', 0,false),
+('Milica', 'Milić', 1, '2000-07-08', '+381-60-1234572', 'milica@example.com', 'milica123', 0,false),
+('Nikola', 'Nikolić', 0, '1997-12-18', '+381-60-1234573', 'nikola@example.com', 'nikola123', 1,false),
+('Ivana', 'Ivanović', 1, '2001-09-05', '+381-60-1234574', 'ivana@example.com', 'ivana123', 0,false),
+('Student', 'Test', 0, '2000-01-01', '+381-60-1234576', 'student@example.com', 'student123', 0,false),
+('Teacher', 'Test', 1, '1995-01-01', '+381-60-1234577', 'teacher@example.com', 'teacher123', 1,false),
+('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2,false);
 
 -- Seed data for students table (role = 0)
-INSERT INTO students (id) VALUES (1), (3), (5), (6), (8), (9);
+INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
+    (1, 2, 2, FALSE),
+    (3, 0, 0, FALSE),
+    (5, 4, 1, FALSE),
+    (6, 3, 1, FALSE),
+    (8, 2, 0, FALSE),
+    (9, 1, 0, FALSE);
 
 -- Seed data for teachers table (role = 1)
 INSERT INTO teachers (id, language, language_level, date_added) VALUES 
@@ -36,7 +42,7 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0),
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,1),
 (4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
 (7,'Španski','A1',4,2|32,'2026-04-05',false,30,1),
 (10,'Francuski','B2',6,1|8,'2026-05-20',false,20,0),

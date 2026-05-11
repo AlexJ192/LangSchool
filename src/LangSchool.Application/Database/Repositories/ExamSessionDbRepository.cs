@@ -44,6 +44,45 @@ public class ExamSessionDbRepository : IExamSessionDbRepository
         return sessions;
     }
 
+    public List<ExamSession> FindAvailableSessions()
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+        SELECT 
+            es.id,
+            es.teacher_id,
+            es.language,
+            es.language_level,
+            es.exam_datetime,
+            es.max_students,
+            es.status,
+            COUNT(ee.student_id) AS enrolled_students
+            FROM exam_sessions es
+            LEFT JOIN exam_enrollments ee 
+                ON es.id = ee.exam_id
+            WHERE 
+                es.status = 0
+            AND es.exam_datetime >= CURRENT_TIMESTAMP + INTERVAL '1 month'
+            GROUP BY 
+                es.id, es.teacher_id, es.language, es.language_level,
+                es.exam_datetime, es.max_students
+            HAVING 
+                COUNT(ee.student_id) < es.max_students
+            ORDER BY es.exam_datetime;
+        ";
+
+        using IDataReader reader = command.ExecuteReader();
+        var sessions = new List<ExamSession>();
+        while (reader.Read())
+        {
+            sessions.Add(MapExamSession(reader));
+        }
+
+        return sessions;
+    }
+
     public long Insert(ExamSession examSession)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();

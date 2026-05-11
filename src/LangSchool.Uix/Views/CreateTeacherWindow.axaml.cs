@@ -10,7 +10,7 @@ namespace LangSchool.Uix.Views;
 public partial class CreateTeacherWindow : Window
 {
     private TeacherService _teacherService;
-    
+
     public CreateTeacherWindow()
     {
         InitializeComponent();
@@ -26,9 +26,8 @@ public partial class CreateTeacherWindow : Window
                 PhoneBox.Text, EmailBox.Text, PasswordBox.Text, LanguageBox.Text,
                 LanguageLevelBox.Text, DateTime.Now);
             _teacherService.CreateTeacher(teacher);
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač je uspešno dodat!", isError: false);
-            TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
-                PasswordBox, LanguageBox, LanguageLevelBox);
+            TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač  je uspešno dodat!", isError: false);
+            TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox, PasswordBox, LanguageBox, LanguageLevelBox);
         }
         catch (Exception ex)
         {

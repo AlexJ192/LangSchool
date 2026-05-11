@@ -13,7 +13,7 @@ public partial class UpdateTeacherWindow : Window
     private TeacherService _teacherService;
     private ObservableCollection<Teacher> _teachers;
     private Teacher? _selectedTeacher;
-    
+
     public UpdateTeacherWindow()
     {
         InitializeComponent();
@@ -23,16 +23,16 @@ public partial class UpdateTeacherWindow : Window
         TeacherHelper.LoadAllTeachers(_teachers);
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
-    
+
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         _selectedTeacher = TeachersGrid.SelectedItem as Teacher;
-        
+
         if (_selectedTeacher != null)
         {
             TeacherHelper.PopulateForm(_selectedTeacher, NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
                 PasswordBox, LanguageBox, LanguageLevelBox);
-            
+
             UpdateButton.IsEnabled = true;
         }
         else
@@ -48,7 +48,7 @@ public partial class UpdateTeacherWindow : Window
             TeacherHelper.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
             return;
         }
-        
+
         try
         {
             string email = string.IsNullOrWhiteSpace(EmailBox.Text) ? _selectedTeacher.EmailAddress : EmailBox.Text;
@@ -66,7 +66,7 @@ public partial class UpdateTeacherWindow : Window
             UpdateButton.IsEnabled = false;
             _selectedTeacher = null;
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }

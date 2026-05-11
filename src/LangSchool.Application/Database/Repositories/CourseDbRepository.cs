@@ -182,4 +182,35 @@ public class CourseDbRepository : ICourseRepository
         parameter.Value = value;
         command.Parameters.Add(parameter);
     }
+
+    public List<Course> GetAvailableCourses()
+    {
+        List<Course> courses = new List<Course>();
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            SELECT 
+                c.id, c.teacher_id, c.language, c.language_level, c.duration_in_weeks,
+                c.class_days, c.start_date, c.is_online, c.max_students, c.status
+            FROM courses c
+            LEFT JOIN course_enrollments ce ON c.id = ce.course_id
+            WHERE c.status = 0
+            GROUP BY c.id
+            HAVING 
+            (
+                c.max_students IS NULL
+                OR COUNT(ce.student_id) < c.max_students
+            )
+            AND c.start_date >= CURRENT_DATE + INTERVAL '7 days';";
+
+        using IDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            courses.Add(MapDbRowToCourse(reader));
+        }
+
+        return courses;
+    }
 }

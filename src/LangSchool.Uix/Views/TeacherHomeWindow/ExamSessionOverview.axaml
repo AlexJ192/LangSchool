@@ -13,18 +13,20 @@
                        FontSize="24"
                        FontWeight="Bold"
                        Foreground="#2C3E50"
-                       Margin="0,0,0,16"/>
+                       Margin="0,0,0,16"
+                       x:Name="ManagmentHeader"/>
 
             <Grid Grid.Row="1"
                   Grid.ColumnSpan="2"
                   ColumnDefinitions="Auto,*,Auto,Auto,Auto,*,Auto,*"
                   RowDefinitions="Auto,Auto"
                   ColumnSpacing="8"
-                  RowSpacing="8">
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Jezik:" VerticalAlignment="Center"/>
+                  RowSpacing="8"
+                  x:Name="MenagmentBlock">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Jezik:" VerticalAlignment="Center" />
                 <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageTextBox" Watermark="npr. Engleski"/>
 
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" />
                 <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LanguageLevelComboBox" SelectedIndex="0">
                     <ComboBoxItem Content="A1"/>
                     <ComboBoxItem Content="A2"/>
@@ -34,10 +36,10 @@
                     <ComboBoxItem Content="C2"/>
                 </ComboBox>
 
-                <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum i vreme:" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum i vreme:" VerticalAlignment="Center" />
                 <TextBox Grid.Row="0" Grid.Column="5" x:Name="ExamDateTimeTextBox" Watermark="dd.MM.yyyy HH:mm"/>
 
-                <TextBlock Grid.Row="0" Grid.Column="6" Text="Maks. učenika:" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="Maks. učenika:" VerticalAlignment="Center" />
                 <TextBox Grid.Row="0" Grid.Column="7" x:Name="MaxStudentsTextBox" Watermark="npr. 20"/>
 
                 <StackPanel Grid.Row="1"

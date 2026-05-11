@@ -26,13 +26,21 @@ public partial class LogInForm : Window
         {
             long userId = authResult.Value.Id;
             Role role = authResult.Value.Role;
+            bool isDeleted=authResult.Value.IsDeleted;
+
+            if (isDeleted)
+            {
+                ErrorMessageTextBlock.Text = "Vaš nalog je deaktiviran. Kontaktirajte administraciju.";
+                ErrorMessageTextBlock.IsVisible = true;
+                return;
+            }
 
             Window homeWindow = role switch
             {
                 Role.Student => new StudentHomeWindow(userId),
                 Role.Teacher => new TeacherHomeWindow(userId),
                 Role.Director => new DirectorHomeWindow(userId),
-                _ => throw new InvalidOperationException($"Nepoznata uloga: {role}")
+                _ => throw new InvalidOperationException($"Unknown role: {role}")
             };
 
             homeWindow.Show();
@@ -43,5 +51,12 @@ public partial class LogInForm : Window
             ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
             ErrorMessageTextBlock.IsVisible = true;
         }
+    }
+
+    private async void RegisterButton_Click(object? sender, RoutedEventArgs e)
+    {
+        RegisterForm registerForm = new RegisterForm();
+        await registerForm.ShowDialog(this);
+        this.Close();
     }
 }

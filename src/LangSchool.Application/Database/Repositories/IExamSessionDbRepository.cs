@@ -6,6 +6,7 @@ public interface IExamSessionDbRepository
 {
     ExamSession FindById(long id);
     List<ExamSession> FindByTeacherId(long teacherId);
+    List<ExamSession> FindAvailableSessions();
     long Insert(ExamSession examSession);
     void Update(ExamSession examSession);
     void Delete(long id);
