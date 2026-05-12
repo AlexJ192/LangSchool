@@ -19,14 +19,14 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.email = @email AND users.role = @role AND users.is_deleted";
+        command.CommandText = "SELECT users.*, teachers.language, teachers.language_level, teachers.date_added FROM users INNER JOIN teachers ON users.id = teachers.id WHERE users.email = @email AND users.role = @role AND users.is_deleted=false";
         AddParameter(command, "@email", email);
         AddParameter(command, "@role", (int)Role.Teacher);
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapDbRowToTeacher(reader) : null;
     }
 
-    public void Insert(Teacher teacher)
+    public long Insert(Teacher teacher)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand userCommand = connection.CreateCommand();
@@ -48,13 +48,15 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
         AddParameter(teacherCommand, "@languageLevel", teacher.LanguageLevel);
         AddParameter(teacherCommand, "@date_added", DateTime.Now);
         teacherCommand.ExecuteNonQuery();
+        return usersId;
     }
 
     private readonly UserDbRepository _userDbRepository=new();
     
-    public void Update(Teacher teacher)
+    public int Update(Teacher teacher)
     {
-        _userDbRepository.Update(teacher);
+        int rowsAffected = 0;
+        rowsAffected+=_userDbRepository.Update(teacher);
         using IDbConnection connection = CreateConnection();
         IDbCommand teacherCommand = connection.CreateCommand();
         
@@ -63,25 +65,24 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
         AddParameter(teacherCommand, "@id", teacher.Id);
         AddParameter(teacherCommand, "@language", teacher.Language);
         AddParameter(teacherCommand, "@language_level", teacher.LanguageLevel);
-
-        teacherCommand.ExecuteNonQuery();
+        rowsAffected+= teacherCommand.ExecuteNonQuery();
+        return rowsAffected;
     }
 
-    public void Delete(Teacher teacher)
+    public int Delete(Teacher teacher)
     {
+        int rowsAffected = 0;
         using IDbConnection connection =CreateConnection();
         using IDbCommand teacherCommand = connection.CreateCommand();
-
         teacherCommand.CommandText = "DELETE FROM teachers WHERE id = @id";
-
         AddParameter(teacherCommand, "@id", teacher.Id);
-        teacherCommand.ExecuteNonQuery();
+        rowsAffected+=teacherCommand.ExecuteNonQuery();
 
         IDbCommand userCommand = connection.CreateCommand();
         userCommand.CommandText = "UPDATE users SET is_deleted = true WHERE id = @id";
-
         AddParameter(userCommand, "@id", teacher.Id);
-        userCommand.ExecuteNonQuery();
+        rowsAffected+=userCommand.ExecuteNonQuery();
+        return rowsAffected;
     }
 
     public List<Teacher> GetAllTeachers()

@@ -41,9 +41,9 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         AddParameter(command, "@id", student.Id);
         return command.ExecuteNonQuery() + userRowsAffected;
     }
-    public void Delete(long studentId)
+    public int Delete(long studentId)
     {
-        _userRepository.Delete(studentId);
+        return _userRepository.Delete(studentId);
 
     }
 

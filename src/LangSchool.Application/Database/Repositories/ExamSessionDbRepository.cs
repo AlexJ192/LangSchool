@@ -110,7 +110,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         return Convert.ToInt64(result);
     }
 
-    public void Update(ExamSession examSession)
+    public int Update(ExamSession examSession)
     {
         using IDbConnection connection = CreateConnection();
 
@@ -139,9 +139,11 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         {
             throw new InvalidOperationException($"Ispitni termin sa ID-jem {examSession.Id} nije pronađen.");
         }
+
+        return affectedRows;
     }
 
-    public void Delete(long id)
+    public int Delete(long id)
     {
         using IDbConnection connection = CreateConnection();
 
@@ -157,6 +159,8 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         {
             throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
         }
+
+        return affectedRows;
     }
 
     public bool HasOverlappingSessions(DateTime start, DateTime end, long? excludeSessionId = null)

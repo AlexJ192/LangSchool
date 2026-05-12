@@ -41,16 +41,16 @@ public class TeacherService : UserService
         }
     }
 
-    public void CreateTeacher(Teacher teacher)
+    public long CreateTeacher(Teacher teacher)
     {
         ValidateTeacher(teacher);
 
         if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null)
             throw new Exception("Predavač  već postoji!");
-        _teacherRepository.Insert(teacher);
+        return _teacherRepository.Insert(teacher);
     }
 
-    public void UpdateTeacher(Teacher teacher)
+    public int UpdateTeacher(Teacher teacher)
     {
         ValidateTeacher(teacher);
 
@@ -67,7 +67,7 @@ public class TeacherService : UserService
                 throw new Exception("Email već postoji! Izaberite drugi email!");
         }
 
-        _teacherRepository.Update(teacher);
+        return _teacherRepository.Update(teacher);
     }
 
     public void DeleteTeacher(Teacher teacher)

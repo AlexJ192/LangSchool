@@ -11,12 +11,12 @@ public class StudentService : UserService
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
     }
-    public void RegisterStudent(Student student)
+    public long RegisterStudent(Student student)
     {
         ValidateStudent(student);
         if (_studentRepository.GetByEmail(student.EmailAddress) != null)
             throw new UserValidationException("Student sa ovom email adresom već postoji!");
-        _studentRepository.Insert(student);
+        return _studentRepository.Insert(student);
     }
     public void ValidateStudent(Student student)
     {
@@ -28,16 +28,16 @@ public class StudentService : UserService
             throw new Exception("Odaberite ispravnu stručnu spremu.");
     }
 
-    public void CreateStudent(Student student)
+    public long CreateStudent(Student student)
     {
         ValidateStudent(student);
 
         if (_studentRepository.GetByEmail(student.EmailAddress) != null)
             throw new Exception("Predavac vec postoji!");
-        _studentRepository.Insert(student);
+        return _studentRepository.Insert(student);
     }
 
-    public void UpdateStudent(Student student)
+    public int UpdateStudent(Student student)
     {
         ValidateStudent(student);
         Student existing = GetStudentById(student.Id);
@@ -48,14 +48,15 @@ public class StudentService : UserService
         if (_studentRepository.HasActiveCourseOrExam(student.Id))
             throw new UserValidationException(
                 "Nije moguće izmeniti podatke dok ste prijavljeni na aktivan ispit ili kurs.");
-        _studentRepository.Update(student);
+        return _studentRepository.Update(student);
     }
 
 
-    public void DeleteStudent(long studentId)
+    public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
-        _studentRepository.Delete(studentId);
+        return _studentRepository.Delete(studentId);
+        
     }
 
     public Student GetStudentById(long studentId)

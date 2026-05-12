@@ -50,7 +50,7 @@ public class CourseService
         return newId;
     }
 
-    public void UpdateCourse(long courseId, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
+    public int UpdateCourse(long courseId, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
     {
         var courseFromDb = FindExistingCourse(courseId);
         ValidateCourseModificationTimeframe(courseFromDb);
@@ -64,11 +64,11 @@ public class CourseService
         }
         var updatedCourse = Course.LoadFromDatabase(courseId, teacherId, language, languageLevel, durationInWeeks,
             classDays, startDate, isOnline, maxStudents, courseFromDb.Status);
-        _courseRepository.Update(updatedCourse);
+        return _courseRepository.Update(updatedCourse);
 
     }
 
-    public bool DeleteCourse(long courseId)
+    public int DeleteCourse(long courseId)
     {
         var course = FindExistingCourse(courseId);
         if (course.StartDate <= DateOnly.FromDateTime(DateTime.Today))
@@ -79,11 +79,11 @@ public class CourseService
 
     }
 
-    public void CancelCourse(long courseId)
+    public int CancelCourse(long courseId)
     {
         var course = FindExistingCourse(courseId);
         ValidateCourseModificationTimeframe(course);
-        _courseRepository.Cancel(courseId);
+        return _courseRepository.Cancel(courseId);
     }
 
     public int GetClassroomCount()
@@ -91,13 +91,13 @@ public class CourseService
         return _courseRepository.GetTotalClassroomCount();
     }
 
-    public void UpdateClassroomCount(int classroomNumber)
+    public int UpdateClassroomCount(int classroomNumber)
     {
         if (classroomNumber <= 0)
         {
             throw new CourseValidationException("Broj učionica mora biti pozitivan broj.");
         }
-        _courseRepository.UpdateClassroomCount(classroomNumber);
+        return _courseRepository.UpdateClassroomCount(classroomNumber);
     }
 
     public void ReplaceTeacher(long courseId, long newTeacherId)

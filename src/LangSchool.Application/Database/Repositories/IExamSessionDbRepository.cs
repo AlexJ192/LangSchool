@@ -8,7 +8,7 @@ public interface IExamSessionDbRepository
     List<ExamSession> GetByTeacherId(long teacherId);
     List<ExamSession> GetAvailableSessions();
     long Insert(ExamSession examSession);
-    void Update(ExamSession examSession);
-    void Delete(long id);
+    int Update(ExamSession examSession);
+    int Delete(long id);
     bool HasOverlappingSessions(DateTime start, DateTime end, long? excludeSessionId = null);
 }

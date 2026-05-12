@@ -52,7 +52,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         return Convert.ToInt64(command.ExecuteScalar());
     }
 
-    public bool Update(Course course)
+    public int Update(Course course)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
@@ -66,28 +66,25 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         AddParameter(command, "@maxStudents", (object?)course.MaxStudents ?? DBNull.Value);
         AddParameter(command, "@status", (int)course.Status);
         AddParameter(command, "@id", course.Id);
-        int rowsModified = command.ExecuteNonQuery();
-        return rowsModified > 0;
+        return command.ExecuteNonQuery();
     }
-    public bool Delete(long courseId)
+    public int Delete(long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM courses WHERE id=@id";
         AddParameter(command, "@id", courseId);
-        int rowsDeleted = command.ExecuteNonQuery();
-        return rowsDeleted > 0;
+        return command.ExecuteNonQuery();
     }
 
-    public bool Cancel(long courseId)
+    public int Cancel(long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE courses SET status= @status WHERE id=@id";
         AddParameter(command, "@status", (int)CourseStatus.Cancelled);
         AddParameter(command, "@id", courseId);
-        int rowsCancelled = command.ExecuteNonQuery();
-        return rowsCancelled > 0;
+        return command.ExecuteNonQuery();
     }
 
     public int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
@@ -127,13 +124,13 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         command.ExecuteNonQuery();
     }
 
-    public bool UpdateClassroomCount(int classroomNumber)
+    public int UpdateClassroomCount(int classroomNumber)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE config SET classroom_count= @classroom_count";
         AddParameter(command, "@classroom_count", classroomNumber);
-        return command.ExecuteNonQuery() > 0;
+        return command.ExecuteNonQuery() ;
     }
 
     public int GetTotalClassroomCount()
