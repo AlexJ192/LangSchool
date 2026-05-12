@@ -2,7 +2,7 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Uix.ViewModels;
 
-public class EducationLevelViewModel
+public class EducationLevelViewModel : BaseViewModel
 {
     public static string ToString(EducationLevel level)
     {
