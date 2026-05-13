@@ -10,28 +10,46 @@ public class TeacherService : UserService
     private readonly ITeacherRepository _teacherRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
-
     public TeacherService(ITeacherRepository teacherRepository, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
     {
         _teacherRepository = teacherRepository;
-        _courseRepository = courseRepository;
-        _examSessionRepository = examSessionRepository;
+        _courseRepository = courseRepository ?? new CourseDbRepository();
+        _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
 
     public void ValidateTeacher(Teacher teacher)
     {
         ValidateUser(teacher);
-        if (string.IsNullOrWhiteSpace(teacher.Id.ToString())) throw new Exception("Unesite Id predavača!");
-        if (string.IsNullOrWhiteSpace(teacher.Language)) throw new Exception("Jezik je obavezno polje!");
-        if (string.IsNullOrWhiteSpace(teacher.LanguageLevel)) throw new Exception("Nivo jezika je obavezno polje!");
-        List<string> languages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
-        List<string> languageLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
-        if (languages.Count != languageLevels.Count) throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
-        var validLevels = new[] { "A1", "A2", "B1", "B2", "C1", "C2" };
-        foreach (string languageLevel in languageLevels)
+        ValidateTeacherId(teacher);
+        ValidateLanguages(teacher);
+        ValidateLanguageLevels(teacher);
+        ValidateLanguageAndLevelsMatch(teacher);
+    }
+    
+    private static void ValidateTeacherId(Teacher teacher)
+    {
+        if (string.IsNullOrWhiteSpace(teacher.Id.ToString())) throw new Exception("Unesite ID predavača.");
+    }
+    private static void ValidateLanguages(Teacher teacher)
+    {
+        if (string.IsNullOrWhiteSpace(teacher.Language)) throw new Exception("Jezik je obavezno polje.");
+    }
+
+    private static void ValidateLanguageLevels(Teacher teacher)
+    {
+        if(string.IsNullOrWhiteSpace(teacher.LanguageLevel)) throw new Exception("Nivo jezika je obavezno polje.");
+        var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
+        foreach (var levelString in languageLevels)
         {
-            if (!validLevels.Contains(languageLevel)) throw new Exception($"Nevažeći nivo: {languageLevel}. Dozvoljeni nivoi: A1, A2, B1, B2, C1, C2");
+            if (!Enum.TryParse<LanguageLevel>(levelString, true, out _)) throw new Exception($"Nevažeći nivo: {levelString}. Dozvoljeni nivoi: {string.Join(", ", Enum.GetNames<LanguageLevel>())}");
         }
+    }
+
+    private static void ValidateLanguageAndLevelsMatch(Teacher teacher)
+    {
+        var languages = teacher.Language.Split(',').Select(lang => lang.Trim()).ToList();
+        var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
+        if (languages.Count != languageLevels.Count) throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
     }
 
     public long CreateTeacher(Teacher teacher)

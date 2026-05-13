@@ -10,6 +10,5 @@ public interface ITeacherRepository
     int Update(Teacher teacher);
     int Delete(Teacher teacher);
     List<Teacher> GetAllTeachers();
-    //bool HasActiveCourse(Teacher teacher);
-    //bool HasExamCourse(Teacher teacher);
+   
 }
