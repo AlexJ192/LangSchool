@@ -19,6 +19,13 @@ public abstract class BaseRepository
 
     protected static DateTime ConvertToDateTime(object value)
     {
+        if (value is DateOnly dateOnly)
+            return dateOnly.ToDateTime(TimeOnly.MinValue);
+
+        if (value is DateTime dateTime)
+            return dateTime;
+
         return Convert.ToDateTime(value);
     }
+    
 }
