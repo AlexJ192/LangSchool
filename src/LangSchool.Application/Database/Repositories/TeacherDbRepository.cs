@@ -100,27 +100,7 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
             teachers.Add(MapDbRowToTeacher(reader));
         return teachers;
     }
-
-    public bool HasActiveCourse(Teacher teacher)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText =
-            "SELECT COUNT(*) FROM teachers INNER JOIN courses ON teachers.id = courses.teacher_id WHERE teachers.id = @id AND status IN (0, 1)";
-        AddParameter(command, "@id", teacher.Id);
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
-    }
-
-    public bool HasExamCourse(Teacher teacher)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-
-        command.CommandText =
-            "SELECT COUNT(*) FROM teachers INNER JOIN exam_sessions ON teachers.id = exam_sessions.teacher_id WHERE teachers.id = @id AND exam_datetime > NOW()";
-        AddParameter(command, "@id", teacher.Id);
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
-    }
+    
     
     public void Reactivate(Teacher teacher)
     {
