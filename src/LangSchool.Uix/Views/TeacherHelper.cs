@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Service;
+using LangSchool.Application.Services;
 using System.Collections.ObjectModel;
 
 namespace LangSchool.Uix.Views;

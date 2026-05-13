@@ -3,7 +3,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 
-namespace LangSchool.Application.Service;
+namespace LangSchool.Application.Services;
 
 public class TeacherService : UserService
 {

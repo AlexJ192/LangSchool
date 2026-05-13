@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Service;
+using LangSchool.Application.Services;
 
 namespace LangSchool.Uix.Views;
 
