@@ -1,6 +1,6 @@
 using LangSchool.Application.Domain;
 
-namespace LangSchool.Uix.Views;
+namespace LangSchool.Uix.ViewModels;
 
 public class CourseViewModel : BaseViewModel
 {

@@ -29,8 +29,8 @@ public partial class ProfileWindow : Window
         PhoneBox.Text = student.PhoneNumber;
         EmailBox.Text = student.EmailAddress;
         PasswordBox.Text = student.Password;
-        SelectComboBoxByContent(GenderBox, MapGenderToDisplay(student.Gender));
-        SelectComboBoxByContent(EducationBox, EducationLevelViewModel.ToString(student.EducationLevel));
+        GenderBox.SelectedIndex = (int)student.Gender;
+        EducationBox.SelectedIndex = (int)student.EducationLevel;
         GenderBox.IsEnabled = false;
     }
 
@@ -81,15 +81,21 @@ public partial class ProfileWindow : Window
             return false;
         }
 
-        if (EducationBox.SelectedItem is not ComboBoxItem selectedEducation)
+        if (EducationBox.SelectedIndex < 0 || EducationBox.SelectedItem == null)
         {
             UserViewModel.ShowStatusMessage(StatusMessage, "Stručna sprema je obavezno polje.", isError: true);
             return false;
         }
 
+        if (GenderBox.SelectedIndex < 0 || GenderBox.SelectedItem == null)
+        {
+            UserViewModel.ShowStatusMessage(StatusMessage, "Pol je obavezno polje.", isError: true);
+            return false;
+        }
+        
         try
         {
-            var education = EducationLevelViewModel.ToEnum(selectedEducation.Content?.ToString());
+            var education = (EducationLevel)EducationBox.SelectedIndex;
             var gender = UserViewModel.GetGenderFromDisplay(GenderBox);
             var dateOfBirth = BirthDatePicker.SelectedDate.Value.DateTime;
             student = new Student(
@@ -146,15 +152,7 @@ public partial class ProfileWindow : Window
             }
         }
     }
-
-    private static string MapGenderToDisplay(Gender gender) => gender switch
-    {
-        Gender.Male => "Muski",
-        Gender.Female => "Ženski",
-        Gender.Other => "Ostalo",
-        _ => throw new ArgumentOutOfRangeException(nameof(gender))
-    };
-
+    
     private void NavigateToLogin()
     {
         new LogInForm().Show();

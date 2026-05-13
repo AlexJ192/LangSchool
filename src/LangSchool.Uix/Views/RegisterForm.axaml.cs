@@ -18,19 +18,13 @@ public partial class RegisterForm : Window
         _viewModel = new RegisterViewModel(new StudentService());
         DataContext = _viewModel;
     }
-
-    private void CancleButton_Click(object? sender, RoutedEventArgs e)
-    {
-        LogInForm logInForm = new LogInForm();
-        logInForm.Show();
-        this.Close();
-    }
+    
 
     private void RegisterButton_Click(object? sender, RoutedEventArgs e)
     {
         _viewModel.Name = FirstNameBox.Text ?? "";
         _viewModel.Surname = LastNameBox.Text ?? "";
-        _viewModel.Gender = GetGender();
+        _viewModel.Gender = UserViewModel.GetGenderFromDisplay(GenderBox);
         _viewModel.DateOfBirth = BirthDatePicker.SelectedDate?.DateTime ?? DateTime.Today.AddYears(-20);
         _viewModel.PhoneNumber = PhoneBox.Text ?? "";
         _viewModel.Email = EmailBox.Text ?? "";
@@ -43,22 +37,8 @@ public partial class RegisterForm : Window
         }
         else
         {
-            ShowError(_viewModel.ErrorMessage);
+            UserViewModel.ShowStatusMessage(StatusMessage, _viewModel.ErrorMessage, isError: true);
         }
-    }
-    private Gender GetGender()
-    {
-        if (GenderBox.SelectedItem is ComboBoxItem selected)
-        {
-            return selected.Content?.ToString() switch
-            {
-                "Muski" => Gender.Male,
-                "Zenski" => Gender.Female,
-                "Ostalo" => Gender.Other,
-                _ => Gender.Male
-            };
-        }
-        return Gender.Male;
     }
 
     private EducationLevel GetEducationLevel()
@@ -78,9 +58,5 @@ public partial class RegisterForm : Window
         Close();
     }
     
-    private void ShowError(string message)
-    {
-        StatusMessage.Text = message;
-        StatusMessage.IsVisible = true;
-    }
+   
 }

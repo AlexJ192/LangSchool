@@ -14,32 +14,27 @@ public partial class ReleaseTeacherWindow : Window
 {
     private TeacherService _teacherService;
     private CourseService _courseService;
-    private ObservableCollection<Teacher> _teachers;
     private Teacher? _currentTeacher;
     private List<Course> _currentCourses;
+    private readonly TeacherViewModel _viewModel;
 
     public ReleaseTeacherWindow()
     {
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
         _courseService = new CourseService(new CourseDbRepository());
-        _teachers = new ObservableCollection<Teacher>();
-        _currentCourses = new List<Course>();
-
-        TeachersGrid.ItemsSource = _teachers;
-
-        TeacherViewModel.LoadAllTeachers(_teachers);
-
+        _viewModel = new TeacherViewModel(_teacherService);
+        DataContext = _viewModel;
+        TeachersGrid.ItemsSource = _viewModel.Teachers;
+        _viewModel.LoadAllTeachers();
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
 
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         Teacher? selectedTeacher = TeachersGrid.SelectedItem as Teacher;
-        if (selectedTeacher != null)
-        {
-            TeacherIdBox.Text = selectedTeacher.Id.ToString();
-        }
+        if (selectedTeacher != null) TeacherIdBox.Text = selectedTeacher.Id.ToString();
+        
     }
 
     private void LoadTeacherCoursesButton_Click(object? sender, RoutedEventArgs e)
@@ -49,11 +44,9 @@ public partial class ReleaseTeacherWindow : Window
             UserViewModel.ShowStatusMessage(StatusMessage, "Neispravan ID predavača!", true);
             return;
         }
-
         try
         {
             _currentTeacher = _teacherService.GetAllTeachers().FirstOrDefault(teacher => teacher.Id == teacherId);
-
             if (_currentTeacher == null)
             {
                 UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač sa ID {teacherId} ne postoji!", true);
@@ -141,7 +134,7 @@ public partial class ReleaseTeacherWindow : Window
         {
             UserViewModel.ShowStatusMessage(StatusMessage, $" Predavač {_currentTeacher.Name} {_currentTeacher.Surname} je uspešno oslobođen!", false);
 
-            TeacherViewModel.LoadAllTeachers(_teachers);
+            _viewModel.LoadAllTeachers();
             ResetTeacherDisplay();
         }
         catch (Exception ex)

@@ -33,6 +33,7 @@ public class UserViewModel
         statusText.IsVisible = true;
     }
     
+    
     public static void CleanForm(params Control[] controls)
     {
         foreach (var control in controls)

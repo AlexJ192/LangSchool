@@ -10,6 +10,7 @@ namespace LangSchool.Uix.Views;
 
 public partial class SearchTeachersWindow : Window
 {
+    private readonly TeacherViewModel _viewModel;
     private TeacherService _teacherService;
     private ObservableCollection<Teacher> _teachers;
     private List<Teacher> _allTeachers;
@@ -18,13 +19,14 @@ public partial class SearchTeachersWindow : Window
     {
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
+        _viewModel = new TeacherViewModel(_teacherService);
         _teachers = new ObservableCollection<Teacher>();
         _allTeachers = new List<Teacher>();
         _allTeachers = _teacherService.GetAllTeachers();
 
-        TeachersGrid.ItemsSource = _teachers;
+        TeachersGrid.ItemsSource = _viewModel.Teachers;
 
-        TeacherViewModel.LoadAllTeachers(_teachers);
+        _viewModel.LoadAllTeachers();
     }
 
     public static List<Teacher> FilterTeachers(List<Teacher> allTeachers, string? language, string? languageLevel, DateOnly? dateFrom, DateOnly? dateTo)
@@ -85,24 +87,23 @@ public partial class SearchTeachersWindow : Window
     {
         try
         {
-            string? languageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? null : LanguageFilterBox.Text.Trim();
-
-            string? languageLevelFilter = string.IsNullOrWhiteSpace(LevelFilterBox.Text) ? null : LevelFilterBox.Text.Trim();
-
-            DateOnly? dateFromFilter = DateFromPicker.SelectedDate.HasValue ? DateOnly.FromDateTime(DateFromPicker.SelectedDate.Value.DateTime) : null;
-            DateOnly? dateToFilter = DateToPicker.SelectedDate.HasValue ? DateOnly.FromDateTime(DateToPicker.SelectedDate.Value.DateTime) : null;
-
-            List<Teacher> filtered = FilterTeachers(_allTeachers, languageFilter, languageLevelFilter, dateFromFilter, dateToFilter);
-
-            _teachers.Clear();
-            foreach (Teacher teacher in filtered)
-                _teachers.Add(teacher);
-
-            if (_teachers.Count == 0)
+            _viewModel.LanguageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? "" : LanguageFilterBox.Text.Trim();
+            
+            _viewModel.LevelFilter = string.IsNullOrWhiteSpace(LevelFilterBox.Text) ? "" : LevelFilterBox.Text.Trim();
+            
+            _viewModel.StartDateFilter = DateFromPicker.SelectedDate?.DateTime;
+            _viewModel.EndDateFilter = DateToPicker.SelectedDate?.DateTime;
+       
+            _viewModel.SearchTeachers();
+            
+            if (_viewModel.Teachers.Count == 0)
+            {
                 UserViewModel.ShowStatusMessage(StatusMessage, "Ne postoji predavač koji odgovara kriterijumima", false);
+            }
             else
+            {
                 StatusMessage.IsVisible = false;
-
+            }
         }
         catch (Exception ex)
         {
@@ -116,7 +117,7 @@ public partial class SearchTeachersWindow : Window
         LevelFilterBox.Text = "";
         DateFromPicker.SelectedDate = null;
         DateToPicker.SelectedDate = null;
-        TeacherViewModel.LoadAllTeachers(_teachers);
+        _viewModel.LoadAllTeachers();
         StatusMessage.IsVisible = false;
     }
 

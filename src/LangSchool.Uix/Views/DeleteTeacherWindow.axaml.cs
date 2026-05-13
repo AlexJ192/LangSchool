@@ -12,48 +12,39 @@ namespace LangSchool.Uix.Views;
 public partial class DeleteTeacherWindow : Window
 {
     private TeacherService _teacherService;
-    private ObservableCollection<Teacher> _teachers;
-    private Teacher? _selectedTeacher;
+    private readonly TeacherViewModel _viewModel;
 
     public DeleteTeacherWindow()
     {
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
-        _teachers = new ObservableCollection<Teacher>();
-        TeachersGrid.ItemsSource = _teachers;
-        TeacherViewModel.LoadAllTeachers(_teachers);
+        _viewModel = new TeacherViewModel(_teacherService);
+        DataContext = _viewModel;
+        TeachersGrid.ItemsSource = _viewModel.Teachers;
+        _viewModel.LoadAllTeachers();
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
 
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        _selectedTeacher = TeachersGrid.SelectedItem as Teacher;
-
-        if (_selectedTeacher != null)
-        {
-            DeleteButton.IsEnabled = true;
-        }
-        else
-        {
-            DeleteButton.IsEnabled = false;
-        }
+        _viewModel.SelectedTeacher = TeachersGrid.SelectedItem as Teacher;
+        DeleteButton.IsEnabled = _viewModel.SelectedTeacher != null;
     }
 
     private void DeleteTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedTeacher == null)
+        if (_viewModel.SelectedTeacher == null)
         {
             UserViewModel.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
             return;
         }
         try
         {
-            _teacherService.DeleteTeacher(_selectedTeacher);
+            _teacherService.DeleteTeacher(_viewModel.SelectedTeacher);
             UserViewModel.ShowStatusMessage(StatusMessage, "Predavač je uspešno obrisan!", isError: false);
-            TeacherViewModel.LoadAllTeachers(_teachers);
-
+            _viewModel.LoadAllTeachers();
             DeleteButton.IsEnabled = false;
-            _selectedTeacher = null;
+            _viewModel.SelectedTeacher = null;
         }
         catch (Exception ex)
         {
@@ -61,8 +52,6 @@ public partial class DeleteTeacherWindow : Window
         }
     }
 
-    private void CloseButton_Click(object? sender, RoutedEventArgs e)
-    {
-        Close();
-    }
+    private void CloseButton_Click(object? sender, RoutedEventArgs e)=>Close();
+    
 }

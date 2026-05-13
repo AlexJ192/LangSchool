@@ -8,12 +8,14 @@ public class StudentService : UserService
     private readonly IStudentRepository _studentRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionDbRepository;
+    private readonly IEnrollmentRepository _enrollmentRepository;
 
-    public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null)
+    public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null,IEnrollmentRepository? enrollmentRepository=null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionDbRepository = examSessionDbRepository ?? new ExamSessionDbRepository();
+        _enrollmentRepository = enrollmentRepository ?? new EnrollmentDbRepository();
     }
     public long RegisterStudent(Student student)
     {
@@ -79,12 +81,13 @@ public class StudentService : UserService
 
     private bool IsStudentEnrolledInCourse(long studentId, long courseId)
     {
-        throw new NotImplementedException(); //will implement in ErollmentRepo
+        return _enrollmentRepository.IsStudentEnrolledInCourse(studentId, courseId);
     }
     
     private bool IsStudentEnrolledInExam(long studentId, long examId)
     {
-        throw new NotImplementedException(); 
+        return _enrollmentRepository.IsStudentEnrolledInCourse(studentId, examId);
+
     }
 
 }
