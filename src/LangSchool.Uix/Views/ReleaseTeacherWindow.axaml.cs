@@ -69,7 +69,7 @@ public partial class ReleaseTeacherWindow : Window
 
     private void LoadTeacherCourses()
     {
-        List<Course> allCourses = _courseService.FindCourseByTeacher(_currentTeacher!.Id);
+        List<Course> allCourses = _courseService.GetCoursesByTeacher(_currentTeacher!.Id);
         _currentCourses = allCourses.Where(course => course.Status == CourseStatus.Scheduled || course.Status == CourseStatus.Active).ToList();
 
         CoursesPanel.Children.Clear();

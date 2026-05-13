@@ -9,10 +9,9 @@ public interface ICourseRepository
     int Cancel(long courseId);
     Course? GetById(long id);
     List<Course> GetByTeacherId(long teacherId);
-    List<Course> GetAvailableCourses();
+    List<Course> GetAllCourses();
     int GetTotalClassroomCount();
-    bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0);
-    int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0);
     void ReplaceTeacher(long courseId, long teacherId);
     int UpdateClassroomCount(int classroomNumber);
+    int GetEnrollmentCount(long courseId);
 }

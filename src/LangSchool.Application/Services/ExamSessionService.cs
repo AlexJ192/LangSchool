@@ -6,16 +6,16 @@ namespace LangSchool.Application.Services;
 public class ExamSessionService
 {
     private readonly ExamSessionDbRepository _sessionRepository;
-    private readonly ICourseRepository _courseRepository;
+    private readonly CourseService _courseService;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
     private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
     public ExamSessionService(
         ExamSessionDbRepository? examSessionRepository = null,
-        ICourseRepository? courseRepository = null)
+        CourseService? courseService = null)
     {
         _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
-        _courseRepository = courseRepository ?? new CourseDbRepository();
+        _courseService = courseService ?? new CourseService(new CourseDbRepository());
     }
 
     public ExamSession Create(
@@ -49,7 +49,7 @@ public class ExamSessionService
         DateTime examDateTime,
         int maxStudents)
     {
-        return Update(
+        return UpdateInternal(
             id: id,
             teacherId: teacherId,
             language: language,
@@ -65,7 +65,7 @@ public class ExamSessionService
         ValidateSessionCanBeUpdated(existingSession);
         ValidateSessionIsNotCanceled(existingSession);
 
-        return Update(id, status: ExamSessionStatus.Cancelled);
+        return UpdateInternal(id, status: ExamSessionStatus.Cancelled);
     }
 
     public void Delete(long id)
@@ -76,7 +76,7 @@ public class ExamSessionService
         _sessionRepository.Delete(id);
     }
 
-    private ExamSession Update(
+    private ExamSession UpdateInternal(
         long id,
         long? teacherId = null,
         string? language = null,
@@ -139,7 +139,7 @@ public class ExamSessionService
         var examDate = DateOnly.FromDateTime(session.ExamDateTime);
         var day = MapDayOfWeekToClassDay(session.ExamDateTime.DayOfWeek);
 
-        bool hasConflict = _courseRepository.HasScheduleConflict(
+        bool hasConflict = _courseService.HasScheduleConflict(
             teacherId: session.TeacherId,
             startDate: examDate,
             endDate: examDate.AddDays(1),

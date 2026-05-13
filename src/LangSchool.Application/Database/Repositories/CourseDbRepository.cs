@@ -21,8 +21,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText =
-            "SELECT id,teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status FROM courses WHERE teacher_id=@teacherId ORDER BY start_date";
+        command.CommandText = "SELECT id,teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status FROM courses WHERE teacher_id=@teacherId ORDER BY start_date";
         AddParameter(command, "@teacherId", teacherId);
         var foundCourses = new List<Course>();
         using IDataReader reader = command.ExecuteReader();
@@ -32,6 +31,20 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         }
 
         return foundCourses;
+    }
+
+    public List<Course> GetAllCourses()
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText="SELECT id,teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status FROM courses ORDER BY start_date";
+        var courses = new List<Course>();
+        using IDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            courses.Add(MapDbRowToCourse(reader));
+        }
+        return courses;
     }
 
     public long Insert(Course course)
@@ -87,32 +100,15 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         return command.ExecuteNonQuery();
     }
 
-    public int CountOverlappingInPersonCourses(DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
+    public int GetEnrollmentCount(long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM courses WHERE is_online=false AND status!=@cancelled AND id!=@excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))> @startDate AND (class_days & @days)!=0";
-        AddParameter(command, "@cancelled", (int)CourseStatus.Cancelled);
-        AddParameter(command, "@excludeId", excludeCourseId);
-        AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command, "@days", (int)days);
+        command.CommandText = "SELECT COUNT(*) FROM course_enrollments WHERE course_id=@courseId";
+        AddParameter(command, "@courseId", courseId);
         return Convert.ToInt32(command.ExecuteScalar());
     }
-
-    public bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM courses WHERE teacher_id= @teacherId AND status != @cancelled AND id!= @excludeId AND start_date< @endDate AND (start_date+(duration_in_weeks*7))>@startDate AND (class_days & @days)!=0";
-        AddParameter(command, "@teacherId", teacherId);
-        AddParameter(command, "@cancelled", (int)CourseStatus.Cancelled);
-        AddParameter(command, "@excludeId", excludeCourseId);
-        AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command, "@days", (int)days);
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
-    }
+    
 
     public void ReplaceTeacher(long courseId, long teacherId)
     {
@@ -140,7 +136,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         command.CommandText = "SELECT classroom_count FROM config LIMIT 1";
         return Convert.ToInt32(command.ExecuteScalar());
     }
-
+    
     private static Course MapDbRowToCourse(IDataReader reader)
     {
         var languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString()!);
@@ -158,48 +154,8 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
 
         int? maxStudents = reader["max_students"] == DBNull.Value ? null : Convert.ToInt32(reader["max_students"]);
 
-        return Course.LoadFromDatabase(
-            id: Convert.ToInt64(reader["id"]),
-            teacherId: Convert.ToInt64(reader["teacher_id"]),
-            language: reader["language"].ToString()!,
-            languageLevel: languageLevel,
-            durationInWeeks: Convert.ToInt32(reader["duration_in_weeks"]),
-            classDays: classDays,
-            startDate: startDate,
-            isOnline: Convert.ToBoolean(reader["is_online"]),
-            maxStudents: maxStudents,
-            status: status
-        );
+        return Course.LoadFromDatabase(id: Convert.ToInt64(reader["id"]), teacherId: Convert.ToInt64(reader["teacher_id"]), language: reader["language"].ToString()!, languageLevel: languageLevel, durationInWeeks: Convert.ToInt32(reader["duration_in_weeks"]), classDays: classDays, startDate: startDate, isOnline: Convert.ToBoolean(reader["is_online"]), maxStudents: maxStudents, status: status);
     }
     
-    public List<Course> GetAvailableCourses()
-    {
-        List<Course> courses = new List<Course>();
-        using IDbConnection connection = CreateConnection();
-
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"
-            SELECT 
-                c.id, c.teacher_id, c.language, c.language_level, c.duration_in_weeks,
-                c.class_days, c.start_date, c.is_online, c.max_students, c.status
-            FROM courses c
-            LEFT JOIN course_enrollments ce ON c.id = ce.course_id
-            WHERE c.status = 0
-            GROUP BY c.id
-            HAVING 
-            (
-                c.max_students IS NULL
-                OR COUNT(ce.student_id) < c.max_students
-            )
-            AND c.start_date >= CURRENT_DATE + INTERVAL '7 days';";
-
-        using IDataReader reader = command.ExecuteReader();
-
-        while (reader.Read())
-        {
-            courses.Add(MapDbRowToCourse(reader));
-        }
-
-        return courses;
-    }
+    
 }
