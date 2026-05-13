@@ -17,7 +17,7 @@ public abstract class BaseRepository
         command.Parameters.Add(parameter);
     }
 
-    protected static DateTime ConvertToDateTime(object value)
+    protected static DateTime ConvertToDate(object value)
     {
         if (value is DateOnly dateOnly)
             return dateOnly.ToDateTime(TimeOnly.MinValue);

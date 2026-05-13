@@ -143,7 +143,7 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
     private static Teacher MapDbRowToTeacher(IDataRecord reader)
     {
         return new Teacher(Convert.ToInt64(reader["id"]), reader["name"].ToString(), reader["surname"].ToString(), (Gender)Convert.ToInt32(reader["gender"]),
-            ConvertToDateTime(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(),
-            reader["language"].ToString(), reader["language_level"].ToString(), ConvertToDateTime(reader["date_added"]));
+            ConvertToDate(reader["birthday"]), reader["phone_number"].ToString(), reader["email"].ToString(), reader["password"].ToString(),
+            reader["language"].ToString(), reader["language_level"].ToString(), ConvertToDate(reader["date_added"]));
     }
 }

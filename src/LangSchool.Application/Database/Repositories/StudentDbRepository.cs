@@ -84,7 +84,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
             name: reader["name"].ToString()!,
             surname: reader["surname"].ToString()!,
             gender: (Gender)Convert.ToInt32(reader["gender"]),
-            dateOfBirth: ConvertToDateTime(reader["birthday"]),
+            dateOfBirth: ConvertToDate(reader["birthday"]),
             phoneNumber: reader["phone_number"].ToString()!,
             emailAddress: reader["email"].ToString()!,
             password: reader["password"].ToString()!,
