@@ -6,34 +6,32 @@ namespace LangSchool.Application.Services;
 public class StudentService : UserService
 {
     private readonly IStudentRepository _studentRepository;
+    private readonly ICourseRepository _courseRepository;
+    private readonly IExamSessionDbRepository _examSessionDbRepository;
 
-    public StudentService(IStudentRepository? studentRepository = null)
+    public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
+        _courseRepository = courseRepository ?? new CourseDbRepository();
+        _examSessionDbRepository = examSessionDbRepository ?? new ExamSessionDbRepository();
     }
     public long RegisterStudent(Student student)
     {
         ValidateStudent(student);
-        if (_studentRepository.GetByEmail(student.EmailAddress) != null)
-            throw new UserValidationException("Student sa ovom email adresom već postoji!");
+        if (_studentRepository.GetByEmail(student.EmailAddress) != null) throw new UserValidationException("Student sa ovom email adresom već postoji!");
         return _studentRepository.Insert(student);
     }
     public void ValidateStudent(Student student)
     {
         ValidateUser(student);
-        if (string.IsNullOrWhiteSpace(student.Id.ToString()))
-            throw new Exception("Unesite Id studenta!");
-
-        if (!Enum.IsDefined(typeof(EducationLevel), student.EducationLevel))
-            throw new Exception("Odaberite ispravnu stručnu spremu.");
+        if (string.IsNullOrWhiteSpace(student.Id.ToString())) throw new Exception("Unesite Id studenta!");
+        if (!Enum.IsDefined(typeof(EducationLevel), student.EducationLevel)) throw new Exception("Odaberite ispravnu stručnu spremu.");
     }
 
     public long CreateStudent(Student student)
     {
         ValidateStudent(student);
-
-        if (_studentRepository.GetByEmail(student.EmailAddress) != null)
-            throw new Exception("Predavac vec postoji!");
+        if (_studentRepository.GetByEmail(student.EmailAddress) != null) throw new Exception("Predavac vec postoji!");
         return _studentRepository.Insert(student);
     }
 
@@ -43,11 +41,8 @@ public class StudentService : UserService
         Student existing = GetStudentById(student.Id);
 
         bool emailChangedToExistingOne = existing.EmailAddress != student.EmailAddress && _studentRepository.GetByEmail(student.EmailAddress) != null;
-        if (emailChangedToExistingOne)
-            throw new UserValidationException("Email adresa već postoji. Izaberite drugi email!");
-        if (_studentRepository.HasActiveCourseOrExam(student.Id))
-            throw new UserValidationException(
-                "Nije moguće izmeniti podatke dok ste prijavljeni na aktivan ispit ili kurs.");
+        if (emailChangedToExistingOne) throw new UserValidationException("Email adresa već postoji. Izaberite drugi email!");
+        if (HasActiveCourseOrExam(student.Id)) throw new UserValidationException("Nije moguće izmeniti podatke dok ste prijavljeni na aktivan ispit ili kurs.");
         return _studentRepository.Update(student);
     }
 
@@ -61,10 +56,35 @@ public class StudentService : UserService
 
     public Student GetStudentById(long studentId)
     {
-        return _studentRepository.GetById(studentId)
-               ?? throw new UserValidationException("Student nije pronađen.");
+        return _studentRepository.GetById(studentId) ?? throw new UserValidationException("Student nije pronađen.");
     }
 
-   
+    public bool HasActiveCourseOrExam(long studentId)
+    {
+        var allCourses = _courseRepository.GetAllCourses();
+        var activeCourses = allCourses.Where(course => course.Status == CourseStatus.Scheduled || course.Status == CourseStatus.Active);
+        var allExams=_examSessionDbRepository.GetAllSessions();
+        var activeExams = allExams.Where(exam => exam.Status == ExamSessionStatus.Scheduled);
+        foreach (var course in activeCourses)
+        {
+            if (IsStudentEnrolledInCourse(studentId, course.Id)) return true;
+        }
+
+        foreach (var exam in activeExams)
+        {
+            if (IsStudentEnrolledInExam(studentId, exam.Id)) return true;
+        }
+        return false;
+    }
+
+    private bool IsStudentEnrolledInCourse(long studentId, long courseId)
+    {
+        throw new NotImplementedException(); //will implement in ErollmentRepo
+    }
+    
+    private bool IsStudentEnrolledInExam(long studentId, long examId)
+    {
+        throw new NotImplementedException(); 
+    }
 
 }

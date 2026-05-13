@@ -13,9 +13,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
 
-        command.CommandText = @"
-            INSERT INTO students (id, education_level, penalty_points, is_blocked)
-            VALUES (@id, @educationLevel, @penaltyPoints, @isBlocked)";
+        command.CommandText = @"INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES (@id, @educationLevel, @penaltyPoints, @isBlocked)";
         AddParameter(command, "@id", userId);
         AddParameter(command, "@educationLevel", (int)student.EducationLevel);
         AddParameter(command, "@penaltyPoints", student.PenaltyPoints);
@@ -29,24 +27,15 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         int userRowsAffected = _userRepository.Update(student);
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"
-            UPDATE students
-            SET education_level = @educationLevel,
-                penalty_points = @penaltyPoints,
-                is_blocked = @isBlocked
-            WHERE id = @id";
+        command.CommandText = @"UPDATE students SET education_level = @educationLevel, penalty_points = @penaltyPoints, is_blocked = @isBlocked WHERE id = @id";
         AddParameter(command, "@educationLevel", (int)student.EducationLevel);
         AddParameter(command, "@penaltyPoints", student.PenaltyPoints);
         AddParameter(command, "@isBlocked", student.IsBlocked);
         AddParameter(command, "@id", student.Id);
         return command.ExecuteNonQuery() + userRowsAffected;
     }
-    public int Delete(long studentId)
-    {
-        return _userRepository.Delete(studentId);
-
-    }
-
+    public int Delete(long studentId)=> _userRepository.Delete(studentId);
+    
     public Student? GetById(long id)
     {
         using IDbConnection connection = CreateConnection(); ;
@@ -67,15 +56,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapDbRowToStudent(reader) : null;
     }
-
-    public bool HasActiveCourseOrExam(long studentId)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT EXISTS ( SELECT 1 FROM course_enrollments ce JOIN courses c ON ce.course_id = c.id  WHERE ce.student_id = @id AND c.status IN (0, 1) OR EXISTS ( SELECT 1 FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id  WHERE ee.student_id = @id AND es.status = 1))";
-        AddParameter(command, "@id", studentId);
-        return (bool)command.ExecuteScalar()!;
-    }
+    
 
     private static Student MapDbRowToStudent(IDataRecord reader)
     {

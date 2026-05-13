@@ -9,5 +9,5 @@ public interface IStudentRepository
     int Delete(long studentId);
     Student? GetById(long id);
     Student? GetByEmail(string email);
-    bool HasActiveCourseOrExam(long studentId);
+   
 }
