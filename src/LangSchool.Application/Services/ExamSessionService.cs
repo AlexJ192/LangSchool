@@ -18,12 +18,13 @@ public class ExamSessionService
         _courseService = courseService ?? new CourseService(new CourseDbRepository());
     }
 
-    public ExamSession Create(
-        long teacherId,
-        string language,
-        LanguageLevel languageLevel,
-        DateTime examDateTime,
-        int maxStudents)
+    public List<ExamSession> GetAvailableSessions()
+    {
+        var allSessions = _sessionRepository.GetAllSessions();
+        var oneMonthFromNow=DateTime.Now.AddMonths(1);
+        return allSessions.Where(session => session.Status == ExamSessionStatus.Scheduled && session.ExamDateTime >= oneMonthFromNow && _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
+    }
+    public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
     {
         var session = new ExamSession(
             id: 0,
@@ -41,13 +42,7 @@ public class ExamSessionService
         return _sessionRepository.GetById(createdId);
     }
 
-    public ExamSession Update(
-        long id,
-        long teacherId,
-        string language,
-        LanguageLevel languageLevel,
-        DateTime examDateTime,
-        int maxStudents)
+    public ExamSession Update(long id, long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
     {
         return UpdateInternal(
             id: id,
@@ -76,13 +71,8 @@ public class ExamSessionService
         _sessionRepository.Delete(id);
     }
 
-    private ExamSession UpdateInternal(
-        long id,
-        long? teacherId = null,
-        string? language = null,
-        LanguageLevel? languageLevel = null,
-        DateTime? examDateTime = null,
-        int? maxStudents = null, ExamSessionStatus? status = null)
+    private ExamSession UpdateInternal(long id, long? teacherId = null, string? language = null, LanguageLevel? languageLevel = null,
+        DateTime? examDateTime = null, int? maxStudents = null, ExamSessionStatus? status = null)
     {
         var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);

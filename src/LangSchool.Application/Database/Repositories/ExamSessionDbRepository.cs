@@ -10,11 +10,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = """
-                              SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status
-                              FROM exam_sessions
-                              WHERE id = @id
-                              """;
+        command.CommandText = """SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status FROM exam_sessions WHERE id = @id """;
         AddParameter(command, "@id", id);
 
         using IDataReader reader = command.ExecuteReader();
@@ -26,12 +22,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = """
-                              SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status
-                              FROM exam_sessions
-                              WHERE teacher_id = @teacherId
-                              ORDER BY exam_datetime
-                              """;
+        command.CommandText = """SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status FROM exam_sessions WHERE teacher_id = @teacherId ORDER BY exam_datetime """;
         AddParameter(command, "@teacherId", teacherId);
 
         using IDataReader reader = command.ExecuteReader();
@@ -44,35 +35,11 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         return sessions;
     }
 
-    public List<ExamSession> GetAvailableSessions()
+    public List<ExamSession> GetAllSessions()
     {
         using IDbConnection connection = CreateConnection();
-
-        IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"
-        SELECT 
-            es.id,
-            es.teacher_id,
-            es.language,
-            es.language_level,
-            es.exam_datetime,
-            es.max_students,
-            es.status,
-            COUNT(ee.student_id) AS enrolled_students
-            FROM exam_sessions es
-            LEFT JOIN exam_enrollments ee 
-                ON es.id = ee.exam_id
-            WHERE 
-                es.status = 0
-            AND es.exam_datetime >= CURRENT_TIMESTAMP + INTERVAL '1 month'
-            GROUP BY 
-                es.id, es.teacher_id, es.language, es.language_level,
-                es.exam_datetime, es.max_students
-            HAVING 
-                COUNT(ee.student_id) < es.max_students
-            ORDER BY es.exam_datetime;
-        ";
-
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText="""SELECT id, teacher_id, language, language_level, exam_datetime, max_students, status FROM exam_sessions ORDER BY exam_datetime """;
         using IDataReader reader = command.ExecuteReader();
         var sessions = new List<ExamSession>();
         while (reader.Read())
@@ -83,16 +50,22 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         return sessions;
     }
 
+    public int GetEnrollmentCount(long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText="SELECT COUNT(*) FROM exam_enrollments WHERE exam_id = @examId";
+        AddParameter(command, "@examId", examId);
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+    
+
     public long Insert(ExamSession examSession)
     {
         using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = """
-                              INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status)
-                              VALUES (@teacherId, @language, @languageLevel, @examDateTime, @maxStudents, @status)
-                              RETURNING id
-                              """;
+        command.CommandText = """INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES (@teacherId, @language, @languageLevel, @examDateTime, @maxStudents, @status) RETURNING id""";
 
         AddParameter(command, "@teacherId", examSession.TeacherId);
         AddParameter(command, "@language", examSession.Language);
@@ -102,11 +75,8 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         AddParameter(command, "@status", (int)examSession.Status);
 
         object? result = command.ExecuteScalar();
-        if (result is null || result == DBNull.Value)
-        {
-            throw new InvalidOperationException("Neuspešno čuvanje ispitnog termina.");
-        }
-
+        if (result is null || result == DBNull.Value) throw new InvalidOperationException("Neuspešno čuvanje ispitnog termina.");
+        
         return Convert.ToInt64(result);
     }
 
@@ -115,16 +85,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = """
-                              UPDATE exam_sessions
-                              SET teacher_id = @teacherId,
-                                  language = @language,
-                                  language_level = @languageLevel,
-                                  exam_datetime = @examDateTime,
-                                  max_students = @maxStudents,
-                                  status = @status
-                              WHERE id = @id
-                              """;
+        command.CommandText = """UPDATE exam_sessions SET teacher_id = @teacherId,language = @language,language_level = @languageLevel,exam_datetime = @examDateTime,max_students = @maxStudents,status = @status WHERE id = @id """;
 
         AddParameter(command, "@id", examSession.Id);
         AddParameter(command, "@teacherId", examSession.TeacherId);
@@ -135,10 +96,8 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         AddParameter(command, "@status", (int)examSession.Status);
 
         int affectedRows = command.ExecuteNonQuery();
-        if (affectedRows == 0)
-        {
-            throw new InvalidOperationException($"Ispitni termin sa ID-jem {examSession.Id} nije pronađen.");
-        }
+        if (affectedRows == 0) throw new InvalidOperationException($"Ispitni termin sa ID-jem {examSession.Id} nije pronađen.");
+        
 
         return affectedRows;
     }
@@ -148,18 +107,12 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = """
-                              DELETE FROM exam_sessions
-                              WHERE id = @id
-                              """;
+        command.CommandText = """DELETE FROM exam_sessions WHERE id = @id """;
         AddParameter(command, "@id", id);
 
         int affectedRows = command.ExecuteNonQuery();
-        if (affectedRows == 0)
-        {
-            throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
-        }
-
+        if (affectedRows == 0) throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
+        
         return affectedRows;
     }
 
@@ -168,12 +121,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         using IDbConnection connection = CreateConnection();
 
         IDbCommand command = connection.CreateCommand();
-        command.CommandText = """
-                              SELECT COUNT(*)
-                              FROM exam_sessions
-                              WHERE exam_datetime < @end
-                                AND (exam_datetime + INTERVAL '4 hours') > @start
-                              """;
+        command.CommandText = """SELECT COUNT(*) FROM exam_sessions WHERE exam_datetime < @end AND (exam_datetime + INTERVAL '4 hours') > @start """;
         AddParameter(command, "@start", start);
         AddParameter(command, "@end", end);
 
@@ -184,10 +132,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         }
 
         object? result = command.ExecuteScalar();
-        if (result is null || result == DBNull.Value)
-        {
-            throw new InvalidOperationException("Neuspešna provera preklapanja ispitnih termina.");
-        }
+        if (result is null || result == DBNull.Value) throw new InvalidOperationException("Neuspešna provera preklapanja ispitnih termina.");
 
         return Convert.ToInt32(result) > 0;
     }
