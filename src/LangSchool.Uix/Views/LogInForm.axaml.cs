@@ -2,55 +2,45 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
 public partial class LogInForm : Window
 {
-    private readonly UserDbRepository _userRepository;
+    private readonly LoginViewModel _viewModel;
 
     public LogInForm()
     {
         InitializeComponent();
-        _userRepository = new UserDbRepository();
+        _viewModel = new LoginViewModel(new UserDbRepository());
+        DataContext = _viewModel;
     }
 
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
-        string email = EmailTextBox.Text ?? "";
-        string password = PasswordTextBox.Text ?? "";
-
-        var authResult = _userRepository.AuthenticateUser(email, password);
-
-        if (authResult != null)
+        _viewModel.Email = EmailTextBox.Text ?? "";
+        _viewModel.Password = PasswordTextBox.Text ?? "";
+        if (!_viewModel.Authenticate())
         {
-            long userId = authResult.Value.Id;
-            Role role = authResult.Value.Role;
-            bool isDeleted=authResult.Value.IsDeleted;
-
-            if (isDeleted)
-            {
-                ErrorMessageTextBlock.Text = "Vaš nalog je deaktiviran. Kontaktirajte administraciju.";
-                ErrorMessageTextBlock.IsVisible = true;
-                return;
-            }
-
-            Window homeWindow = role switch
-            {
-                Role.Student => new StudentHomeWindow(userId),
-                Role.Teacher => new TeacherHomeWindow(userId),
-                Role.Director => new DirectorHomeWindow(userId),
-                _ => throw new InvalidOperationException($"Unknown role: {role}")
-            };
-
-            homeWindow.Show();
-            this.Close();
+            ShowError(_viewModel.ErrorMessage);
+            return;
         }
-        else
+        var (userId, role, isDeleted) = _viewModel.AuthResult!.Value;
+        if (isDeleted)
         {
-            ErrorMessageTextBlock.Text = "Neispravan email ili lozinka.";
-            ErrorMessageTextBlock.IsVisible = true;
+            ShowError("Vaš nalog je deaktiviran. Kontaktirajte administraciju.");
+            return;
         }
+        Window homeWindow = role switch
+        {
+            Role.Student => new StudentHomeWindow(userId),
+            Role.Teacher => new TeacherHomeWindow(userId),
+            Role.Director => new DirectorHomeWindow(userId),
+            _ => throw new InvalidOperationException($"Unknown role: {role}")
+        };
+        homeWindow.Show();
+        Close();
     }
 
     private async void RegisterButton_Click(object? sender, RoutedEventArgs e)
@@ -58,5 +48,11 @@ public partial class LogInForm : Window
         RegisterForm registerForm = new RegisterForm();
         await registerForm.ShowDialog(this);
         this.Close();
+    }
+    
+    private void ShowError(string message)
+    {
+        ErrorMessageTextBlock.Text = message;
+        ErrorMessageTextBlock.IsVisible = true;
     }
 }
