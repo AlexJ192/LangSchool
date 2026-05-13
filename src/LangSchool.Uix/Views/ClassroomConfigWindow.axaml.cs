@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -29,11 +30,11 @@ public partial class ClassroomConfigWindow : Window
         {
             int newCount = (int)(ClassroomCountInput.Value ?? 1);
             _courseService.UpdateClassroomCount(newCount);
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Broj učionica je uspešno ažuriran", isError: false);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Broj učionica je uspešno ažuriran", isError: false);
         }
         catch (CourseService.CourseValidationException ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }
     }
     private void Back_Click(object sender, RoutedEventArgs e) => Close();

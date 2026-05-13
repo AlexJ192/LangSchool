@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -20,7 +21,7 @@ public partial class DeleteTeacherWindow : Window
         _teacherService = new TeacherService(new TeacherDbRepository());
         _teachers = new ObservableCollection<Teacher>();
         TeachersGrid.ItemsSource = _teachers;
-        TeacherHelper.LoadAllTeachers(_teachers);
+        TeacherViewModel.LoadAllTeachers(_teachers);
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
 
@@ -42,21 +43,21 @@ public partial class DeleteTeacherWindow : Window
     {
         if (_selectedTeacher == null)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
             return;
         }
         try
         {
             _teacherService.DeleteTeacher(_selectedTeacher);
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač je uspešno obrisan!", isError: false);
-            TeacherHelper.LoadAllTeachers(_teachers);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Predavač je uspešno obrisan!", isError: false);
+            TeacherViewModel.LoadAllTeachers(_teachers);
 
             DeleteButton.IsEnabled = false;
             _selectedTeacher = null;
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }
     }
 

@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -23,7 +24,7 @@ public partial class SearchTeachersWindow : Window
 
         TeachersGrid.ItemsSource = _teachers;
 
-        TeacherHelper.LoadAllTeachers(_teachers);
+        TeacherViewModel.LoadAllTeachers(_teachers);
     }
 
     public static List<Teacher> FilterTeachers(List<Teacher> allTeachers, string? language, string? languageLevel, DateOnly? dateFrom, DateOnly? dateTo)
@@ -98,14 +99,14 @@ public partial class SearchTeachersWindow : Window
                 _teachers.Add(teacher);
 
             if (_teachers.Count == 0)
-                TeacherHelper.ShowStatusMessage(StatusMessage, "Ne postoji predavač koji odgovara kriterijumima", false);
+                UserViewModel.ShowStatusMessage(StatusMessage, "Ne postoji predavač koji odgovara kriterijumima", false);
             else
                 StatusMessage.IsVisible = false;
 
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
 
@@ -115,7 +116,7 @@ public partial class SearchTeachersWindow : Window
         LevelFilterBox.Text = "";
         DateFromPicker.SelectedDate = null;
         DateToPicker.SelectedDate = null;
-        TeacherHelper.LoadAllTeachers(_teachers);
+        TeacherViewModel.LoadAllTeachers(_teachers);
         StatusMessage.IsVisible = false;
     }
 

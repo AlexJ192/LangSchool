@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -21,17 +22,17 @@ public partial class CreateTeacherWindow : Window
     {
         try
         {
-            Teacher teacher = new Teacher(NameBox.Text, SurnameBox.Text, TeacherHelper.GetGenderFromComboBox(GenderBox),
+            Teacher teacher = new Teacher(NameBox.Text, SurnameBox.Text, UserViewModel.GetGenderFromDisplay(GenderBox),
                 DatePicker.SelectedDate?.DateTime ?? DateTime.Now,
                 PhoneBox.Text, EmailBox.Text, PasswordBox.Text, LanguageBox.Text,
                 LanguageLevelBox.Text, DateTime.Now);
             _teacherService.CreateTeacher(teacher);
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač  je uspešno dodat!", isError: false);
-            TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox, PasswordBox, LanguageBox, LanguageLevelBox);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Predavač  je uspešno dodat!", isError: false);
+            UserViewModel.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox, PasswordBox, LanguageBox, LanguageLevelBox);
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }
     }
 

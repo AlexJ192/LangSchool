@@ -36,11 +36,11 @@ public partial class RegisterForm : Window
         }
         catch (UserService.UserValidationException exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
         }
         catch (Exception exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Već postoji uneti email. Unesite drugi", isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Već postoji uneti email. Unesite drugi", isError: true);
         }
     }
 
@@ -51,20 +51,20 @@ public partial class RegisterForm : Window
         student = null!;
         if (BirthDatePicker.SelectedDate == null)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Datum rođenja je obavezno polje", isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Datum rođenja je obavezno polje", isError: true);
             return false;
         }
 
         if (EducationBox.SelectedItem is not ComboBoxItem selectedEducation)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Stručna sprema je obavezno polje", isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Stručna sprema je obavezno polje", isError: true);
             return false;
         }
 
         try
         {
             var education = EducationLevelViewModel.ToEnum(selectedEducation.Content?.ToString());
-            var gender = TeacherHelper.GetGenderFromComboBox(GenderBox);
+            var gender = UserViewModel.GetGenderFromDisplay(GenderBox);
             var dateOfBirth = BirthDatePicker.SelectedDate.Value.DateTime;
             student = new Student(
                 name: FirstNameBox.Text ?? "",
@@ -82,7 +82,7 @@ public partial class RegisterForm : Window
         }
         catch (ArgumentException exception)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
             return false;
         }
     }

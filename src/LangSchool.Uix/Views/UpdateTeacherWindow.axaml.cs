@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -20,7 +21,7 @@ public partial class UpdateTeacherWindow : Window
         _teacherService = new TeacherService(new TeacherDbRepository());
         _teachers = new ObservableCollection<Teacher>();
         TeachersGrid.ItemsSource = _teachers;
-        TeacherHelper.LoadAllTeachers(_teachers);
+        TeacherViewModel.LoadAllTeachers(_teachers);
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
 
@@ -30,7 +31,7 @@ public partial class UpdateTeacherWindow : Window
 
         if (_selectedTeacher != null)
         {
-            TeacherHelper.PopulateForm(_selectedTeacher, NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
+            UserViewModel.PopulateForm(_selectedTeacher, NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
                 PasswordBox, LanguageBox, LanguageLevelBox);
 
             UpdateButton.IsEnabled = true;
@@ -45,7 +46,7 @@ public partial class UpdateTeacherWindow : Window
     {
         if (_selectedTeacher == null)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
             return;
         }
 
@@ -57,10 +58,10 @@ public partial class UpdateTeacherWindow : Window
                 LanguageLevelBox.Text, _selectedTeacher.DateAdded);
             _teacherService.UpdateTeacher(teacher);
 
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač je uspesno izmenjen!", isError: false);
-            TeacherHelper.LoadAllTeachers(_teachers);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Predavač je uspesno izmenjen!", isError: false);
+            TeacherViewModel.LoadAllTeachers(_teachers);
 
-            TeacherHelper.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
+            UserViewModel.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox,
                 PasswordBox, LanguageBox, LanguageLevelBox);
 
             UpdateButton.IsEnabled = false;
@@ -68,7 +69,7 @@ public partial class UpdateTeacherWindow : Window
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }
     }
 
