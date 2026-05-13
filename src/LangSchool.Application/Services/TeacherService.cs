@@ -72,11 +72,11 @@ public class TeacherService : UserService
         return _teacherRepository.Update(teacher);
     }
 
-    public void DeleteTeacher(Teacher teacher)
+    public int DeleteTeacher(Teacher teacher)
     {
         if (HasActiveCourse(teacher)) throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");
          if (HasFutureExam(teacher)) throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
-         _teacherRepository.Delete(teacher);
+         return _teacherRepository.Delete(teacher);
     }
 
     public List<Teacher> GetAllTeachers()=> _teacherRepository.GetAllTeachers();

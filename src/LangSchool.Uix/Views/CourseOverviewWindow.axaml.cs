@@ -111,7 +111,7 @@ public partial class CourseOverviewWindow : Window
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_teacherId, existingCourse: null);
+        var dialog = new CourseFormWindow(_teacherId, existingCourse: null,_courseService);
         await dialog.ShowDialog(this);
         LoadCourses();
     }
@@ -121,7 +121,7 @@ public partial class CourseOverviewWindow : Window
         if (_selectedCourse == null) return;
         var course = _courseService.GetCourseById(_selectedCourse.Id);
         if (course == null) return;
-        var dialog = new CourseFormWindow(_teacherId, existingCourse: course);
+        var dialog = new CourseFormWindow(_teacherId, existingCourse: course,_courseService);
         await dialog.ShowDialog(this);
         LoadCourses();
     }

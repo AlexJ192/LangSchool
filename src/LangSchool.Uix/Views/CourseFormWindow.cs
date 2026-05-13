@@ -14,11 +14,11 @@ public partial class CourseFormWindow : Window
     private readonly Course? _existingCourse;
     private readonly CourseService _courseService;
 
-    public CourseFormWindow(long teacherId, Course? existingCourse)
+    public CourseFormWindow(long teacherId, Course? existingCourse, CourseService courseService)
     {
         _teacherId = teacherId;
         _existingCourse = existingCourse;
-        _courseService = new CourseService(new CourseDbRepository());
+        _courseService = courseService;
         InitializeComponent();
         Title = existingCourse == null ? "Novi kurs" : "Izmena kursa";
         if (existingCourse != null)
