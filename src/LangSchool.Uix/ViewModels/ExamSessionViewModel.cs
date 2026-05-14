@@ -3,10 +3,12 @@ using LangSchool.Application.Domain;
 public class ExamSessionViewModel : BaseViewModel
 {
     private readonly ExamSession _session;
+    private bool _showActions;
 
-    public ExamSessionViewModel(ExamSession session)
+    public ExamSessionViewModel(ExamSession session,bool showActions = true)
     {
         _session = session;
+        _showActions = showActions;
     }
 
     public long Id => _session.Id;
@@ -23,5 +25,5 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Cancelled => "Otkazano",
         _ => "Neodređeno"
     };
-
+    public bool ShowActions => _showActions;
 }
