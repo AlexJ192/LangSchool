@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -45,7 +46,7 @@ public partial class CourseOverviewWindow : Window
     {
         try
         {
-            var courses = _courseService.FindAvailableCourses();
+            var courses = _courseService.GetAvailableCourses();
             var filtered = FilterCourses(courses, languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
             CoursesDataGrid.ItemsSource = filtered.Select(c => new CourseViewModel(c)).ToList();
             ClearSelection();
@@ -60,7 +61,7 @@ public partial class CourseOverviewWindow : Window
     {
         try
         {
-            var allCourses = _courseService.FindCourseByTeacher(_teacherId);
+            var allCourses = _courseService.GetCoursesByTeacher(_teacherId);
             var filtered = FilterCourses(allCourses, languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
             CoursesDataGrid.ItemsSource = filtered.Select(c => new CourseViewModel(c)).ToList();
             ClearSelection();
@@ -111,7 +112,7 @@ public partial class CourseOverviewWindow : Window
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_teacherId, existingCourse: null);
+        var dialog = new CourseFormWindow(_courseService,_teacherId, existingCourse: null);
         await dialog.ShowDialog(this);
         LoadCourses();
     }
@@ -119,9 +120,9 @@ public partial class CourseOverviewWindow : Window
     private async void UpdateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_selectedCourse == null) return;
-        var course = _courseService.FindCourseById(_selectedCourse.Id);
+        var course = _courseService.GetCourseById(_selectedCourse.Id);
         if (course == null) return;
-        var dialog = new CourseFormWindow(_teacherId, existingCourse: course);
+        var dialog = new CourseFormWindow(_courseService,_teacherId, existingCourse: course);
         await dialog.ShowDialog(this);
         LoadCourses();
     }

@@ -6,24 +6,25 @@ namespace LangSchool.Application.Services;
 public class ExamSessionService
 {
     private readonly ExamSessionDbRepository _sessionRepository;
-    private readonly ICourseRepository _courseRepository;
+    private readonly CourseService _courseService;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
     private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
     public ExamSessionService(
         ExamSessionDbRepository? examSessionRepository = null,
-        ICourseRepository? courseRepository = null)
+        CourseService? courseService = null)
     {
         _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
-        _courseRepository = courseRepository ?? new CourseDbRepository();
+        _courseService = courseService ?? new CourseService(new CourseDbRepository());
     }
 
-    public ExamSession Create(
-        long teacherId,
-        string language,
-        LanguageLevel languageLevel,
-        DateTime examDateTime,
-        int maxStudents)
+    public List<ExamSession> GetAvailableSessions()
+    {
+        var allSessions = _sessionRepository.GetAllSessions();
+        var oneMonthFromNow=DateTime.Now.AddMonths(1);
+        return allSessions.Where(session => session.Status == ExamSessionStatus.Scheduled && session.ExamDateTime >= oneMonthFromNow && _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
+    }
+    public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
     {
         var session = new ExamSession(
             id: 0,
@@ -38,18 +39,12 @@ public class ExamSessionService
         ValidateTeacherCourseOverlap(session);
 
         long createdId = _sessionRepository.Insert(session);
-        return _sessionRepository.FindById(createdId);
+        return _sessionRepository.GetById(createdId);
     }
 
-    public ExamSession Update(
-        long id,
-        long teacherId,
-        string language,
-        LanguageLevel languageLevel,
-        DateTime examDateTime,
-        int maxStudents)
+    public ExamSession Update(long id, long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
     {
-        return Update(
+        return UpdateInternal(
             id: id,
             teacherId: teacherId,
             language: language,
@@ -61,30 +56,25 @@ public class ExamSessionService
 
     public ExamSession Cancel(long id)
     {
-        var existingSession = _sessionRepository.FindById(id);
+        var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);
         ValidateSessionIsNotCanceled(existingSession);
 
-        return Update(id, status: ExamSessionStatus.Cancelled);
+        return UpdateInternal(id, status: ExamSessionStatus.Cancelled);
     }
 
     public void Delete(long id)
     {
-        var existingSession = _sessionRepository.FindById(id);
+        var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);
 
         _sessionRepository.Delete(id);
     }
 
-    private ExamSession Update(
-        long id,
-        long? teacherId = null,
-        string? language = null,
-        LanguageLevel? languageLevel = null,
-        DateTime? examDateTime = null,
-        int? maxStudents = null, ExamSessionStatus? status = null)
+    private ExamSession UpdateInternal(long id, long? teacherId = null, string? language = null, LanguageLevel? languageLevel = null,
+        DateTime? examDateTime = null, int? maxStudents = null, ExamSessionStatus? status = null)
     {
-        var existingSession = _sessionRepository.FindById(id);
+        var existingSession = _sessionRepository.GetById(id);
         ValidateSessionCanBeUpdated(existingSession);
         ValidateSessionIsNotCanceled(existingSession);
 
@@ -104,7 +94,7 @@ public class ExamSessionService
         }
 
         _sessionRepository.Update(updatedSession);
-        return _sessionRepository.FindById(id);
+        return _sessionRepository.GetById(id);
     }
 
     private static void ValidateSessionCanBeUpdated(ExamSession existingSession)
@@ -139,7 +129,7 @@ public class ExamSessionService
         var examDate = DateOnly.FromDateTime(session.ExamDateTime);
         var day = MapDayOfWeekToClassDay(session.ExamDateTime.DayOfWeek);
 
-        bool hasConflict = _courseRepository.HasScheduleConflict(
+        bool hasConflict = _courseService.HasScheduleConflict(
             teacherId: session.TeacherId,
             startDate: examDate,
             endDate: examDate.AddDays(1),
@@ -163,4 +153,9 @@ public class ExamSessionService
         DayOfWeek.Sunday => ClassDays.Sunday,
         _ => ClassDays.None
     };
+    
+    public List<ExamSession> GetByTeacherId(long teacherId)
+    {
+        return _sessionRepository.GetByTeacherId(teacherId);
+    }
 }

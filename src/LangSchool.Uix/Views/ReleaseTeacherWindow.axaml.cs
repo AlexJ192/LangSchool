@@ -4,8 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Service;
 using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
+
 
 namespace LangSchool.Uix.Views;
 
@@ -13,49 +14,42 @@ public partial class ReleaseTeacherWindow : Window
 {
     private TeacherService _teacherService;
     private CourseService _courseService;
-    private ObservableCollection<Teacher> _teachers;
     private Teacher? _currentTeacher;
     private List<Course> _currentCourses;
+    private readonly TeacherViewModel _viewModel;
 
     public ReleaseTeacherWindow()
     {
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
         _courseService = new CourseService(new CourseDbRepository());
-        _teachers = new ObservableCollection<Teacher>();
-        _currentCourses = new List<Course>();
-
-        TeachersGrid.ItemsSource = _teachers;
-
-        TeacherHelper.LoadAllTeachers(_teachers);
-
+        _viewModel = new TeacherViewModel(_teacherService);
+        DataContext = _viewModel;
+        TeachersGrid.ItemsSource = _viewModel.Teachers;
+        _viewModel.LoadAllTeachers();
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
 
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         Teacher? selectedTeacher = TeachersGrid.SelectedItem as Teacher;
-        if (selectedTeacher != null)
-        {
-            TeacherIdBox.Text = selectedTeacher.Id.ToString();
-        }
+        if (selectedTeacher != null) TeacherIdBox.Text = selectedTeacher.Id.ToString();
+        
     }
 
     private void LoadTeacherCoursesButton_Click(object? sender, RoutedEventArgs e)
     {
         if (!long.TryParse(TeacherIdBox.Text, out long teacherId))
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Neispravan ID predavača!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Neispravan ID predavača!", true);
             return;
         }
-
         try
         {
             _currentTeacher = _teacherService.GetAllTeachers().FirstOrDefault(teacher => teacher.Id == teacherId);
-
             if (_currentTeacher == null)
             {
-                TeacherHelper.ShowStatusMessage(StatusMessage, $"Predavač sa ID {teacherId} ne postoji!", true);
+                UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač sa ID {teacherId} ne postoji!", true);
                 ResetTeacherDisplay();
                 return;
             }
@@ -63,13 +57,13 @@ public partial class ReleaseTeacherWindow : Window
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
 
     private void LoadTeacherCourses()
     {
-        List<Course> allCourses = _courseService.FindCourseByTeacher(_currentTeacher!.Id);
+        List<Course> allCourses = _courseService.GetCoursesByTeacher(_currentTeacher!.Id);
         _currentCourses = allCourses.Where(course => course.Status == CourseStatus.Scheduled || course.Status == CourseStatus.Active).ToList();
 
         CoursesPanel.Children.Clear();
@@ -98,27 +92,27 @@ public partial class ReleaseTeacherWindow : Window
     {
         if (!long.TryParse(CourseIdBox.Text, out long courseId))
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Neispravan ID kursa!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Neispravan ID kursa!", true);
             return;
         }
 
         if (!long.TryParse(NewTeacherIdBox.Text, out long newTeacherId))
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Neispravan ID novog predavača!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Neispravan ID novog predavača!", true);
             return;
         }
 
         try
         {
             _courseService.ReplaceTeacher(courseId, newTeacherId);
-            TeacherHelper.ShowStatusMessage(StatusMessage, $"Kurs {courseId} je zamenjen!", false);
+            UserViewModel.ShowStatusMessage(StatusMessage, $"Kurs {courseId} je zamenjen!", false);
             LoadTeacherCourses();
             CourseIdBox.Text = "";
             NewTeacherIdBox.Text = "";
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
 
@@ -126,26 +120,26 @@ public partial class ReleaseTeacherWindow : Window
     {
         if (_currentTeacher == null)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Prvo učitajte predavača!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Prvo učitajte predavača!", true);
             return;
         }
 
         if (_currentCourses.Count > 0)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, $"Ne možete osloboditi predavača dok ima {_currentCourses.Count} kurs/eva! Prvo zamenite sve kurseve.", true);
+            UserViewModel.ShowStatusMessage(StatusMessage, $"Ne možete osloboditi predavača dok ima {_currentCourses.Count} kurs/eva! Prvo zamenite sve kurseve.", true);
             return;
         }
 
         try
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, $" Predavač {_currentTeacher.Name} {_currentTeacher.Surname} je uspešno oslobođen!", false);
+            UserViewModel.ShowStatusMessage(StatusMessage, $" Predavač {_currentTeacher.Name} {_currentTeacher.Surname} je uspešno oslobođen!", false);
 
-            TeacherHelper.LoadAllTeachers(_teachers);
+            _viewModel.LoadAllTeachers();
             ResetTeacherDisplay();
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
 

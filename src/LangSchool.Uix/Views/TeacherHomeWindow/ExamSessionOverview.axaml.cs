@@ -7,6 +7,7 @@ using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -205,7 +206,7 @@ public partial class ExamSessionOverview : Window
         int? maxStudentsFilter = null)
     {
         Sessions.Clear();
-        var allSessions = _sessionRepository.FindByTeacherId(_teacherId);
+        var allSessions = _sessionRepository.GetByTeacherId(_teacherId);
         var filteredSessions = FilterSessions(
             allSessions,
             languageFilter,
@@ -230,7 +231,7 @@ public partial class ExamSessionOverview : Window
         int? maxStudentsFilter = null)
     {
         Sessions.Clear();
-        var allSessions = _sessionRepository.FindAvailableSessions();
+        var allSessions = _examSessionService.GetAvailableSessions();
         var filteredSessions = FilterSessions(
             allSessions,
             languageFilter,

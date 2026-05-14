@@ -3,87 +3,93 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 
-namespace LangSchool.Application.Service;
+namespace LangSchool.Application.Services;
 
 public class TeacherService : UserService
 {
     private readonly ITeacherRepository _teacherRepository;
-
-    public TeacherService(ITeacherRepository teacherRepository)
+    private readonly ICourseRepository _courseRepository;
+    private readonly IExamSessionDbRepository _examSessionRepository;
+    public TeacherService(ITeacherRepository teacherRepository, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
     {
         _teacherRepository = teacherRepository;
+        _courseRepository = courseRepository ?? new CourseDbRepository();
+        _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
     }
 
     public void ValidateTeacher(Teacher teacher)
     {
         ValidateUser(teacher);
+        ValidateTeacherId(teacher);
+        ValidateLanguages(teacher);
+        ValidateLanguageLevels(teacher);
+        ValidateLanguageAndLevelsMatch(teacher);
+    }
+    
+    private static void ValidateTeacherId(Teacher teacher)
+    {
+        if (string.IsNullOrWhiteSpace(teacher.Id.ToString())) throw new Exception("Unesite ID predavača.");
+    }
+    private static void ValidateLanguages(Teacher teacher)
+    {
+        if (string.IsNullOrWhiteSpace(teacher.Language)) throw new Exception("Jezik je obavezno polje.");
+    }
 
-        if (string.IsNullOrWhiteSpace(teacher.Id.ToString()))
-            throw new Exception("Unesite Id predavača!");
-
-        if (string.IsNullOrWhiteSpace(teacher.Language))
-            throw new Exception("Jezik je obavezno polje!");
-
-        if (string.IsNullOrWhiteSpace(teacher.LanguageLevel))
-            throw new Exception("Nivo jezika je obavezno polje!");
-
-        List<string> languages = teacher.Language.Split(',').Select(l => l.Trim()).ToList();
-        List<string> languageLevels = teacher.LanguageLevel.Split(',').Select(l => l.Trim().ToUpper()).ToList();
-
-        if (languages.Count != languageLevels.Count)
-            throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
-
-        var validLevels = new[] { "A1", "A2", "B1", "B2", "C1", "C2" };
-        foreach (string languageLevel in languageLevels)
+    private static void ValidateLanguageLevels(Teacher teacher)
+    {
+        if(string.IsNullOrWhiteSpace(teacher.LanguageLevel)) throw new Exception("Nivo jezika je obavezno polje.");
+        var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
+        foreach (var levelString in languageLevels)
         {
-            if (!validLevels.Contains(languageLevel))
-                throw new Exception($"Nevažeći nivo: {languageLevel}. Dozvoljeni nivoi: A1, A2, B1, B2, C1, C2");
+            if (!Enum.TryParse<LanguageLevel>(levelString, true, out _)) throw new Exception($"Nevažeći nivo: {levelString}. Dozvoljeni nivoi: {string.Join(", ", Enum.GetNames<LanguageLevel>())}");
         }
     }
 
-    public void CreateTeacher(Teacher teacher)
+    private static void ValidateLanguageAndLevelsMatch(Teacher teacher)
     {
-        ValidateTeacher(teacher);
-
-        if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null)
-            throw new Exception("Predavač  već postoji!");
-        _teacherRepository.Insert(teacher);
+        var languages = teacher.Language.Split(',').Select(lang => lang.Trim()).ToList();
+        var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
+        if (languages.Count != languageLevels.Count) throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
     }
 
-    public void UpdateTeacher(Teacher teacher)
+    public long CreateTeacher(Teacher teacher)
     {
         ValidateTeacher(teacher);
+        if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null) throw new Exception("Predavač  već postoji!");
+        return _teacherRepository.Insert(teacher);
+    }
 
+    public int UpdateTeacher(Teacher teacher)
+    {
+        ValidateTeacher(teacher);
         Teacher? existingTeacher = _teacherRepository.GetById(teacher.Id);
-
-        if (existingTeacher == null)
-            throw new Exception("Predavač nije pronađen");
-
+        if (existingTeacher == null) throw new Exception("Predavač nije pronađen");
         if (existingTeacher.EmailAddress != teacher.EmailAddress)
         {
             Teacher? teacherWithSameEmail = _teacherRepository.GetByEmail(teacher.EmailAddress);
-
-            if (teacherWithSameEmail != null)
-                throw new Exception("Email već postoji! Izaberite drugi email!");
+            if (teacherWithSameEmail != null) throw new Exception("Email već postoji! Izaberite drugi email!");
         }
-
-        _teacherRepository.Update(teacher);
+        return _teacherRepository.Update(teacher);
     }
 
-    public void DeleteTeacher(Teacher teacher)
+    public int DeleteTeacher(Teacher teacher)
     {
-        bool hasActiveCourse = _teacherRepository.HasActiveCourse(teacher);
-        bool hasExamSessions = _teacherRepository.HasExamCourse(teacher);
-        if (!hasActiveCourse && !hasExamSessions)
-            _teacherRepository.Delete(teacher);
-        else if (hasActiveCourse)
-            throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");
-        else if (hasExamSessions)
-            throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
+        if (HasActiveCourse(teacher)) throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");
+         if (HasFutureExam(teacher)) throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
+         return _teacherRepository.Delete(teacher);
     }
 
-    public List<Teacher> GetAllTeachers()
+    public List<Teacher> GetAllTeachers()=> _teacherRepository.GetAllTeachers();
+    
+    public bool HasActiveCourse(Teacher teacher)
     {
-        return _teacherRepository.GetAllTeachers();
+        var teacherCourses = _courseRepository.GetByTeacherId(teacher.Id);
+        return teacherCourses.Any(c => c.Status == CourseStatus.Scheduled || c.Status == CourseStatus.Active);
     }
+    public bool HasFutureExam(Teacher teacher)
+    {
+        var teacherExams = _examSessionRepository.GetByTeacherId(teacher.Id);
+        return teacherExams.Any(e => e.ExamDateTime > DateTime.Now && e.Status != ExamSessionStatus.Cancelled);
+    }
+    
 }

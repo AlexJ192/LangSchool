@@ -1,8 +1,8 @@
 using LangSchool.Application.Domain;
 
-namespace LangSchool.Uix.Views;
+namespace LangSchool.Uix.ViewModels;
 
-public class CourseViewModel
+public class CourseViewModel : BaseViewModel
 {
     private readonly Course _course;
 
@@ -26,7 +26,7 @@ public class CourseViewModel
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
 
-    public string StartDateDisplay => _course.StartDate.ToString("dd.MM.yyyy");
+    public string StartDateDisplay => _course.StartDate.ToString(DateFormat);
     public string DaysDisplay => FormatClassDays(_course.ClassDays);
     public string OnlineDisplay => _course.IsOnline ? "Da" : "Ne";
     public string MaxStudentsDisplay => _course.IsOnline ? "-" : (_course.MaxStudents?.ToString() ?? "-");
@@ -51,7 +51,5 @@ public class CourseViewModel
         if (days.HasFlag(ClassDays.Saturday)) dayLabels.Add("Subota");
         if (days.HasFlag(ClassDays.Sunday)) dayLabels.Add("Nedelja");
         return dayLabels.Count == 0 ? "-" : string.Join(", ", dayLabels);
-
-
     }
 }

@@ -4,18 +4,16 @@ using LangSchool.Application.Observer;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class StudentDbRepository : IStudentRepository
+public class StudentDbRepository : BaseRepository,IStudentRepository
 {
     private readonly UserDbRepository _userRepository = new();
     public long Insert(Student student)
     {
         long userId = _userRepository.Insert(student);
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
 
-        command.CommandText = @"
-            INSERT INTO students (id, education_level, penalty_points, is_blocked)
-            VALUES (@id, @educationLevel, @penaltyPoints, @isBlocked)";
+        command.CommandText = @"INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES (@id, @educationLevel, @penaltyPoints, @isBlocked)";
         AddParameter(command, "@id", userId);
         AddParameter(command, "@educationLevel", (int)student.EducationLevel);
         AddParameter(command, "@penaltyPoints", student.PenaltyPoints);
@@ -27,29 +25,20 @@ public class StudentDbRepository : IStudentRepository
     public int Update(Student student)
     {
         int userRowsAffected = _userRepository.Update(student);
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"
-            UPDATE students
-            SET education_level = @educationLevel,
-                penalty_points = @penaltyPoints,
-                is_blocked = @isBlocked
-            WHERE id = @id";
+        command.CommandText = @"UPDATE students SET education_level = @educationLevel, penalty_points = @penaltyPoints, is_blocked = @isBlocked WHERE id = @id";
         AddParameter(command, "@educationLevel", (int)student.EducationLevel);
         AddParameter(command, "@penaltyPoints", student.PenaltyPoints);
         AddParameter(command, "@isBlocked", student.IsBlocked);
         AddParameter(command, "@id", student.Id);
         return command.ExecuteNonQuery() + userRowsAffected;
     }
-    public void Delete(long studentId)
-    {
-        _userRepository.Delete(studentId);
-
-    }
-
+    public int Delete(long studentId)=> _userRepository.Delete(studentId);
+    
     public Student? GetById(long id)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection(); ;
+        using IDbConnection connection = CreateConnection(); ;
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT users.*, students.education_level, students.penalty_points, students.is_blocked FROM users INNER JOIN students ON users.id = students.id WHERE users.id = @id";
         AddParameter(command, "@id", id);
@@ -59,23 +48,15 @@ public class StudentDbRepository : IStudentRepository
 
     public Student? GetByEmail(string email)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
+        using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT users.*, students.education_level, students.penalty_points, students.is_blocked FROM users INNER JOIN students ON users.id = students.id WHERE users.email = @email AND users.role = @role";
+        command.CommandText = "SELECT users.*, students.education_level, students.penalty_points, students.is_blocked FROM users INNER JOIN students ON users.id = students.id WHERE users.email = @email AND users.role = @role AND users.is_deleted=false";
         AddParameter(command, "@email", email);
         AddParameter(command, "@role", (int)Role.Student);
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapDbRowToStudent(reader) : null;
     }
-
-    public bool HasActiveCourseOrExam(long studentId)
-    {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT EXISTS ( SELECT 1 FROM course_enrollments ce JOIN courses c ON ce.course_id = c.id  WHERE ce.student_id = @id AND c.status IN (0, 1) OR EXISTS ( SELECT 1 FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id  WHERE ee.student_id = @id AND es.status = 1))";
-        AddParameter(command, "@id", studentId);
-        return (bool)command.ExecuteScalar()!;
-    }
+    
 
     private static Student MapDbRowToStudent(IDataRecord reader)
     {
@@ -84,7 +65,7 @@ public class StudentDbRepository : IStudentRepository
             name: reader["name"].ToString()!,
             surname: reader["surname"].ToString()!,
             gender: (Gender)Convert.ToInt32(reader["gender"]),
-            dateOfBirth: ConvertToDateTime(reader["birthday"]),
+            dateOfBirth: ConvertToDate(reader["birthday"]),
             phoneNumber: reader["phone_number"].ToString()!,
             emailAddress: reader["email"].ToString()!,
             password: reader["password"].ToString()!,
@@ -93,19 +74,5 @@ public class StudentDbRepository : IStudentRepository
             isBlocked: Convert.ToBoolean(reader["is_blocked"]),
             isDeleted: Convert.ToBoolean(reader["is_deleted"]));
     }
-    private static DateTime ConvertToDateTime(object value)
-    {
-        if (value is DateOnly dateOnly)
-            return dateOnly.ToDateTime(TimeOnly.MinValue);
-        if (value is DateTime dateTime)
-            return dateTime;
-        return Convert.ToDateTime(value);
-    }
-    private static void AddParameter(IDbCommand command, string name, object value)
-    {
-        IDbDataParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
-    }
+    
 }

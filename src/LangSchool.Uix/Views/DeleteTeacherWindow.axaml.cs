@@ -4,64 +4,54 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Service;
+using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
 public partial class DeleteTeacherWindow : Window
 {
     private TeacherService _teacherService;
-    private ObservableCollection<Teacher> _teachers;
-    private Teacher? _selectedTeacher;
+    private readonly TeacherViewModel _viewModel;
 
     public DeleteTeacherWindow()
     {
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
-        _teachers = new ObservableCollection<Teacher>();
-        TeachersGrid.ItemsSource = _teachers;
-        TeacherHelper.LoadAllTeachers(_teachers);
+        _viewModel = new TeacherViewModel(_teacherService);
+        DataContext = _viewModel;
+        TeachersGrid.ItemsSource = _viewModel.Teachers;
+        _viewModel.LoadAllTeachers();
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
 
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        _selectedTeacher = TeachersGrid.SelectedItem as Teacher;
-
-        if (_selectedTeacher != null)
-        {
-            DeleteButton.IsEnabled = true;
-        }
-        else
-        {
-            DeleteButton.IsEnabled = false;
-        }
+        _viewModel.SelectedTeacher = TeachersGrid.SelectedItem as Teacher;
+        DeleteButton.IsEnabled = _viewModel.SelectedTeacher != null;
     }
 
     private void DeleteTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedTeacher == null)
+        if (_viewModel.SelectedTeacher == null)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
             return;
         }
         try
         {
-            _teacherService.DeleteTeacher(_selectedTeacher);
-            TeacherHelper.ShowStatusMessage(StatusMessage, "Predavač je uspešno obrisan!", isError: false);
-            TeacherHelper.LoadAllTeachers(_teachers);
-
+            _teacherService.DeleteTeacher(_viewModel.SelectedTeacher);
+            UserViewModel.ShowStatusMessage(StatusMessage, "Predavač je uspešno obrisan!", isError: false);
+            _viewModel.LoadAllTeachers();
             DeleteButton.IsEnabled = false;
-            _selectedTeacher = null;
+            _viewModel.SelectedTeacher = null;
         }
         catch (Exception ex)
         {
-            TeacherHelper.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }
     }
 
-    private void CloseButton_Click(object? sender, RoutedEventArgs e)
-    {
-        Close();
-    }
+    private void CloseButton_Click(object? sender, RoutedEventArgs e)=>Close();
+    
 }

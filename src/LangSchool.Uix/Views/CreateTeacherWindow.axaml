@@ -7,10 +7,10 @@
     <StackPanel Margin="12" Spacing="8">
         <TextBox x:Name="NameBox" Watermark="Ime"></TextBox>
         <TextBox x:Name="SurnameBox" Watermark="Prezime"></TextBox>
-        <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch"> 
-            <ComboBoxItem Content="Male"></ComboBoxItem>
-            <ComboBoxItem Content="Female"></ComboBoxItem>
-            <ComboBoxItem Content="Other"></ComboBoxItem>
+        <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch" SelectedIndex="0"> 
+            <ComboBoxItem Content="Muški"></ComboBoxItem>
+            <ComboBoxItem Content="Ženski"></ComboBoxItem>
+            <ComboBoxItem Content="Ostalo"></ComboBoxItem>
         </ComboBox>
         <DatePicker x:Name="DatePicker" HorizontalAlignment="Stretch"></DatePicker>
         <TextBox x:Name="PhoneBox" Watermark="Telefon"></TextBox>
