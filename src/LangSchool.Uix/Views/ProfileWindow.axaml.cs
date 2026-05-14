@@ -9,149 +9,71 @@ namespace LangSchool.Uix.Views;
 
 public partial class ProfileWindow : Window
 {
-    private readonly long _studentId;
-    private readonly StudentService _studentService;
+    private readonly ProfileViewModel _viewModel;
 
     public ProfileWindow(long studentId, StudentService? studentService = null)
     {
         InitializeComponent();
-        _studentId = studentId;
-        _studentService = studentService ?? new StudentService();
+        var service= studentService ?? new StudentService();
+        _viewModel = new ProfileViewModel(service, studentId);
+        DataContext = _viewModel;
         this.Opened += (_, _) => SetUpPage();
     }
 
     private void SetUpPage()
     {
-        Student student = _studentService.GetStudentById(_studentId);
-        FirstNameBox.Text = student.Name;
-        LastNameBox.Text = student.Surname;
-        BirthDatePicker.SelectedDate = student.DateOfBirth;
-        PhoneBox.Text = student.PhoneNumber;
-        EmailBox.Text = student.EmailAddress;
-        PasswordBox.Text = student.Password;
-        GenderBox.SelectedIndex = (int)student.Gender;
-        EducationBox.SelectedIndex = (int)student.EducationLevel;
-        GenderBox.IsEnabled = false;
+        FirstNameBox.Text = _viewModel.Name;
+        LastNameBox.Text = _viewModel.Surname;
+        BirthDatePicker.SelectedDate = _viewModel.DateOfBirth;
+        PhoneBox.Text = _viewModel.PhoneNumber;
+        EmailBox.Text = _viewModel.Email;
+        PasswordBox.Text = _viewModel.Password;
+        GenderBox.SelectedIndex = (int)_viewModel.Gender;
+        EducationBox.SelectedIndex = (int)_viewModel.EducationLevel;
+        GenderBox.IsEnabled = _viewModel.IsGenderEnabled;
     }
 
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (!CollectFormData(out var updatedStudent))
-            return;
-        try
+        _viewModel.Name = FirstNameBox.Text ?? "";
+        _viewModel.Surname = LastNameBox.Text ?? "";
+        _viewModel.DateOfBirth = BirthDatePicker.SelectedDate?.DateTime ?? DateTime.Today;
+        _viewModel.PhoneNumber = PhoneBox.Text ?? "";
+        _viewModel.Email = EmailBox.Text ?? "";
+        _viewModel.Password = PasswordBox.Text ?? "";
+        _viewModel.Gender = UserViewModel.GetGenderFromDisplay(GenderBox);
+        _viewModel.EducationLevel = (EducationLevel)EducationBox.SelectedIndex;
+        
+        if (_viewModel.Save())
         {
-            _studentService.UpdateStudent(updatedStudent);
-            new ProfileWindow(_studentId, _studentService).Show();
+            new ProfileWindow(_viewModel.StudentId).Show();
             Close();
         }
-        catch (UserService.UserValidationException exception)
+        else
         {
-            UserViewModel.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, _viewModel.ErrorMessage, isError: true);
         }
     }
 
     private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        try
+        if (_viewModel.DeleteProfile())
         {
-            _studentService.DeleteStudent(_studentId);
             NavigateToLogin();
         }
-        catch (UserService.UserValidationException exception)
+        else
         {
-            UserViewModel.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
+            UserViewModel.ShowStatusMessage(StatusMessage, _viewModel.ErrorMessage, isError: true);
         }
     }
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)
     {
-        StudentHomeWindow homeWindow = new StudentHomeWindow(_studentId);
-        homeWindow.Show();
+        new StudentHomeWindow(_viewModel.StudentId).Show();
         Close();
     }
 
     private void LogoutButton_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
-
-    private bool CollectFormData(out Student student)
-    {
-        student = null;
-        if (BirthDatePicker.SelectedDate == null)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage, "Datum rođenja je obavezno polje", isError: true);
-            return false;
-        }
-
-        if (EducationBox.SelectedIndex < 0 || EducationBox.SelectedItem == null)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage, "Stručna sprema je obavezno polje.", isError: true);
-            return false;
-        }
-
-        if (GenderBox.SelectedIndex < 0 || GenderBox.SelectedItem == null)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage, "Pol je obavezno polje.", isError: true);
-            return false;
-        }
-        
-        try
-        {
-            var education = (EducationLevel)EducationBox.SelectedIndex;
-            var gender = UserViewModel.GetGenderFromDisplay(GenderBox);
-            var dateOfBirth = BirthDatePicker.SelectedDate.Value.DateTime;
-            student = new Student(
-                id: _studentId,
-                name: FirstNameBox.Text ?? "",
-                surname: LastNameBox.Text ?? "",
-                gender: gender,
-                dateOfBirth: dateOfBirth,
-                phoneNumber: PhoneBox.Text ?? "",
-                emailAddress: EmailBox.Text ?? "",
-                password: PasswordBox.Text ?? "",
-                educationLevel: education,
-                penaltyPoints: 0,
-                isBlocked: false
-            );
-            return true;
-        }
-        catch (ArgumentException exception)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage, exception.Message, isError: true);
-            return false;
-        }
-    }
-
-    private string? ValidateField<T>(T? value, string fieldName)
-    {
-        if (value == null)
-            return "Ovo polje mora biti popunjeno";
-
-        if (value is string s && string.IsNullOrWhiteSpace(s))
-            return "Ovo polje mora biti popunjeno";
-
-        return null;
-    }
-
-    void ShowError(TextBlock errorBlock, string? message)
-    {
-        errorBlock.IsVisible = message != null;
-    }
-
-    private void HideError(TextBlock errorBlock)
-    {
-        errorBlock.IsVisible = false;
-    }
-
-    private static void SelectComboBoxByContent(ComboBox comboBox, string content)
-    {
-        foreach (ComboBoxItem item in comboBox.Items)
-        {
-            if (item.Content?.ToString() == content)
-            {
-                comboBox.SelectedItem = item;
-                return;
-            }
-        }
-    }
     
     private void NavigateToLogin()
     {
@@ -160,12 +82,12 @@ public partial class ProfileWindow : Window
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_studentId, true);
+        var window = new CourseOverviewWindow(_viewModel.StudentId, true);
         await window.ShowDialog(this);
     }
     private async void ExamButton_Click(object? sender, RoutedEventArgs e)
     {
-        ExamSessionOverview examOverview = new ExamSessionOverview(_studentId, true);
+        var examOverview = new ExamSessionOverview(_viewModel.StudentId, true);
         await examOverview.ShowDialog(this);
     }
 }

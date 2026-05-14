@@ -153,4 +153,9 @@ public class ExamSessionService
         DayOfWeek.Sunday => ClassDays.Sunday,
         _ => ClassDays.None
     };
+    
+    public List<ExamSession> GetByTeacherId(long teacherId)
+    {
+        return _sessionRepository.GetByTeacherId(teacherId);
+    }
 }

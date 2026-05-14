@@ -86,7 +86,7 @@ public class StudentService : UserService
     
     private bool IsStudentEnrolledInExam(long studentId, long examId)
     {
-        return _enrollmentRepository.IsStudentEnrolledInCourse(studentId, examId);
+        return _enrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
 
     }
 
