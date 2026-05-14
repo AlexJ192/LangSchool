@@ -194,7 +194,11 @@ public partial class ExamSessionOverview : Window
     {
         LanguageTextBox.Text = selectedSession.Language;
         SetComboBoxText(LanguageLevelComboBox, selectedSession.LanguageLevel);
-        ExamDateTimeTextBox.Text = selectedSession.ExamDateTime;
+        if (DateTime.TryParse(selectedSession.ExamDateTime, out var examDateTime))
+        {
+            ExamDatePicker.SelectedDate = examDateTime;
+            ExamTimePicker.SelectedTime = new TimeSpan(examDateTime.Hour, examDateTime.Minute, 0);
+        }
         MaxStudentsTextBox.Text = selectedSession.MaxStudents.ToString();
     }
 
@@ -207,17 +211,11 @@ public partial class ExamSessionOverview : Window
     {
         Sessions.Clear();
         var allSessions = _sessionRepository.GetByTeacherId(_teacherId);
-        var filteredSessions = FilterSessions(
-            allSessions,
-            languageFilter,
-            levelFilter,
-            startDateFilter,
-            endDateFilter,
-            maxStudentsFilter);
+        var filteredSessions = FilterSessions(allSessions, languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
 
         foreach (var session in filteredSessions)
         {
-            Sessions.Add(new ExamSessionViewModel(session));
+            Sessions.Add(new ExamSessionViewModel(session,showActions:true));
         }
 
         ClearMessage();
@@ -232,19 +230,13 @@ public partial class ExamSessionOverview : Window
     {
         Sessions.Clear();
         var allSessions = _examSessionService.GetAvailableSessions();
-        var filteredSessions = FilterSessions(
-            allSessions,
-            languageFilter,
-            levelFilter,
-            startDateFilter,
-            endDateFilter,
-            maxStudentsFilter);
+        var filteredSessions = FilterSessions(allSessions, languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
 
         foreach (var session in filteredSessions)
         {
-            Sessions.Add(new ExamSessionViewModel(session));
+            Sessions.Add(new ExamSessionViewModel(session,showActions:false));
         }
-
+        
         ClearMessage();
     }
 
@@ -333,24 +325,38 @@ public partial class ExamSessionOverview : Window
             return false;
         }
 
-        if (!DateTime.TryParseExact(
-                ExamDateTimeTextBox.Text?.Trim(),
-                "dd.MM.yyyy HH:mm",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out examDateTime))
+        if (ExamDatePicker.SelectedDate == null)
         {
-            ShowMessage("Datum i vreme moraju biti u formatu dd.MM.yyyy HH:mm.", isError: true);
+            ShowMessage("Datum ispita je obavezan.", isError: true);
+            examDateTime = default;
             maxStudents = default;
             return false;
         }
+
+        if (ExamTimePicker.SelectedTime == null)
+        {
+            ShowMessage("Vreme ispita je obavezno.", isError: true);
+            examDateTime = default;
+            maxStudents = default;
+            return false;
+        }
+
+        var date = ExamDatePicker.SelectedDate.Value;
+        var time = ExamTimePicker.SelectedTime.Value;
+        examDateTime = date.Date + time;
 
         if (!int.TryParse(MaxStudentsTextBox.Text?.Trim(), out maxStudents) || maxStudents <= 0)
         {
             ShowMessage("Maksimalan broj učenika mora biti pozitivan broj.", isError: true);
             return false;
         }
-
+        
+        if (examDateTime <= DateTime.Now)
+        {
+            ShowMessage("Datum i vreme ispita moraju biti u budućnosti.", isError: true);
+            return false;
+        }
+        
         return true;
     }
 
@@ -376,7 +382,8 @@ public partial class ExamSessionOverview : Window
     {
         _editingSessionId = null;
         LanguageTextBox.Text = "";
-        ExamDateTimeTextBox.Text = "";
+        ExamDatePicker.SelectedDate = null;
+        ExamTimePicker.SelectedTime = null;
         MaxStudentsTextBox.Text = "";
         LanguageLevelComboBox.SelectedIndex = 0;
         CreateOrSaveButton.Content = "Dodaj termin";
@@ -398,6 +405,7 @@ public partial class ExamSessionOverview : Window
     private void HideComponents()
     {
         ManagmentHeader.IsVisible = false;
-        MenagmentBlock.IsVisible = false;
+        ManagmentHeader.IsVisible = false;
+        ManagmentBlock.IsVisible = false;
     }
 }

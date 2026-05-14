@@ -2,100 +2,167 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:system="clr-namespace:System;assembly=System.Runtime"
         x:Class="LangSchool.Uix.Views.RegisterForm"
-        Title="Registracija" Height="900" Width="900"
+        Title="Registracija - LangSchool"
+        Width="1000" Height="750"
         WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        CanResize="False"
+        Background="White">
+    
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="1" Padding="15">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Registruj se"
-                        Click="RegisterButton_Click"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        FontSize="14"/>
-                
-                <Button Content="Odustani"
-                        Click="CancelButton_Click"
-                        Padding="15,8"
-                        FontSize="14"/>
-            </StackPanel>
-        </Border>
-
-        <Grid Grid.Row="0">
-            <StackPanel Margin = "40">
-                <TextBlock Text="Ime" Margin="0,15,0,5"/>
-                <TextBox Name="FirstNameBox" Padding="5" Margin="0,10,0,25"/>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="NameErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Prezime" Margin="0,5,0,5"/>
-                <TextBox Name="LastNameBox" Padding="5" Margin="0,10,0,25"/>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="SurnameErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Pol" Margin="0,5,0,5"/>
-                <ComboBox Name="GenderBox" Padding="5" Margin="0,10,0,25">
-                    <ComboBoxItem Content="Muški"/>
-                    <ComboBoxItem Content="Ženski"/>
-                    <ComboBoxItem Content="Ostalo"/>
-                </ComboBox>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="GenderErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Datum rodjenja" Margin="0,5,0,5"/>
-                <DatePicker Name="BirthDatePicker" Padding="5" Margin="0,10,0,25"
-                            MinYear="1900-01-01" MaxYear="{x:Static system:DateTimeOffset.Now}" />
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="BirthDayErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Broj telefona" Margin="0,5,0,5"/>
-                <TextBox Name="PhoneBox" Padding="5" Margin="0,10,0,25"/>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="PhoneErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Email" Margin="0,5,0,5"/>
-                <TextBox Name="EmailBox" Padding="5" Margin="0,10,0,25"/>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EmailErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                <TextBlock Text="Korisik sa ovom email adresom vec postoji" x:Name="MatchingEmailsErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Sifra" Margin="0,5,0,5"/>
-                <TextBox Name="PasswordBox" PasswordChar="*" Padding="5" Margin="0,10,0,25"/>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="PasswordErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Text="Strucna sprema" Margin="0,5,0,5"/>
-                <ComboBox Name="EducationBox" Padding="5" Margin="0,10,0,25" >
-                    <ComboBoxItem Content="Osnovna skola"/>
-                    <ComboBoxItem Content="Srednja skola"/>
-                    <ComboBoxItem Content="Visa skola"/>
-                    <ComboBoxItem Content="Fakultet"/>
-                    <ComboBoxItem Content="Master"/>
-                    <ComboBoxItem Content="Doktorat"/>
-                </ComboBox>
-                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EducationErrorTextBox"
-                           Foreground="Red" FontSize="12" 
-                           TextWrapping="Wrap" IsVisible="False"/>
-                
-                <TextBlock Grid.Row="4"
-                           x:Name="StatusMessage"
-                           IsVisible="False"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
+        <Grid ColumnDefinitions="1*, 2*">
+            <Border Grid.Column="0"
+                    Background="#C1E1C1"
+                    CornerRadius="0">
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="20">
+                    <TextBlock Text="LangSchool"
+                               FontSize="32"
+                               FontWeight="Bold"
+                               Foreground="#06402B"
+                               HorizontalAlignment="Center"/>
+                    
+                    <TextBlock Text="Škola stranih jezika"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="#06402B"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1"
+                    Background="White"
+                    CornerRadius="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Width="420"
+                                Spacing="20"
+                                Margin="0,30">
+                        <TextBlock Text="Registracija"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="#06402B"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Text="Kreirajte nalog"
+                                   FontSize="14"
+                                   Foreground="#7F8C8D"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,-8,0,16"/>
+                        <Grid ColumnDefinitions="1*, 1*" ColumnSpacing="12">
+                            <TextBox Grid.Column="0"
+                                     x:Name="FirstNameBox"
+                                     Watermark="Ime"
+                                     FontSize="14"
+                                     Padding="12,14"
+                                     Background="#F5F5F5"
+                                     BorderThickness="0"
+                                     CornerRadius="8"/>
+                            <TextBox Grid.Column="1"
+                                     x:Name="LastNameBox"
+                                     Watermark="Prezime"
+                                     FontSize="14"
+                                     Padding="12,14"
+                                     Background="#F5F5F5"
+                                     BorderThickness="0"
+                                     CornerRadius="8"/>
+                        </Grid>
+                        <ComboBox x:Name="GenderBox"
+                                  FontSize="14"
+                                  Padding="12,14"
+                                  Background="#F5F5F5"
+                                  BorderThickness="0"
+                                  CornerRadius="8"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Muški"/>
+                            <ComboBoxItem Content="Ženski"/>
+                            <ComboBoxItem Content="Ostalo"/>
+                        </ComboBox>
+                        <DatePicker x:Name="BirthDatePicker"
+                                    FontSize="14"
+                                    Padding="12,14"
+                                    Background="#F5F5F5"
+                                    BorderThickness="0"
+                                    CornerRadius="8"
+                                    HorizontalAlignment="Stretch"/>
+                        <TextBox x:Name="PhoneBox"
+                                 Watermark="Broj telefona"
+                                 FontSize="14"
+                                 Padding="12,14"
+                                 Background="#F5F5F5"
+                                 BorderThickness="0"
+                                 CornerRadius="8"/>
+                        <TextBox x:Name="EmailBox"
+                                 Watermark="Email adresa"
+                                 FontSize="14"
+                                 Padding="12,14"
+                                 Background="#F5F5F5"
+                                 BorderThickness="0"
+                                 CornerRadius="8"/>
+                        <TextBox x:Name="PasswordBox"
+                                 Watermark="Lozinka"
+                                 FontSize="14"
+                                 Padding="12,14"
+                                 Background="#F5F5F5"
+                                 BorderThickness="0"
+                                 CornerRadius="8"
+                                 PasswordChar="*"/>
+                        <ComboBox x:Name="EducationBox"
+                                  FontSize="14"
+                                  Padding="12,14"
+                                  Background="#F5F5F5"
+                                  BorderThickness="0"
+                                  CornerRadius="8">
+                            <ComboBoxItem Content="Osnovna skola"/>
+                            <ComboBoxItem Content="Srednja skola"/>
+                            <ComboBoxItem Content="Viša skola"/>
+                            <ComboBoxItem Content="Fakultet"/>
+                            <ComboBoxItem Content="Master"/>
+                            <ComboBoxItem Content="Doktorat"/>
+                        </ComboBox>
+                        <TextBlock x:Name="StatusMessage"
+                                   Foreground="#E74C3C"
+                                   FontSize="12"
+                                   IsVisible="False"
+                                   TextWrapping="Wrap"
+                                   HorizontalAlignment="Center"/>
+                        <Button x:Name="RegisterButton"
+                                Content="Registruj se"
+                                FontSize="16"
+                                FontWeight="Regular"
+                                Padding="0,16"
+                                Background="#06402B"
+                                Foreground="White"
+                                CornerRadius="10"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Click="RegisterButton_Click">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover">
+                                    <Setter Property="Background" Value="#0A5A3E"/>
+                                </Style>
+                            </Button.Styles>
+                        </Button>
+                        <TextBlock Text="Povratak na prijavu"
+                                   FontSize="12"
+                                   Foreground="#06402B"
+                                   Cursor="Hand"
+                                   HorizontalAlignment="Center"
+                                   Opacity="0.7"
+                                   PointerPressed="BackToLogin_Click">
+                            <TextBlock.Styles>
+                                <Style Selector="TextBlock:pointerover">
+                                    <Setter Property="Opacity" Value="1"/>
+                                    <Setter Property="TextDecorations" Value="Underline"/>
+                                </Style>
+                            </TextBlock.Styles>
+                        </TextBlock>
+                        
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
         </Grid>
     </Grid>
 </Window>

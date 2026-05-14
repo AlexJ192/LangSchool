@@ -22,7 +22,7 @@ public class UserViewModel
             "Muški" => Gender.Male,
             "Ženski" => Gender.Female,
             "Ostalo" => Gender.Other,
-            _ => throw new ArgumentOutOfRangeException(nameof(comboBox))
+            _ => Gender.Male
         };
     }
 

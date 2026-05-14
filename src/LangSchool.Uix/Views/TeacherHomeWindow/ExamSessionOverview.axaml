@@ -2,65 +2,65 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.ExamSessionOverview"
         Title="Moji ispiti"
-        Width="1200"
-        Height="800"
+        Width="1500"
+        Height="900"
         WindowStartupLocation="CenterOwner">
     <Border Background="#ECF0F1" Padding="20">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*">
             <TextBlock Grid.Row="0"
                        Grid.ColumnSpan="2"
                        Text="Upravljanje ispitnim terminima"
-                       FontSize="24"
+                       FontSize="22"
                        FontWeight="Bold"
                        Foreground="#2C3E50"
                        Margin="0,0,0,16"
                        x:Name="ManagmentHeader"/>
+            <Border Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Background="White"
+                    CornerRadius="8"
+                    Padding="15"
+                    Margin="0,0,0,16"
+                    x:Name="ManagmentBlock">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="Jezik:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" x:Name="LanguageTextBox" Watermark="npr. Engleski" Width="140"/>
 
-            <Grid Grid.Row="1"
-                  Grid.ColumnSpan="2"
-                  ColumnDefinitions="Auto,*,Auto,Auto,Auto,*,Auto,*"
-                  RowDefinitions="Auto,Auto"
-                  ColumnSpacing="8"
-                  RowSpacing="8"
-                  x:Name="MenagmentBlock">
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Jezik:" VerticalAlignment="Center" />
-                <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageTextBox" Watermark="npr. Engleski"/>
+                        <TextBlock Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                        <ComboBox Grid.Column="3" x:Name="LanguageLevelComboBox" SelectedIndex="0" Width="70">
+                            <ComboBoxItem Content="A1"/>
+                            <ComboBoxItem Content="A2"/>
+                            <ComboBoxItem Content="B1"/>
+                            <ComboBoxItem Content="B2"/>
+                            <ComboBoxItem Content="C1"/>
+                            <ComboBoxItem Content="C2"/>
+                        </ComboBox>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="Datum:" VerticalAlignment="Center"/>
+                        <DatePicker Grid.Column="1" x:Name="ExamDatePicker" Width="140"/>
 
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" />
-                <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LanguageLevelComboBox" SelectedIndex="0">
-                    <ComboBoxItem Content="A1"/>
-                    <ComboBoxItem Content="A2"/>
-                    <ComboBoxItem Content="B1"/>
-                    <ComboBoxItem Content="B2"/>
-                    <ComboBoxItem Content="C1"/>
-                    <ComboBoxItem Content="C2"/>
-                </ComboBox>
+                        <TextBlock Grid.Column="2" Text="Vreme:" VerticalAlignment="Center"/>
+                        <TimePicker Grid.Column="3" x:Name="ExamTimePicker" Width="100"/>
 
-                <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum i vreme:" VerticalAlignment="Center" />
-                <TextBox Grid.Row="0" Grid.Column="5" x:Name="ExamDateTimeTextBox" Watermark="dd.MM.yyyy HH:mm"/>
-
-                <TextBlock Grid.Row="0" Grid.Column="6" Text="Maks. učenika:" VerticalAlignment="Center" />
-                <TextBox Grid.Row="0" Grid.Column="7" x:Name="MaxStudentsTextBox" Watermark="npr. 20"/>
-
-                <StackPanel Grid.Row="1"
-                            Grid.Column="0"
-                            Grid.ColumnSpan="8"
-                            Orientation="Horizontal"
-                            Spacing="8"
-                            HorizontalAlignment="Right">
-                    <Button x:Name="CreateOrSaveButton" Content="Dodaj termin" Click="CreateSessionButton_Click"/>
-                    <Button Content="Osveži" Click="RefreshButton_Click"/>
+                        <TextBlock Grid.Column="4" Text="Maks. učenika:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="5" x:Name="MaxStudentsTextBox" Watermark="npr. 20" Width="100"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,5,0,0">
+                        <Button x:Name="CreateOrSaveButton" Content="Dodaj termin" Padding="12,8" Click="CreateSessionButton_Click"/>
+                        <Button Content="Osveži" Padding="12,8" Click="RefreshButton_Click"/>
+                    </StackPanel>
+                    
                 </StackPanel>
-            </Grid>
-
+            </Border>
             <TextBlock Grid.Row="2"
                        Grid.ColumnSpan="2"
                        x:Name="MessageTextBlock"
                        IsVisible="False"
                        Foreground="Red"
-                       Margin="0,12,0,8"/>
-
-            <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="8" Margin="0,12,0,0">
+                       Margin="0,0,0,8"/>
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="8" Margin="0,0,0,12">
                 <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
                     <Grid ColumnDefinitions="2*,*,2*,*,*,Auto" ColumnSpacing="12">
                         <TextBlock Grid.Column="0" Text="Jezik" FontWeight="SemiBold"/>
@@ -71,36 +71,38 @@
                         <TextBlock Grid.Column="5" Text="Akcije" FontWeight="SemiBold"/>
                     </Grid>
                 </Border>
-
-                <ItemsControl ItemsSource="{Binding Sessions}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border BorderBrush="#D0D7DE" BorderThickness="1" Padding="10" Margin="0,0,0,8" CornerRadius="6">
-                                <Grid ColumnDefinitions="2*,*,2*,*,*,Auto" ColumnSpacing="12">
-                                    <TextBlock Grid.Column="0" Text="{Binding Language}" FontWeight="Bold"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding LanguageLevel}"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding ExamDateTime}"/>
-                                    <TextBlock Grid.Column="3" Text="{Binding MaxStudents}"/>
-                                    <TextBlock Grid.Column="4" Text="{Binding StatusDisplay}"/>
-                                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
-                                        <Button Content="Izmeni" Click="EditSessionButton_Click"/>
-                                        <Button Content="Otkaži" Click="CancelSessionButton_Click"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <ScrollViewer MaxHeight="350">
+                    <ItemsControl ItemsSource="{Binding Sessions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#D0D7DE" BorderThickness="1" Padding="10" Margin="0,0,0,8" CornerRadius="6" Background="White">
+                                    <Grid ColumnDefinitions="2*,*,2*,*,*,Auto" ColumnSpacing="12">
+                                        <TextBlock Grid.Column="0" Text="{Binding Language}" FontWeight="Bold"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding LanguageLevel}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding ExamDateTime}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding MaxStudents}"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding StatusDisplay}"/>
+                                        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowActions}">
+                                            <Button Content="Izmeni" Padding="10,5" Click="EditSessionButton_Click"/>
+                                            <Button Content="Otkaži" Padding="10,5" Click="CancelSessionButton_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </StackPanel>
+            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="#DDE3E9" Padding="15" CornerRadius="8">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Pretraživanje" FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50"/>
+                    
+                    <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="Jezik:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" x:Name="LanguageFilterBox" Watermark="npr. Engleski" Width="130"/>
 
-            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="#DDE3E9" Padding="12" CornerRadius="6">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Pretraživanje" FontSize="16" FontWeight="SemiBold"/>
-                    <Grid RowDefinitions="Auto,10,Auto" ColumnDefinitions="Auto,*,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Strani jezik:" VerticalAlignment="Center"/>
-                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageFilterBox" Watermark="npr. Engleski"/>
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                        <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LevelFilterComboBox" PlaceholderText="--">
+                        <TextBlock Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                        <ComboBox Grid.Column="3" x:Name="LevelFilterComboBox" PlaceholderText="Sve" Width="80">
                             <ComboBoxItem Content="A1"/>
                             <ComboBoxItem Content="A2"/>
                             <ComboBoxItem Content="B1"/>
@@ -108,17 +110,18 @@
                             <ComboBoxItem Content="C1"/>
                             <ComboBoxItem Content="C2"/>
                         </ComboBox>
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum početka:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                        <DatePicker Grid.Row="0" Grid.Column="5" x:Name="StartDateFromPicker"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Datum kraja:" VerticalAlignment="Center"/>
-                        <DatePicker Grid.Row="2" Grid.Column="1" x:Name="StartDateToPicker"/>
-                        <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2"
-                                    Orientation="Horizontal" Spacing="8"
-                                    HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <Button Content="Pretraži" Padding="16,8" Click="SearchSessionButton_Click"/>
-                            <Button Content="Reset" Padding="16,8" Click="ResetSessionButton_Click"/>
-                        </StackPanel>
+
+                        <TextBlock Grid.Column="4" Text="Datum od:" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                        <DatePicker Grid.Column="5" x:Name="StartDateFromPicker" Width="130"/>
+
+                        <TextBlock Grid.Column="6" Text="do:" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                        <DatePicker Grid.Column="7" x:Name="StartDateToPicker" Width="130"/>
                     </Grid>
+                    
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Content="Pretraži" Padding="16,8" Click="SearchSessionButton_Click"/>
+                        <Button Content="Reset" Padding="16,8" Click="ResetSessionButton_Click"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
