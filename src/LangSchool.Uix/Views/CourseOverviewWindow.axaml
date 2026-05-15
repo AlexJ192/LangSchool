@@ -54,7 +54,7 @@
                        Foreground="Red"/>
             <StackPanel Grid.Row="6" Spacing="8">
                 <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
-                    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*,Auto" ColumnSpacing="12">
                         <TextBlock Grid.Column="0" Text="Strani jezik" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="1" Text="Nivo" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="2" Text="Datum početka" FontWeight="SemiBold"/>
@@ -63,10 +63,12 @@
                         <TextBlock Grid.Column="5" Text="Online" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="6" Text="Maks. učenika" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="7" Text="Status" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="8" Text="Akcija" FontWeight="SemiBold" IsVisible="{Binding IsStudentMode}"/>
                     </Grid>
                 </Border>
                 <DataGrid x:Name="CoursesDataGrid"
                           AutoGenerateColumns="False"
+                          ItemsSource="{Binding Courses}"
                           IsReadOnly="True"
                           SelectionMode="Single"
                           SelectionChanged="HandleCourseSelection"
@@ -84,6 +86,33 @@
                         <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
+                        <DataGridTemplateColumn Width="180" IsVisible="{Binding IsStudentMode}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="{Binding EnrollmentButtonText}"
+                                                IsEnabled="{Binding EnrollmentButtonEnabled}"
+                                                Tag="{Binding Id}"
+                                                Click="EnrollCourseButton_Click"
+                                                Padding="8,5"
+                                                Background="#06402B"
+                                                Foreground="White"
+                                                CornerRadius="5"
+                                                FontSize="12"/>
+                                        
+                                        <Button Content="Otkaži"
+                                                IsVisible="{Binding CanCancelRequest}"
+                                                Tag="{Binding Id}"
+                                                Click="CancelEnrollmentButton_Click"
+                                                Padding="8,5"
+                                                Background="#E74C3C"
+                                                Foreground="White"
+                                                CornerRadius="5"
+                                                FontSize="12"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>
@@ -106,8 +135,9 @@
                         Content="Obriši kurs"
                         Padding="16,8"
                         IsEnabled="False"
-                        Click="DeleteCourseButton_OnClick"/>
+                        Click="DeleteCourseButton_Click"/>
             </StackPanel>
+            
         </Grid>
     </Border>
 </Window>

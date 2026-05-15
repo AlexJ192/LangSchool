@@ -11,7 +11,7 @@ public class CourseViewModel : BaseViewModel
     }
     public long Id => _course.Id;
     public string Language => _course.Language;
-
+    public bool IsStudentMode { get; set; }
     public string LanguageLevel => _course.LanguageLevel switch
     {
         Application.Domain.LanguageLevel.A1 => "A1",
@@ -24,6 +24,7 @@ public class CourseViewModel : BaseViewModel
     };
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
+   
 
     public string StartDateDisplay => _course.StartDate.ToString(DateFormat);
     public string DaysDisplay => FormatClassDays(_course.ClassDays);
@@ -60,7 +61,7 @@ public class CourseViewModel : BaseViewModel
         Application.Domain.EnrollmentStatus.Pending => "Zahtev poslat",
         Application.Domain.EnrollmentStatus.Accepted => "Prihvaćen",
         Application.Domain.EnrollmentStatus.Rejected => "Odbijen",
-        Application.Domain.EnrollmentStatus.Withdrawn => "Otkazan",
+        Application.Domain.EnrollmentStatus.Withdrawn => "Prijavi se",
         _ => "Prijavi se"
     };
     public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Withdrawn);

@@ -28,6 +28,9 @@ public class CourseService
         var futureDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
         return allCourses.Where(course => course.Status == CourseStatus.Scheduled && course.StartDate >= futureDate && (course.MaxStudents == null || _courseRepository.GetEnrollmentCount(course.Id) < course.MaxStudents)).ToList();
     }
+    
+    public List<Course> GetAllCourses()=> _courseRepository.GetAllCourses();
+    
 
     private Course GetExistingCourse(long courseId)=>_courseRepository.GetById(courseId) ?? throw new CourseValidator.CourseValidationException("Kurs nije pronađen");
     
