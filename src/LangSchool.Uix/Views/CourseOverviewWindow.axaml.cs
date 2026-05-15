@@ -137,7 +137,7 @@ public partial class CourseOverviewWindow : Window
             _courseService.CancelCourse(_selectedCourse.Id);
             LoadCourses();
         }
-        catch (CourseService.CourseValidationException exception)
+        catch (CourseValidator.CourseValidationException exception)
         {
             ErrorDialog.ShowError(this, exception.Message);
         }
@@ -154,7 +154,7 @@ public partial class CourseOverviewWindow : Window
             _courseService.DeleteCourse(_selectedCourse.Id);
             LoadCourses();
         }
-        catch (CourseService.CourseValidationException exception)
+        catch (CourseValidator.CourseValidationException exception)
         {
             ErrorDialog.ShowError(this, exception.Message);
         }

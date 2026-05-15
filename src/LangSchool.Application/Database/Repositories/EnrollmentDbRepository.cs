@@ -90,22 +90,30 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         return courses;
     }
     
-    public void RejectOverlappingRequests(long studentId, long acceptedCourseId)
+    public void RejectOverlappingRequests(long studentId, DateOnly startDate, DateOnly endDate, long excludeCourseId)
     {
-        var acceptedCourse = GetById(acceptedCourseId);
-        if (acceptedCourse == null) return;
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"UPDATE course_enrollments SET status = @rejectedStatus, rejection_reason = @reason FROM courses c WHERE course_enrollments.course_id = c.id AND course_enrollments.student_id = @studentId AND course_enrollments.status = @pendingStatus AND c.id != @acceptedCourseId AND c.start_date < (@acceptedEndDate) AND (c.start_date + (c.duration_in_weeks * 7)) > @acceptedStartDate";
-        var endDate = acceptedCourse.StartDate.AddDays(acceptedCourse.DurationInWeeks * 7);
+        command.CommandText = @"
+        UPDATE course_enrollments SET status = @rejectedStatus, rejection_reason = @reason
+        FROM courses c
+        WHERE course_enrollments.course_id = c.id 
+          AND course_enrollments.student_id = @studentId 
+          AND course_enrollments.status = @pendingStatus
+          AND c.id != @excludeCourseId 
+          AND c.start_date < @endDate 
+          AND (c.start_date + (c.duration_in_weeks * 7)) > @startDate";
+    
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@rejectedStatus", (int)EnrollmentStatus.Rejected);
         AddParameter(command, "@pendingStatus", (int)EnrollmentStatus.Pending);
-        AddParameter(command, "@acceptedCourseId", acceptedCourseId);
-        AddParameter(command, "@acceptedStartDate", acceptedCourse.StartDate.ToDateTime(TimeOnly.MinValue));
-        AddParameter(command, "@acceptedEndDate", endDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@excludeCourseId", excludeCourseId);
+        AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
+        AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
         AddParameter(command, "@reason", "Zahtev odbijen, jer ste prihvaćeni na drugi kurs u istom vremenskom periodu.");
+    
         command.ExecuteNonQuery();
+    
     }
     
     public void AcceptStudent(long studentId, long courseId)

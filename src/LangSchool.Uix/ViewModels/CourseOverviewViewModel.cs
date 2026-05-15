@@ -129,7 +129,7 @@ public class CourseOverviewViewModel:BaseViewModel
             LoadCourses();
             return true;
         }
-        catch (CourseService.CourseValidationException ex)
+        catch (CourseValidator.CourseValidationException ex)
         {
             ShowMessage(ex.Message, true);
             return false;
@@ -144,7 +144,7 @@ public class CourseOverviewViewModel:BaseViewModel
             LoadCourses();
             return true;
         }
-        catch (CourseService.CourseValidationException ex)
+        catch (CourseValidator.CourseValidationException ex)
         {
             ShowMessage(ex.Message, true);
             return false;
