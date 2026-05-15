@@ -11,17 +11,24 @@ namespace LangSchool.Uix.Views;
 
 public partial class CourseOverviewWindow : Window
 {
+    private readonly CourseOverviewViewModel _viewModel;
     private readonly bool _isStudent;
     private readonly long _teacherId;
+    private readonly long _userId;
     private readonly CourseService _courseService;
     private CourseViewModel? _selectedCourse;
 
-    public CourseOverviewWindow(long teacherId, bool isStudent = false)
+    public CourseOverviewWindow(long userId, bool isStudent = false)
     {
-        _isStudent = isStudent;
-        _teacherId = teacherId;
-        _courseService = new CourseService(new CourseDbRepository());
         InitializeComponent();
+        _isStudent = isStudent;
+        _userId = userId;
+        var courseService = new CourseService(new CourseDbRepository());
+        var enrollmentRepository = new EnrollmentDbRepository();
+        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent);
+        DataContext = _viewModel;
+        this.Opened += async (_, _) => await LoadCoursesAsync();
+
     }
 
     private void OnWindowOpened(object? sender, EventArgs e)
@@ -56,6 +63,16 @@ public partial class CourseOverviewWindow : Window
             ErrorDialog.ShowError(this, $"Greška pri učitavanju kurseva: {exception.Message}");
         }
 
+    }
+
+    private async Task LoadCoursesAsync()
+    {
+        await _viewModel.LoadCourses();
+        ClearSelection();
+        if (_isStudent)
+        {
+            DisableButtons();
+        }
     }
     private void LoadCourses(string? languageFilter = null, LanguageLevel? levelFilter = null, DateOnly? start = null, DateOnly? end = null, int? durationFilter = null, bool? isOnlineFilter = null)
     {
@@ -103,44 +120,37 @@ public partial class CourseOverviewWindow : Window
 
     private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e)
     {
-        _selectedCourse = CoursesDataGrid.SelectedItem as CourseViewModel;
-        bool canUpdate = _selectedCourse?.CanBeUpdated ?? false;
+        _viewModel.SelectedCourse = CoursesDataGrid.SelectedItem as CourseViewModel;
+        bool canUpdate = _viewModel.SelectedCourse?.CanBeUpdated ?? false;
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
-        DeleteCourseButton.IsEnabled = _selectedCourse != null;
+        DeleteCourseButton.IsEnabled = _viewModel.SelectedCourse != null;
     }
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_courseService,_teacherId, existingCourse: null);
+        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: null);
         await dialog.ShowDialog(this);
-        LoadCourses();
+        await LoadCoursesAsync();
     }
 
     private async void UpdateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedCourse == null) return;
-        var course = _courseService.GetCourseById(_selectedCourse.Id);
+        if (_viewModel.SelectedCourse == null) return;
+        var courseService = new CourseService(new CourseDbRepository());
+        var course = courseService.GetCourseById(_viewModel.SelectedCourse.Id);
         if (course == null) return;
-        var dialog = new CourseFormWindow(_courseService,_teacherId, existingCourse: course);
+        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: course);
         await dialog.ShowDialog(this);
-        LoadCourses();
+        await LoadCoursesAsync();
     }
 
     private async void CancelCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedCourse == null) return;
-        bool confirmed = await ConformationDialog.ShowAsync(this, title: "Potvrda otkazivanja", message: $"Da li ste sigurni da želite da otkažeze kurs '{_selectedCourse.Language} {_selectedCourse.LanguageLevel}' ?");
+        if (_viewModel.SelectedCourse == null) return;
+        bool confirmed = await ConformationDialog.ShowAsync(this, title: "Potvrda otkazivanja", message: $"Da li ste sigurni da želite da otkažeze kurs '{_viewModel.SelectedCourse.Language} {_viewModel.SelectedCourse.LanguageLevel}' ?");
         if (!confirmed) return;
-        try
-        {
-            _courseService.CancelCourse(_selectedCourse.Id);
-            LoadCourses();
-        }
-        catch (CourseValidator.CourseValidationException exception)
-        {
-            ErrorDialog.ShowError(this, exception.Message);
-        }
+       await _viewModel.CancelCourse(_viewModel.SelectedCourse.Id);
 
     }
 

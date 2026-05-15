@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 
@@ -7,6 +8,8 @@ namespace LangSchool.Uix.ViewModels;
 public class CourseOverviewViewModel:BaseViewModel
 {
     private readonly CourseService _courseService;
+    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly long  _userId;
     private readonly long _teacherId;
     private readonly bool _isStudent;
     
@@ -30,14 +33,15 @@ public class CourseOverviewViewModel:BaseViewModel
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public bool IsError { get; private set; }
     
-    public CourseOverviewViewModel(CourseService courseService, long teacherId, bool isStudent = false)
+    public CourseOverviewViewModel(CourseService courseService,IEnrollmentRepository enrollmentRepository, long teacherId, bool isStudent = false)
     {
         _courseService = courseService;
+        _enrollmentRepository = enrollmentRepository;
         _teacherId = teacherId;
         _isStudent = isStudent;
     }
     
-    public void LoadCourses()
+    public async Task LoadCourses()
     {
         Courses.Clear();
         
@@ -46,9 +50,13 @@ public class CourseOverviewViewModel:BaseViewModel
         
         foreach (var course in filteredCourses)
         {
-            Courses.Add(new CourseViewModel(course));
+            var model=new CourseViewModel(course);
+            if (_isStudent)
+            {
+                model.EnrollmentStatus = _enrollmentRepository.GetEnrollmentStatus(_userId, course.Id);
+            }
+            Courses.Add(model);
         }
-        
         ClearMessage();
     }
     
@@ -116,10 +124,7 @@ public class CourseOverviewViewModel:BaseViewModel
         LoadCourses();
     }
     
-    public void Refresh()
-    {
-        LoadCourses();
-    }
+    public void Refresh()=> _= LoadCourses();
     
     public bool CancelCourse(long courseId)
     {
@@ -150,6 +155,39 @@ public class CourseOverviewViewModel:BaseViewModel
             return false;
         }
     }
+
+    public async Task<bool> RequestEnrollment(long courseId)
+    {
+        try
+        {
+            _courseService.RequestCourseEnrollment(_userId, courseId);
+            await LoadCourses();
+            ShowMessage("Zahtev za prijavu je uspešno poslat", false);
+            return true;
+        }
+        catch(CourseValidator.CourseValidationException ex)
+        {
+            ShowMessage(ex.Message, true);
+            return false;
+        }
+    }
+
+    public async Task<bool> CancelEnrollment(long courseId)
+    {
+        try
+        {
+            _courseService.CancelEnrollmentRequest(_userId, courseId);
+            await LoadCourses();
+            ShowMessage("Zahte za prijavu je uspesno otkazan");
+            return true;
+        }
+        catch (CourseValidator.CourseValidationException ex)
+        {
+            ShowMessage(ex.Message, true);
+            return false;
+        }
+    }
+    
     private void ClearMessage()
     {
         Message = string.Empty;
