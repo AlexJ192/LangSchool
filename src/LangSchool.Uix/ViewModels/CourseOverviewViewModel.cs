@@ -183,7 +183,7 @@ public class CourseOverviewViewModel:BaseViewModel
         {
             _courseService.CancelEnrollmentRequest(_userId, courseId);
             await LoadCourses();
-            ShowMessage("Zahte za prijavu je uspesno otkazan");
+            ShowMessage("Zahtev za prijavu je uspesno otkazan");
             return true;
         }
         catch (CourseValidator.CourseValidationException ex)

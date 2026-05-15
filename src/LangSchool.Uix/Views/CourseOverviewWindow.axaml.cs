@@ -13,10 +13,8 @@ public partial class CourseOverviewWindow : Window
 {
     private readonly CourseOverviewViewModel _viewModel;
     private readonly bool _isStudent;
-    //private readonly long _teacherId;
     private readonly long _userId;
-   // private readonly CourseService _courseService;
-    //private CourseViewModel? _selectedCourse;
+   
 
     public CourseOverviewWindow(long userId, bool isStudent = false)
     {
