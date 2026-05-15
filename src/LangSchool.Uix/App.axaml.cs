@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LangSchool.Uix.Views;
@@ -16,7 +15,9 @@ public partial class App : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new LogInForm();
+            // FIXME: Delete before merge
+            // desktop.MainWindow = new LogInForm();
+            desktop.MainWindow = new TeacherHomeWindow(2);
         }
 
         base.OnFrameworkInitializationCompleted();

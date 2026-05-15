@@ -1,0 +1,39 @@
+using System.Collections.ObjectModel;
+using LangSchool.Application.Services;
+
+namespace LangSchool.Uix.ViewModels;
+
+public class ExamEnrollmentDashboardViewModel : BaseViewModel
+{
+    private readonly ExamEnrollmentService _examEnrollmentService;
+    private readonly StudentService _studentService;
+
+    public ObservableCollection<ExamEnrollmentGroupViewModel> Exams { get; } = [];
+
+    public ExamEnrollmentDashboardViewModel(
+        ExamEnrollmentService examEnrollmentService,
+        StudentService studentService)
+    {
+        _examEnrollmentService = examEnrollmentService;
+        _studentService = studentService;
+    }
+
+    public void Load()
+    {
+        Exams.Clear();
+
+        Dictionary<LangSchool.Application.Domain.ExamSession, List<LangSchool.Application.Domain.ExamEnrollment>> grouped =
+            _examEnrollmentService.GetEnrollmentsForExamsInNextFiveDays();
+
+        foreach (var pair in grouped.OrderBy(pair => pair.Key.ExamDateTime))
+        {
+            var enrollments = pair.Value
+                .Select(enrollment => new ExamEnrollmentViewModel(
+                    enrollment,
+                    _studentService.GetStudentById(enrollment.StudentId)))
+                .ToList();
+
+            Exams.Add(new ExamEnrollmentGroupViewModel(new ExamSessionViewModel(pair.Key, showActions: false), enrollments));
+        }
+    }
+}

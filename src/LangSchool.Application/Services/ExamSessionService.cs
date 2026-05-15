@@ -20,10 +20,20 @@ public class ExamSessionService
 
     public List<ExamSession> GetAvailableSessions()
     {
-        var allSessions = _sessionRepository.GetAllSessions();
-        var oneMonthFromNow=DateTime.Now.AddMonths(1);
-        return allSessions.Where(session => session.Status == ExamSessionStatus.Scheduled && session.ExamDateTime >= oneMonthFromNow && _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
+        var oneMonthFromNow = DateTime.Now.AddMonths(1);
+        return GetAll().Where(session =>
+            session.Status == ExamSessionStatus.Scheduled &&
+            session.ExamDateTime >= oneMonthFromNow &&
+            _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
     }
+
+    public List<ExamSession> GetAll(long? teacherId = null)
+    {
+        return teacherId.HasValue
+            ? _sessionRepository.GetByTeacherId(teacherId.Value)
+            : _sessionRepository.GetAllSessions();
+    }
+
     public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
     {
         var session = new ExamSession(
@@ -153,9 +163,9 @@ public class ExamSessionService
         DayOfWeek.Sunday => ClassDays.Sunday,
         _ => ClassDays.None
     };
-    
+
     public List<ExamSession> GetByTeacherId(long teacherId)
     {
-        return _sessionRepository.GetByTeacherId(teacherId);
+        return GetAll(teacherId);
     }
 }

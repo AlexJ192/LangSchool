@@ -38,7 +38,8 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
 (7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
 (10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
-(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3);
+(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3),
+(4, 'Engleski', 'B2', '2026-05-18 16:00:00', 22, 0);
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
@@ -51,5 +52,20 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
 (10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
 (2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
+
+-- Seed data for exam_enrollments table
+INSERT INTO exam_enrollments (student_id, exam_id, status) VALUES
+(1, 2, 0),
+(3, 2, 0),
+(5, 2, 0),
+(6, 2, 0),
+(8, 2, 0),
+(9, 2, 0),
+(1, 4, 0),
+(3, 5, 0),
+(5, 10, 0),
+(6, 10, 2),
+(8, 10, 1),
+(9, 10, 4);
 
 INSERT INTO config(classroom_count) VALUES (2);

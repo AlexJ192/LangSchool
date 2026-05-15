@@ -22,5 +22,48 @@
                         FontSize="14"/>
             </StackPanel>
         </Border>
+        <ScrollViewer Grid.Row="1" Margin="10" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10" HorizontalAlignment="Stretch">
+                <TextBlock Text="Prijave za ispite u narednih 5 dana" FontSize="18" FontWeight="Bold"/>
+
+                <ItemsControl ItemsSource="{Binding EnrollmentDashboard.Exams}" HorizontalAlignment="Stretch">
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter">
+                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Expander IsExpanded="False" HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="10">
+                                <Expander.Header>
+                                    <StackPanel Margin="8">
+                                        <TextBlock Text="{Binding Exam.Language}" FontSize="16" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
+                                        <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
+                                    </StackPanel>
+                                </Expander.Header>
+
+                                <Border Background="White" CornerRadius="8" Padding="20" Margin="0,8,0,0">
+                                    <ItemsControl ItemsSource="{Binding Enrollments}" Margin="8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="#D9D9D9" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding StudentFullName}" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding StudentEmail}"/>
+                                                        <TextBlock Text="{Binding StudentPenaltyPoints, StringFormat='Kazneni poeni: {0}'}"/>
+                                                        <TextBlock Text="{Binding StatusDisplay}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Window>

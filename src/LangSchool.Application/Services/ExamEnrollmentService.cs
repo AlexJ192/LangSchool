@@ -1,0 +1,36 @@
+using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain;
+
+namespace LangSchool.Application.Services;
+
+public class ExamEnrollmentService
+{
+    private readonly IEnrollmentRepository _repository;
+    private readonly ExamSessionService _examSessionService;
+
+    public ExamEnrollmentService(
+        IEnrollmentRepository repository,
+        ExamSessionService? examSessionService = null)
+    {
+        _repository = repository;
+        _examSessionService = examSessionService ?? new ExamSessionService();
+    }
+
+    public Dictionary<ExamSession, List<ExamEnrollment>> GetEnrollmentsForExamsInNextFiveDays()
+    {
+        DateTime now = DateTime.Now;
+        DateTime fiveDaysFromNow = now.AddDays(5);
+
+        List<ExamSession> upcomingExams = _examSessionService.GetAll()
+            .Where(exam => exam.ExamDateTime >= now && exam.ExamDateTime <= fiveDaysFromNow)
+            .ToList();
+
+        Dictionary<ExamSession, List<ExamEnrollment>> result = new();
+        foreach (ExamSession exam in upcomingExams)
+        {
+            result[exam] = _repository.GetExamEnrollments(exam.Id);
+        }
+
+        return result;
+    }
+}

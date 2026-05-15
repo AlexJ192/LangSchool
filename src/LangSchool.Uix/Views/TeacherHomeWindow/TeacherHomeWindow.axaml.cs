@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -10,6 +11,7 @@ public partial class TeacherHomeWindow : Window
     {
         InitializeComponent();
         _userId = userId;
+        DataContext = new TeacherHomeWindowViewModel();
     }
 
     private async void MyExamsButton_Click(object? sender, RoutedEventArgs e)
