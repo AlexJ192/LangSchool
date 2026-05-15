@@ -63,6 +63,7 @@ CREATE TABLE course_enrollments (
     status INT NOT NULL DEFAULT 0,
     request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     rejection_reason TEXT,
+    is_deleted BOOLEAN,
     PRIMARY KEY (student_id, course_id)
 );
 
