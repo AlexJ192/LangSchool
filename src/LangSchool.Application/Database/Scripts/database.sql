@@ -81,4 +81,10 @@ CREATE TABLE exam_enrollments (
     PRIMARY KEY (student_id, exam_id)
 );
 
+CREATE TABLE finished_courses (
+    student_id BIGINT REFERENCES students(id),
+    course_id BIGINT REFERENCES courses(id),
+    grade INT NOT NULL,
+    PRIMARY KEY (student_id, course_id)
+);
 

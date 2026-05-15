@@ -53,3 +53,21 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
 
 INSERT INTO config(classroom_count) VALUES (2);
+
+INSERT INTO course_enrollments(student_id, course_id, status) VALUES
+(1, 1, 0),
+(1, 8, 0),
+(1, 6, 0),
+(3, 5, 0),
+(3, 1, 0),
+(3, 6, 0),
+(5, 9, 0),
+(5, 2, 0),
+(6, 2, 0),
+(6, 4, 0),
+(6, 3, 0),
+(8, 9, 0),
+(8, 4, 0),
+(9, 1, 0),
+(9, 2, 0),
+(9, 6, 0);

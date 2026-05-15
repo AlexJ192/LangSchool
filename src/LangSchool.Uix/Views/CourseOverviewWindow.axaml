@@ -107,6 +107,11 @@
                         Padding="16,8"
                         IsEnabled="False"
                         Click="DeleteCourseButton_OnClick"/>
+                <Button x:Name="CourseDetailsButton"
+                        Content="Detalji kursa"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="CourseDetailsButton_Click"/>
             </StackPanel>
         </Grid>
     </Border>

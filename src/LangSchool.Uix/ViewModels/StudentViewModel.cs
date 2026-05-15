@@ -1,0 +1,29 @@
+using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+
+namespace LangSchool.Uix.ViewModels;
+
+public class StudentViewModel: BaseViewModel
+{
+    private readonly Student _student;
+    private readonly EnrollmentService _enrollmentService;
+    private readonly List<Course> _courses;
+
+    public StudentViewModel(Student student, EnrollmentService? courses = null)
+    {
+        _student = student;
+        _enrollmentService = courses ?? new EnrollmentService();
+        _courses = _enrollmentService.GetStudentsCourses(student.Id);
+    }
+
+    public long Id => _student.Id;
+    public string NameDisplay => _student.Name;
+    public string SurnameDisplay => _student.Surname;
+    public string DateOfBirthDisplay => _student.DateOfBirth.ToString(DateFormat);
+    public string EmailAddressDisplay => _student.EmailAddress;
+    public int PenaltyPointsDisplay => _student.PenaltyPoints;
+    
+    public string FinishedCoursesDisplay => $"{_courses.Count} completed";
+
+    public List<string> StudentsCourses => _courses.Select(c => c.Language + " " + c.LanguageLevel.ToString()).ToList();
+}

@@ -1,4 +1,6 @@
 using System.Data;
+using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
 
 namespace LangSchool.Application.Database.Repositories;
 
@@ -23,5 +25,120 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         AddParameter(command,"@examId",examId);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
         
+    }
+
+    public List<long> GetCourseEnrollmentIds(long courseId)
+    {
+        List<long> studentIds = new();
+        
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText =
+            "SELECT student_id FROM students s LEFT OUTER JOIN course_enrollments ce ON s.id = ce.student_id " +
+            "WHERE ce.course_id = @courseId AND ce.status != 2;";
+
+        AddParameter(command, "@courseId", courseId);
+        
+        using IDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            studentIds.Add(reader.GetInt64(0));
+        }
+
+        return studentIds;
+    }
+
+    public List<long> GetExamEnrollmentIds(long examId)
+    {
+        List<long> studentIds = new();
+        
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText =
+            "SELECT student_id FROM students s LEFT OUTER JOIN exam_enrollments ee ON s.id = ee.student_id " +
+            "WHERE ee.exam_id = @examId AND ee.status != 2";
+
+        AddParameter(command, "@examId", examId);
+        
+        using IDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            studentIds.Add(reader.GetInt64(0));
+        }
+        
+        return studentIds;
+    }
+
+    public List<Student?> GetCourseEnrollmentStudents(long courseId)
+    {
+        List<long> studentIds = GetCourseEnrollmentIds(courseId);
+        return GetStudentsFromIds(studentIds);
+    }
+
+    public List<Student?> GetExamEnrollmentStudents(long examId)
+    {
+        List<long> studentIds = GetExamEnrollmentIds(examId);
+        return GetStudentsFromIds(studentIds);
+    }
+
+    private List<Student?> GetStudentsFromIds(List<long> studentIds)
+    {
+        List<Student?> students = new();
+
+        StudentDbRepository studentRepository = new StudentDbRepository();
+        
+        foreach (long id in studentIds)
+        {
+            students.Add(studentRepository.GetById(id));
+        }
+
+        return students;
+    }
+    
+    private List<Course?> GetCoursesFromIds(List<long> courseIds)
+    {
+        List<Course?> courses = new();
+
+        CourseDbRepository courseRepository = new CourseDbRepository();
+        
+        foreach (long id in courseIds)
+        {
+            courses.Add(courseRepository.GetById(id));
+        }
+
+        return courses;
+    }
+
+    public List<long> GetStudentCoursesIds(long studentId)
+    {
+        List<long> courseIds = new();
+        
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText =
+            "SELECT course_id FROM students s LEFT OUTER JOIN course_enrollments ce ON s.id = ce.student_id " +
+            "WHERE ce.student_id = @studentId AND ce.status != 2;";
+
+        AddParameter(command, "@studentId", studentId);
+        
+        using IDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            courseIds.Add(reader.GetInt64(0));
+        }
+
+        return courseIds;
+    }
+
+    public List<Course?> GetStudentCourses(long studentId)
+    {
+        List<long> studentIds = GetStudentCoursesIds(studentId);
+        return GetCoursesFromIds(studentIds);
     }
 }

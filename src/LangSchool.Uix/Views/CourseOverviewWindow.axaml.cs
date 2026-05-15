@@ -99,6 +99,7 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsEnabled = false;
         CancelCourseButton.IsEnabled = false;
         DeleteCourseButton.IsEnabled = false;
+        CourseDetailsButton.IsEnabled = false;
     }
 
     private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e)
@@ -108,6 +109,7 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
         DeleteCourseButton.IsEnabled = _selectedCourse != null;
+        CourseDetailsButton.IsEnabled = _selectedCourse != null;
     }
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
@@ -202,5 +204,16 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsVisible = false;
         DeleteCourseButton.IsVisible = false;
         CancelCourseButton.IsVisible = false;
+    }
+
+    private void CourseDetailsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selectedCourse == null) return;
+        var course = _courseService.GetCourseById(_selectedCourse.Id);
+        if (course == null) return;
+        this.Close();
+        var courseDetailsWindow = new CourseDetailsWindow(course);
+        courseDetailsWindow.Show();
+        //await dialog.ShowDialog(this);
     }
 }
