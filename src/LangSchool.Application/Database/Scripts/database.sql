@@ -61,6 +61,8 @@ CREATE TABLE course_enrollments (
     student_id BIGINT REFERENCES students(id),
     course_id BIGINT REFERENCES courses(id),
     status INT NOT NULL DEFAULT 0,
+    request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    rejection_reason TEXT,
     PRIMARY KEY (student_id, course_id)
 );
 
@@ -81,4 +83,6 @@ CREATE TABLE exam_enrollments (
     PRIMARY KEY (student_id, exam_id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_enrollments_status ON course_enrollments(status);
+CREATE INDEX IF NOT EXISTS idx_enrollments_student_course ON course_enrollments(student_id, course_id);
 

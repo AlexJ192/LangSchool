@@ -1,5 +1,4 @@
 using LangSchool.Application.Domain;
-
 namespace LangSchool.Uix.ViewModels;
 
 public class CourseViewModel : BaseViewModel
@@ -52,4 +51,17 @@ public class CourseViewModel : BaseViewModel
         if (days.HasFlag(ClassDays.Sunday)) dayLabels.Add("Nedelja");
         return dayLabels.Count == 0 ? "-" : string.Join(", ", dayLabels);
     }
+    
+    public EnrollmentStatus? EnrollmentStatus { get; set; }
+    public bool CanRequestEnrollment => EnrollmentStatus == null || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected);
+    public bool CanCancelRequest => (EnrollmentStatus == Application.Domain.EnrollmentStatus.Pending);
+    public string EnrollmentButtonText => EnrollmentStatus switch
+    {
+        Application.Domain.EnrollmentStatus.Pending => "Zahtev poslat",
+        Application.Domain.EnrollmentStatus.Accepted => "Prihvaćen",
+        Application.Domain.EnrollmentStatus.Rejected => "Odbijen",
+        Application.Domain.EnrollmentStatus.Withdrawn => "Otkazan",
+        _ => "Prijavi se"
+    };
+    public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Withdrawn);
 }

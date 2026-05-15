@@ -8,15 +8,14 @@ public class CourseService
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
     private readonly ITeacherRepository _teacherRepository;
+    private readonly IEnrollmentRepository _enrollmentRepository;
 
-    public CourseService(
-        ICourseRepository courseRepository,
-        IExamSessionDbRepository? examSessionRepository = null,
-        ITeacherRepository? teacherRepository = null)
+    public CourseService(ICourseRepository courseRepository, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null,IEnrollmentRepository? enrollmentRepository = null)
     {
         _courseRepository = courseRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRepository = teacherRepository ?? new TeacherDbRepository();
+        _enrollmentRepository = enrollmentRepository ?? new EnrollmentDbRepository();
     }
 
     public List<Course> GetCoursesByTeacher(long teacherId)=> _courseRepository.GetByTeacherId(teacherId);
@@ -24,16 +23,12 @@ public class CourseService
     public List<Course> GetAvailableCourses()
     {
         var allCourses = _courseRepository.GetAllCourses();
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        var futureDate = today.AddDays(7);
-        
+        var futureDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
         return allCourses.Where(course => course.Status == CourseStatus.Scheduled && course.StartDate >= futureDate && (course.MaxStudents == null || _courseRepository.GetEnrollmentCount(course.Id) < course.MaxStudents)).ToList();
     }
 
     private Course GetExistingCourse(long courseId)=>_courseRepository.GetById(courseId) ?? throw new CourseValidationException("Kurs nije pronađen");
     
-    
-
     public Course? GetCourseById(long id) => _courseRepository.GetById(id);
 
     public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
@@ -59,7 +54,6 @@ public class CourseService
         ValidateTeacherScheduleConflict(teacherId, startDate, endDate, classDays, excludeCourseId: courseId);
         ValidateTeacherExamSessionConflict(teacherId, startDate, endDate, classDays);
         if (!isOnline) ValidateClassroomAvailability(startDate, endDate, classDays, excludeCourseId: courseId);
-        
         var updatedCourse = Course.LoadFromDatabase(courseId, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, courseFromDb.Status);
         return _courseRepository.Update(updatedCourse);
 
@@ -69,7 +63,6 @@ public class CourseService
     {
         var course = GetExistingCourse(courseId);
         if (course.StartDate <= DateOnly.FromDateTime(DateTime.Today)) throw new CourseValidationException("Nije moguće obrisati kurs koji je već počeo");
-        
         return _courseRepository.Delete(courseId);
 
     }
@@ -83,7 +76,6 @@ public class CourseService
 
     public int GetClassroomCount()=> _courseRepository.GetTotalClassroomCount();
     
-
     public int UpdateClassroomCount(int classroomNumber)
     {
         if (classroomNumber <= 0) throw new CourseValidationException("Broj učionica mora biti pozitivan broj.");
@@ -98,7 +90,53 @@ public class CourseService
         ValidateTeacherSuitability(newTeacher, course);
         _courseRepository.ReplaceTeacher(courseId, newTeacherId);
     }
+    
+    public void RequestCourseEnrollment(long studentId, long courseId)
+    {
+        var course = GetExistingCourse(courseId);
+        
+        //ValidateCourseIsAvailableForEnrollment(course);
+        //ValidateStudentDoesNotHaveActiveCourse(studentId);
+        //ValidateNoExistingActiveRequest(studentId, courseId);
+        //ValidateCourseIsNotFull(course);
+        _enrollmentRepository.RequestCourseEnrollment(studentId, courseId);
+    }
 
+    public void CancelEnrollmentRequest(long studentId, long courseId)
+    {
+        var course = GetExistingCourse(courseId);
+        var status = _enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
+        //ValidateEnrollmentRequestIsPending(status);
+        //ValidateCancellationIsAllowed(course.StartDate);
+        _enrollmentRepository.CancelEnrollmentRequest(studentId, courseId);
+    }
+    
+    public void AcceptStudentToCourse(long teacherId, long studentId, long courseId)
+    {
+        var course = GetExistingCourse(courseId);
+        //ValidateTeacherIsOwner(course, teacherId);
+        //ValidateEnrollmentRequestIsPending(studentId, courseId);
+        //ValidateCourseIsNotFull(course);
+        _enrollmentRepository.AcceptStudent(studentId, courseId);
+        //_enrollmentRepository.RejectOverlappingRequests(studentId, course.StartDate, course.EndDate, courseId);
+    }
+    
+    public void RejectStudentFromCourse(long teacherId, long studentId, long courseId, string reason)
+    {
+        var course = GetExistingCourse(courseId);
+        
+        //ValidateTeacherIsOwner(course, teacherId);
+        //ValidateEnrollmentRequestIsPending(studentId, courseId);
+        
+        _enrollmentRepository.RejectStudent(studentId, courseId, reason);
+    }
+    
+    public bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
+    {
+        var teacherCourses = _courseRepository.GetByTeacherId(teacherId);
+        return teacherCourses.Any(course => course.Id != excludeCourseId && course.Status != CourseStatus.Cancelled && course.StartDate < endDate && course.StartDate.AddDays(course.DurationInWeeks * 7) > startDate && (course.ClassDays & days) != 0);
+    }
+    
     private Teacher GetTeacher(long teacherId)
     {
         var teacherRepository = new TeacherDbRepository();
@@ -112,7 +150,22 @@ public class CourseService
         return allCourses.Count(course => course.Id != excludeCourseId && !course.IsOnline && course.Status != CourseStatus.Cancelled && course.StartDate < endDate && course.StartDate.AddDays(course.DurationInWeeks * 7) > startDate && (course.ClassDays & days) != 0
         );
     }
-
+    
+    private Student GetStudentById(long studentId)
+    {
+        var studentRepo = new StudentDbRepository();
+        return studentRepo.GetById(studentId) ?? throw new CourseValidationException("Student nije pronađen.");
+    }
+    
+    private bool IsCourseAvailable(Course course)
+    {
+        if (course.Status != CourseStatus.Scheduled) return false;
+        if (course.StartDate <= DateOnly.FromDateTime(DateTime.Today.AddDays(7))) return false;
+        int currentEnrollments = _courseRepository.GetEnrollmentCount(course.Id);
+        if (course.MaxStudents.HasValue && currentEnrollments >= course.MaxStudents.Value) return false;
+        return true;
+    }
+    
     public class CourseValidationException : Exception
     {
         public CourseValidationException(string message) : base(message) { }
@@ -245,9 +298,8 @@ public class CourseService
         return teacherIndex >= requiredIndex;
     }
     
-    public bool HasScheduleConflict(long teacherId, DateOnly startDate, DateOnly endDate, ClassDays days, long excludeCourseId = 0)
-    {
-        var teacherCourses = _courseRepository.GetByTeacherId(teacherId);
-        return teacherCourses.Any(course => course.Id != excludeCourseId && course.Status != CourseStatus.Cancelled && course.StartDate < endDate && course.StartDate.AddDays(course.DurationInWeeks * 7) > startDate && (course.ClassDays & days) != 0);
-    }
+    
+  
+    
+    
 }

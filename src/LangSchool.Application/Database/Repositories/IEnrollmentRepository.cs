@@ -6,4 +6,29 @@ public interface IEnrollmentRepository
 {
     bool IsStudentEnrolledInCourse(long studentId, long courseId);
     bool IsStudentEnrolledInExam(long studentId, long courseId);
+    
+    void RequestCourseEnrollment(long studentId, long courseId);
+    void CancelEnrollmentRequest(long studentId, long courseId);
+    
+    EnrollmentStatus? GetEnrollmentStatus(long studentId, long courseId);
+    List<Course> GetPendingEnrollments(long teacherId);
+    List<Course> GetActiveCourses(long studentId);
+    void AcceptStudent(long studentId, long courseId);
+    void RejectStudent(long studentId, long courseId, string reason);
+    void RejectOverlappingRequests(long studentId, long acceptedCourseId);
+    bool HasActiveCourse(long studentId);
+    //List<CourseEnrollment> GetStudentEnrollmentHistory(long studentId);
+    
+    
+    public class CourseEnrollment
+    {
+        public long CourseId { get; set; }
+        public string Course { get; set; } = string.Empty;
+        public string Language { get; set; } = string.Empty;
+        public LanguageLevel LanguageLevel { get; set; }
+        public DateOnly StartDate { get; set; }
+        public EnrollmentStatus Status { get; set; }
+        public DateTime RequestDate { get; set; }
+        public string? RejectionReason { get; set; }
+    }
 }
