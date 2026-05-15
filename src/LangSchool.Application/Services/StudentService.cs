@@ -52,6 +52,7 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
+        _enrollmentRepository.DeleteStudentEnrollment(studentId);
         return _studentRepository.Delete(studentId);
         
     }

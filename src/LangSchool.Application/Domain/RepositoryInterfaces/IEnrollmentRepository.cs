@@ -17,6 +17,8 @@ public interface IEnrollmentRepository
     void RejectStudent(long studentId, long courseId, string reason);
     void RejectOverlappingRequests(long studentId, DateOnly startDate, DateOnly endDate, long excludeCourseId);
     bool HasActiveCourse(long studentId);
+    void DeleteStudentEnrollment(long studentId);
+    List<Course>GetCourseHistory(long studentId);
     //List<CourseEnrollment> GetStudentEnrollmentHistory(long studentId);
     
     
