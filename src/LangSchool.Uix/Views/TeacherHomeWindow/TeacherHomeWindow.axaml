@@ -48,12 +48,12 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Border BorderBrush="#D9D9D9" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
-                                                    <StackPanel Spacing="2">
-                                                        <TextBlock Text="{Binding StudentFullName}" FontWeight="Bold"/>
-                                                        <TextBlock Text="{Binding StudentEmail}"/>
-                                                        <TextBlock Text="{Binding StudentPenaltyPoints, StringFormat='Kazneni poeni: {0}'}"/>
-                                                        <TextBlock Text="{Binding StatusDisplay}"/>
-                                                    </StackPanel>
+                                                    <Grid ColumnDefinitions="220,280,180,*" ColumnSpacing="16">
+                                                        <TextBlock Grid.Column="0" Text="{Binding StudentFullName}" FontWeight="Bold"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding StudentEmail}"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding StudentPenaltyPoints, StringFormat='Kazneni poeni: {0}'}"/>
+                                                        <TextBlock Grid.Column="3" Text="{Binding StatusDisplay}"/>
+                                                    </Grid>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
