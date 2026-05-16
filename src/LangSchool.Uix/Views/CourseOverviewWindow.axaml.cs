@@ -175,4 +175,15 @@ public partial class CourseOverviewWindow : Window
         DeleteCourseButton.IsVisible = false;
         CancelCourseButton.IsVisible = false;
     }
+    private async void ViewWithdrawalRequestsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is long courseId)
+        {
+            var course = _viewModel.Courses.FirstOrDefault(c => c.Id == courseId);
+            if (course == null) return;
+            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new EnrollmentDbRepository());
+            var dialog = new CourseWithdrawalRequestsWindow(withdrawalService, _userId, courseId, $"{course.Language} {course.LanguageLevel}");
+            await dialog.ShowDialog(this);
+        }
+    }
 }

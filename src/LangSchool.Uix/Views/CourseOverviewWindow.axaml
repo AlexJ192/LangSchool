@@ -113,6 +113,23 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="180" IsVisible="{Binding IsTeacherMode}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <!-- Dugme za pregled zahteva za odustajanje -->
+                                        <Button Content="Zahtevi za odustajanje"
+                                                Tag="{Binding Id}"
+                                                Click="ViewWithdrawalRequestsButton_Click"
+                                                Padding="10,5"
+                                                Background="#E67E22"
+                                                Foreground="White"
+                                                CornerRadius="5"
+                                                FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>
