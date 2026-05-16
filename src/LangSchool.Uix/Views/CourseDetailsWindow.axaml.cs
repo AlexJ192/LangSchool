@@ -14,11 +14,13 @@ public partial class CourseDetailsWindow : Window
     private readonly EnrollmentService _enrollmentService;
     private StudentViewModel? _selectedStudent;
     private readonly Course _course;
+    private readonly bool _canBeUpdated;
 
     public CourseDetailsWindow(Course course)
     {
         _course = course;
         _enrollmentService = new EnrollmentService();
+        _canBeUpdated = _course.CanBeUpdated;
         InitializeComponent();
     }
 
@@ -30,6 +32,10 @@ public partial class CourseDetailsWindow : Window
         DurationBlock.Text = _course.DurationInWeeks.ToString();
         WayOfTeachingBlock.Text = _course.IsOnline ? "Online" : "Uzivo";
         LoadStudents();
+        AceptEnrollmentButton.IsVisible = _canBeUpdated;
+        CancelEnrollmentButton.IsVisible = _canBeUpdated;
+        AceptEnrollmentButton.IsEnabled = _canBeUpdated;
+        CancelEnrollmentButton.IsEnabled = _canBeUpdated;
     }
 
     private void LoadStudents()

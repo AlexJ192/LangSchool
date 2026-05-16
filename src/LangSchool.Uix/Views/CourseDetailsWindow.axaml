@@ -124,7 +124,7 @@
                         IsEnabled="False"
                         Click="CancelButton_Click"/>
                 <Button x:Name="AceptEnrollmentButton"
-                        Content="Otkaži kurs"
+                        Content="Prihvati upis"
                         Padding="16,8"
                         IsEnabled="False"
                         Click="AceptEnrollmentButton_Click"/>
