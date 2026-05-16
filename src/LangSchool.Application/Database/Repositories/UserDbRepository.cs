@@ -6,12 +6,12 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class UserDbRepository : BaseRepository,IUserRepository
 {
-    public (long Id, Role Role, bool IsDeleted)? AuthenticateUser(string email, string password)
+    public (long Id, Role Role, bool IsDeleted, bool IsBlocked)? AuthenticateUser(string email, string password)
     {
         using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
 
-        command.CommandText = "SELECT id, role, is_deleted FROM users WHERE email = @email AND password = @password";
+        command.CommandText = "SELECT users.id, users.role, users.is_deleted, students.is_blocked FROM users LEFT JOIN students ON users.id = students.id WHERE users.email = @email AND users.password = @password";
         AddParameter(command, "@email", email);
         AddParameter(command, "@password", password);
 
@@ -22,7 +22,13 @@ public class UserDbRepository : BaseRepository,IUserRepository
         long id = Convert.ToInt64(reader["id"]);
         Role role = (Role)Convert.ToInt32(reader["role"]);
         bool isDeleted = Convert.ToBoolean(reader["is_deleted"]);
-        return (id, role, isDeleted);
+        bool isBlocked = false;
+        if (reader["is_blocked"] != DBNull.Value)
+        {
+            isBlocked = Convert.ToBoolean(reader["is_blocked"]);
+        }
+        
+        return (id, role, isDeleted, isBlocked);
     }
     public long Insert(User user)
     {
@@ -83,13 +89,4 @@ public class UserDbRepository : BaseRepository,IUserRepository
         AddParameter(command, "@email", email);
         return (bool)command.ExecuteScalar()!;
     }
-
-    
-
-    
-
-
-
-
-
 }

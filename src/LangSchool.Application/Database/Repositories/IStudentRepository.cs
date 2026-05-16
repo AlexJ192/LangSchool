@@ -9,5 +9,10 @@ public interface IStudentRepository
     int Delete(long studentId);
     Student? GetById(long id);
     Student? GetByEmail(string email);
-   
+    List<Student> GetAll();
+    bool HasThreeOrMorePenaltyPoints(long studentId);
+    bool IsStudentBlocked(long studentId);
+    void BlockStudent(long studentId);
+    void UnblockStudent(long studentId);
+    void ReducePenaltyPointsMonthly();
 }
