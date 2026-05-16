@@ -71,7 +71,7 @@ CREATE TABLE exam_sessions (
     language_level VARCHAR(2) NOT NULL CHECK (language_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
     exam_datetime TIMESTAMP NOT NULL,
     max_students INT NOT NULL,
-    status INT NOT NULL DEFAULT 0 CHECK (status BETWEEN 0 AND 3) -- 0-scheduled,1-active,2-finished,3-cancelled
+    status INT NOT NULL DEFAULT 0 CHECK (status BETWEEN 0 AND 4) -- 0-scheduled,1-active,2-finished,3-cancelled,4-confirmed
 );
 
 CREATE TABLE exam_enrollments (
@@ -80,5 +80,4 @@ CREATE TABLE exam_enrollments (
     status INT NOT NULL DEFAULT 0,
     PRIMARY KEY (student_id, exam_id)
 );
-
 

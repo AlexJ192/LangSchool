@@ -65,4 +65,18 @@ public class EnrollmentDbRepository : BaseRepository, IEnrollmentRepository
 
         return enrollments;
     }
+
+    public void UpdateExamEnrollment(ExamEnrollment enrollment)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"UPDATE exam_enrollments
+                                SET status = @status
+                                WHERE student_id = @studentId
+                                AND exam_id = @examId";
+        AddParameter(command, "@status", (int)enrollment.Status);
+        AddParameter(command, "@studentId", enrollment.StudentId);
+        AddParameter(command, "@examId", enrollment.ExamId);
+        command.ExecuteNonQuery();
+    }
 }

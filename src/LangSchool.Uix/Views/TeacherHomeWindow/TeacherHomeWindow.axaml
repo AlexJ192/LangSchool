@@ -36,11 +36,18 @@
                         <DataTemplate>
                             <Expander IsExpanded="False" HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="10">
                                 <Expander.Header>
-                                    <StackPanel Margin="8">
-                                        <TextBlock Text="{Binding Exam.Language}" FontSize="16" FontWeight="Bold"/>
-                                        <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
-                                        <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
-                                    </StackPanel>
+                                    <Grid Margin="8" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Exam.Language}" FontSize="16" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
+                                            <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Content="Confirm Exam"
+                                                Click="ConfirmExamButton_Click"
+                                                VerticalAlignment="Center"
+                                                Padding="14,8"/>
+                                    </Grid>
                                 </Expander.Header>
 
                                 <Border Background="White" CornerRadius="8" Padding="20" Margin="0,8,0,0">

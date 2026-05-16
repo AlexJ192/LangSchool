@@ -21,4 +21,11 @@ public class ExamEnrollment
         ExamId = examId;
         Status = status;
     }
+
+    public void Accept()
+    {
+        Status = ExamEnrollmentStatus.Accepted;
+    }
+
+    public bool IsPending() => Status == ExamEnrollmentStatus.Pending;
 }

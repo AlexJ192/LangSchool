@@ -16,12 +16,12 @@ public class ExamEnrollmentService
         _examSessionService = examSessionService ?? new ExamSessionService();
     }
 
-    public Dictionary<ExamSession, List<ExamEnrollment>> GetEnrollmentsForExamsInNextFiveDays()
+    public Dictionary<ExamSession, List<ExamEnrollment>> GetEnrollmentsForExamsInNextFiveDays(long? teacherId = null)
     {
         DateTime now = DateTime.Now;
         DateTime fiveDaysFromNow = now.AddDays(5);
 
-        List<ExamSession> upcomingExams = _examSessionService.GetAll()
+        List<ExamSession> upcomingExams = _examSessionService.GetAll(teacherId)
             .Where(exam => exam.ExamDateTime >= now && exam.ExamDateTime <= fiveDaysFromNow)
             .ToList();
 
@@ -32,5 +32,15 @@ public class ExamEnrollmentService
         }
 
         return result;
+    }
+
+    public void ConfirmExam(long examId)
+    {
+        List<ExamEnrollment> enrollments = _repository.GetExamEnrollments(examId);
+        foreach (ExamEnrollment enrollment in enrollments.Where(enrollment => enrollment.IsPending()))
+        {
+            enrollment.Accept();
+            _repository.UpdateExamEnrollment(enrollment);
+        }
     }
 }

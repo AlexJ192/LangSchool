@@ -17,7 +17,7 @@ public partial class App : Avalonia.Application
         {
             // FIXME: Delete before merge
             // desktop.MainWindow = new LogInForm();
-            desktop.MainWindow = new TeacherHomeWindow(2);
+            desktop.MainWindow = new TeacherHomeWindow(10);
         }
 
         base.OnFrameworkInitializationCompleted();

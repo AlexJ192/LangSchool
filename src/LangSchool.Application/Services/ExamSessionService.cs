@@ -73,6 +73,15 @@ public class ExamSessionService
         return UpdateInternal(id, status: ExamSessionStatus.Cancelled);
     }
 
+    public ExamSession Confirm(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        existingSession.Confirm();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
     public void Delete(long id)
     {
         var existingSession = _sessionRepository.GetById(id);

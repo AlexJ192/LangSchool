@@ -5,7 +5,8 @@ public enum ExamSessionStatus
     Scheduled = 0,
     Active = 1,
     Finished = 2,
-    Cancelled = 3
+    Cancelled = 3,
+    Confirmed = 4
 }
 
 public class ExamSession
@@ -37,4 +38,9 @@ public class ExamSession
     }
 
     public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
+
+    public void Confirm()
+    {
+        Status = ExamSessionStatus.Confirmed;
+    }
 }

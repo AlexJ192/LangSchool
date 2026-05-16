@@ -23,6 +23,7 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Active => "Aktivno",
         ExamSessionStatus.Finished => "Završeno",
         ExamSessionStatus.Cancelled => "Otkazano",
+        ExamSessionStatus.Confirmed => "Potvrđeno",
         _ => "Neodređeno"
     };
     public bool ShowActions => _showActions;
