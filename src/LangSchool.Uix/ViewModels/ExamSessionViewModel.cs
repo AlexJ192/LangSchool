@@ -28,5 +28,14 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Confirmed => "Potvrđeno",
         _ => "Neodređeno"
     };
+    public string StatusColor => _session.Status switch
+    {
+        ExamSessionStatus.Scheduled => "#1E88E5",
+        ExamSessionStatus.Confirmed => "#2E7D32",
+        ExamSessionStatus.Active => "#D81B60",
+        ExamSessionStatus.Finished => "#6D4C41",
+        ExamSessionStatus.Cancelled => "#C62828",
+        _ => "#2C3E50"
+    };
     public bool ShowActions => _showActions;
 }

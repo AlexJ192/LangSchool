@@ -3,6 +3,20 @@
         x:Class="LangSchool.Uix.Views.TeacherHomeWindow"
         Title="Početna - Predavač" Height="600" Width="900"
         WindowStartupLocation="CenterScreen">
+    <Window.Styles>
+        <Style Selector="TextBlock.blink">
+            <Style.Animations>
+                <Animation Duration="0:0:0.8" IterationCount="INFINITE" PlaybackDirection="Alternate">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="1"/>
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="0.35"/>
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </Window.Styles>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -38,9 +52,17 @@
                                 <Expander.Header>
                                     <Grid Margin="8" ColumnDefinitions="*,Auto" ColumnSpacing="16">
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{Binding Exam.Language}" FontSize="16" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Exam.Language}"
+                                                       FontSize="16"
+                                                       FontWeight="Bold"
+                                                       Foreground="{Binding Exam.StatusColor}"
+                                                       Classes.blink="{Binding IsActiveExam}"/>
                                             <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
                                             <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
+                                            <TextBlock Text="{Binding Exam.StatusDisplay}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding Exam.StatusColor}"/>
                                         </StackPanel>
                                     </Grid>
                                 </Expander.Header>
@@ -80,9 +102,17 @@
                                 <Expander.Header>
                                     <Grid Margin="8" ColumnDefinitions="*,Auto" ColumnSpacing="16">
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{Binding Exam.Language}" FontSize="16" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Exam.Language}"
+                                                       FontSize="16"
+                                                       FontWeight="Bold"
+                                                       Foreground="{Binding Exam.StatusColor}"
+                                                       Classes.blink="{Binding IsActiveExam}"/>
                                             <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
                                             <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
+                                            <TextBlock Text="{Binding Exam.StatusDisplay}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding Exam.StatusColor}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                             <Button Content="Potvrdi ispit"
