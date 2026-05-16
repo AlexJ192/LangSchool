@@ -4,9 +4,9 @@ public class CourseEnrolment
 {
     public long studentId { get; protected set; }
     public long courseId { get; protected set; }
-    public CourseEnrolmentStatus status { get; set; }
+    public EnrollmentStatus status { get; set; }
 
-    CourseEnrolment(long studentId, long courseId, CourseEnrolmentStatus status)
+    CourseEnrolment(long studentId, long courseId, EnrollmentStatus status)
     {
         studentId = studentId;
         courseId = courseId;

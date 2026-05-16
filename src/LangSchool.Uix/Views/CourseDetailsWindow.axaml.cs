@@ -11,7 +11,7 @@ namespace LangSchool.Uix.Views;
 
 public partial class CourseDetailsWindow : Window
 {
-    private readonly EnrollmentService _enrollmentService;
+    private readonly CourseEnrollmentService _courseEnrollmentService;
     private StudentViewModel? _selectedStudent;
     private readonly Course _course;
     private readonly bool _canBeUpdated;
@@ -19,7 +19,7 @@ public partial class CourseDetailsWindow : Window
     public CourseDetailsWindow(Course course)
     {
         _course = course;
-        _enrollmentService = new EnrollmentService();
+        _courseEnrollmentService = new CourseEnrollmentService();
         _canBeUpdated = _course.CanBeUpdated;
         InitializeComponent();
     }
@@ -33,16 +33,16 @@ public partial class CourseDetailsWindow : Window
         WayOfTeachingBlock.Text = _course.IsOnline ? "Online" : "Uzivo";
         LoadStudents();
         AceptEnrollmentButton.IsVisible = _canBeUpdated;
-        CancelEnrollmentButton.IsVisible = _canBeUpdated;
-        AceptEnrollmentButton.IsEnabled = _canBeUpdated;
-        CancelEnrollmentButton.IsEnabled = _canBeUpdated;
+        RejectEnrollmentButton.IsVisible = _canBeUpdated;
+        AceptEnrollmentButton.IsEnabled = !_canBeUpdated;
+        RejectEnrollmentButton.IsEnabled = !_canBeUpdated;
     }
 
     private void LoadStudents()
     {
         try
         {
-            var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
+            var allStudents = _courseEnrollmentService.GetCourseEnrolledStudents(_course.Id);
             StudentsDataGrid.ItemsSource = allStudents.Select(s => new StudentViewModel(s));
             ClearSelection();
         }
@@ -57,23 +57,46 @@ public partial class CourseDetailsWindow : Window
         throw new NotImplementedException();
     }
 
-    private void CancelButton_Click(object? sender, RoutedEventArgs e)
+    private void RejectButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        try
+        {
+            // TODO: Add boxes for reasons on why course enrollment is rejected
+            //       and handle sending a message
+            _courseEnrollmentService.RejectStudentEnrollment(_selectedStudent.Id);
+            LoadStudents();
+        }
+        catch (Exception exception)
+        {
+            ErrorDialog.ShowError(this, exception.Message);
+        }
     }
 
     private void AceptEnrollmentButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        try
+        {
+            // TODO: Handle sending a message
+            _courseEnrollmentService.AcceptStudentEnrollment(_selectedStudent.Id);
+            LoadStudents();
+        }
+        catch (Exception exception)
+        {
+            ErrorDialog.ShowError(this, exception.Message);
+        }
     }
 
     private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e)
     {
         _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
+        AceptEnrollmentButton.IsEnabled = true;
+        RejectEnrollmentButton.IsEnabled = true;
     }
 
     private void ClearSelection()
     {
         StudentsDataGrid.SelectedItem = null;
+        AceptEnrollmentButton.IsEnabled = false;
+        RejectEnrollmentButton.IsEnabled = false;
     }
 }

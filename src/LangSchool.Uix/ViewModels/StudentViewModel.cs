@@ -6,14 +6,14 @@ namespace LangSchool.Uix.ViewModels;
 public class StudentViewModel: BaseViewModel
 {
     private readonly Student _student;
-    private readonly EnrollmentService _enrollmentService;
+    private readonly CourseEnrollmentService _courseEnrollmentService;
     private readonly List<Course> _courses;
 
-    public StudentViewModel(Student student, EnrollmentService? courses = null)
+    public StudentViewModel(Student student, CourseEnrollmentService? courses = null)
     {
         _student = student;
-        _enrollmentService = courses ?? new EnrollmentService();
-        _courses = _enrollmentService.GetStudentsCourses(student.Id);
+        _courseEnrollmentService = courses ?? new CourseEnrollmentService();
+        _courses = _courseEnrollmentService.GetStudentsCourses(student.Id);
     }
 
     public long Id => _student.Id;

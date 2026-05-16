@@ -3,11 +3,11 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Services;
 
-public class EnrollmentService
+public class CourseEnrollmentService
 {
     private readonly IEnrollmentRepository _enrollmentRepository;
 
-    public EnrollmentService(
+    public CourseEnrollmentService(
         IEnrollmentRepository? enrollmentRepository = null)
     {
         _enrollmentRepository = enrollmentRepository ?? new EnrollmentDbRepository();
@@ -20,17 +20,20 @@ public class EnrollmentService
         return students;
     }
 
-    public List<Student> GetExamEnrolledStudents(long examId)
-    {
-        List<Student?> students = _enrollmentRepository.GetExamEnrollmentStudents(examId);
-        students.RemoveAll(student => student == null);
-        return students;
-    }
-
     public List<Course> GetStudentsCourses(long studentId)
     {
         List<Course?> courses = _enrollmentRepository.GetStudentCourses(studentId);
         courses.RemoveAll(course => course == null);
         return courses;
+    }
+
+    public void RejectStudentEnrollment(long studentId)
+    {
+        _enrollmentRepository.RejectStudentCourseEnrollment(studentId);
+    }
+    
+    public void AcceptStudentEnrollment(long studentId)
+    {
+        _enrollmentRepository.AcceptStudentCourseEnrollment(studentId);
     }
 }

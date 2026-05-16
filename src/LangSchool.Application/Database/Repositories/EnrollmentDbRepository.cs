@@ -36,9 +36,11 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
 
         command.CommandText =
             "SELECT student_id FROM students s LEFT OUTER JOIN course_enrollments ce ON s.id = ce.student_id " +
-            "WHERE ce.course_id = @courseId AND ce.status != 2;";
+            "WHERE ce.course_id = @courseId AND ce.status == @acceptedStatus AND ce.status == @pendingStatus;";
 
         AddParameter(command, "@courseId", courseId);
+        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@pendingStatus", (int)EnrollmentStatus.Pending);
         
         using IDataReader reader = command.ExecuteReader();
 
@@ -47,41 +49,12 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
             studentIds.Add(reader.GetInt64(0));
         }
 
-        return studentIds;
-    }
-
-    public List<long> GetExamEnrollmentIds(long examId)
-    {
-        List<long> studentIds = new();
-        
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-
-        command.CommandText =
-            "SELECT student_id FROM students s LEFT OUTER JOIN exam_enrollments ee ON s.id = ee.student_id " +
-            "WHERE ee.exam_id = @examId AND ee.status != 2";
-
-        AddParameter(command, "@examId", examId);
-        
-        using IDataReader reader = command.ExecuteReader();
-
-        while (reader.Read())
-        {
-            studentIds.Add(reader.GetInt64(0));
-        }
-        
         return studentIds;
     }
 
     public List<Student?> GetCourseEnrollmentStudents(long courseId)
     {
         List<long> studentIds = GetCourseEnrollmentIds(courseId);
-        return GetStudentsFromIds(studentIds);
-    }
-
-    public List<Student?> GetExamEnrollmentStudents(long examId)
-    {
-        List<long> studentIds = GetExamEnrollmentIds(examId);
         return GetStudentsFromIds(studentIds);
     }
 
@@ -122,9 +95,11 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
 
         command.CommandText =
             "SELECT course_id FROM students s LEFT OUTER JOIN course_enrollments ce ON s.id = ce.student_id " +
-            "WHERE ce.student_id = @studentId AND ce.status != 2;";
+            "WHERE ce.student_id = @studentId AND ce.status == @acceptedStatus AND @ce.status == @completedStatus;";
 
         AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@completedStatus", (int)EnrollmentStatus.Completed);
         
         using IDataReader reader = command.ExecuteReader();
 
@@ -140,5 +115,25 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
     {
         List<long> studentIds = GetStudentCoursesIds(studentId);
         return GetCoursesFromIds(studentIds);
+    }
+
+    public void RejectStudentCourseEnrollment(long studentId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"UPDATE course_enrollments SET status = @canceledStatus WHERE id = @studentId";
+        AddParameter(command, "@canceledStatus", (int)EnrollmentStatus.Rejected);
+        AddParameter(command, "@studentId", studentId);
+        command.ExecuteNonQuery();
+    }
+    
+    public void AcceptStudentCourseEnrollment(long studentId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"UPDATE course_enrollments SET status = @acceptedStatus WHERE id = @studentId";
+        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@studentId", studentId);
+        command.ExecuteNonQuery();
     }
 }

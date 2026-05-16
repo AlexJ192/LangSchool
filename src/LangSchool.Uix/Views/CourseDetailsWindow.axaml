@@ -118,11 +118,11 @@
                         Content="Dodaj penalni poen"
                         Padding="16,8"
                         Click="PenalizeButton_Click"/>
-                <Button x:Name="CancelEnrollmentButton"
+                <Button x:Name="RejectEnrollmentButton"
                         Content="Odbij upis"
                         Padding="16,8"
                         IsEnabled="False"
-                        Click="CancelButton_Click"/>
+                        Click="RejectButton_Click"/>
                 <Button x:Name="AceptEnrollmentButton"
                         Content="Prihvati upis"
                         Padding="16,8"
