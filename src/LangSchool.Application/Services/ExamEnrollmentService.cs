@@ -22,7 +22,9 @@ public class ExamEnrollmentService
         DateTime fiveDaysFromNow = now.AddDays(5);
 
         List<ExamSession> upcomingExams = _examSessionService.GetAll(teacherId)
-            .Where(exam => exam.ExamDateTime >= now && exam.ExamDateTime <= fiveDaysFromNow)
+            .Where(exam => exam.ExamDateTime >= now &&
+                           exam.ExamDateTime <= fiveDaysFromNow &&
+                           !exam.IsCancelled())
             .ToList();
 
         Dictionary<ExamSession, List<ExamEnrollment>> result = new();
