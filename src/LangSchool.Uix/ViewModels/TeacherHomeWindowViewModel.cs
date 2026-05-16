@@ -26,4 +26,10 @@ public class TeacherHomeWindowViewModel : BaseViewModel
         _examSessionService.Confirm(examId);
         EnrollmentDashboard.Load();
     }
+
+    public void StartExam(long examId)
+    {
+        _examSessionService.Start(examId);
+        EnrollmentDashboard.Load();
+    }
 }

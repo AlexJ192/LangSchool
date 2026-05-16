@@ -38,9 +38,16 @@ public class ExamSession
     }
 
     public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
+    public bool IsConfirmed() => Status == ExamSessionStatus.Confirmed;
+    public bool IsActive() => Status == ExamSessionStatus.Active;
 
     public void Confirm()
     {
         Status = ExamSessionStatus.Confirmed;
+    }
+
+    public void Start()
+    {
+        Status = ExamSessionStatus.Active;
     }
 }

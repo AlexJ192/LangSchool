@@ -82,6 +82,17 @@ public class ExamSessionService
         return _sessionRepository.GetById(id);
     }
 
+    public ExamSession Start(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsConfirmed(existingSession);
+        ValidateSessionStartTime(existingSession);
+        existingSession.Start();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
     public void Delete(long id)
     {
         var existingSession = _sessionRepository.GetById(id);
@@ -130,6 +141,22 @@ public class ExamSessionService
         if (existingSession.IsCancelled())
         {
             throw new InvalidOperationException("Otkazani ispitni termin ne može da se menja.");
+        }
+    }
+
+    private static void ValidateSessionIsConfirmed(ExamSession existingSession)
+    {
+        if (!existingSession.IsConfirmed())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti potvrđen pre pokretanja.");
+        }
+    }
+
+    private static void ValidateSessionStartTime(ExamSession existingSession)
+    {
+        if (DateTime.Now < existingSession.ExamDateTime)
+        {
+            throw new InvalidOperationException("Ispitni termin ne može da se pokrene pre zakazanog vremena.");
         }
     }
 

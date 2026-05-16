@@ -10,7 +10,11 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 ('Ivana', 'Ivanović', 1, '2001-09-05', '+381-60-1234574', 'ivana@example.com', 'ivana123', 0,false),
 ('Student', 'Test', 0, '2000-01-01', '+381-60-1234576', 'student@example.com', 'student123', 0,false),
 ('Teacher', 'Test', 1, '1995-01-01', '+381-60-1234577', 'teacher@example.com', 'teacher123', 1,false),
-('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2,false);
+('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2,false),
+('Lazar', 'Lazić', 0, '2002-02-12', '+381-60-1234579', 'lazar@example.com', 'lazar123', 0, false),
+('Sara', 'Sarić', 1, '2003-07-19', '+381-60-1234580', 'sara@example.com', 'sara123', 0, false),
+('Filip', 'Filipović', 0, '2001-12-04', '+381-60-1234581', 'filip@example.com', 'filip123', 0, false),
+('Teodora', 'Teodorović', 1, '2002-09-28', '+381-60-1234582', 'teodora@example.com', 'teodora123', 0, false);
 
 -- Seed data for students table (role = 0)
 INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
@@ -19,7 +23,11 @@ INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
     (5, 4, 1, FALSE),
     (6, 3, 1, FALSE),
     (8, 2, 0, FALSE),
-    (9, 1, 0, FALSE);
+    (9, 1, 0, FALSE),
+    (12, 2, 0, FALSE),
+    (13, 3, 0, FALSE),
+    (14, 1, 0, FALSE),
+    (15, 4, 1, FALSE);
 
 -- Seed data for teachers table (role = 1)
 INSERT INTO teachers (id, language, language_level, date_added) VALUES 
@@ -66,6 +74,16 @@ INSERT INTO exam_enrollments (student_id, exam_id, status) VALUES
 (5, 10, 0),
 (6, 10, 2),
 (8, 10, 1),
-(9, 10, 4);
+(9, 10, 4),
+(12, 4, 0),
+(13, 4, 0),
+(14, 4, 0),
+(15, 4, 0),
+(12, 8, 0),
+(13, 8, 0),
+(14, 8, 0),
+(15, 8, 0),
+(3, 8, 0),
+(5, 8, 0);
 
 INSERT INTO config(classroom_count) VALUES (2);

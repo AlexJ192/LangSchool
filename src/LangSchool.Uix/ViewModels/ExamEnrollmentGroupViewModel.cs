@@ -1,12 +1,15 @@
 namespace LangSchool.Uix.ViewModels;
 
 using System.Collections.ObjectModel;
+using LangSchool.Application.Domain;
 
 public class ExamEnrollmentGroupViewModel : BaseViewModel
 {
     public ExamSessionViewModel Exam { get; }
     public ObservableCollection<ExamEnrollmentViewModel> Enrollments { get; } = [];
     public int EnrollmentCount => Enrollments.Count;
+    public bool CanConfirmExam => Exam.Status == ExamSessionStatus.Scheduled;
+    public bool CanStartExam => Exam.Status == ExamSessionStatus.Confirmed && DateTime.Now >= Exam.ExamDateTimeValue;
 
     public ExamEnrollmentGroupViewModel(
         ExamSessionViewModel exam,

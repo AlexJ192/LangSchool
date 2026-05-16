@@ -10,6 +10,7 @@ public class ExamEnrollmentDashboardViewModel : BaseViewModel
     private readonly long _teacherId;
 
     public ObservableCollection<ExamEnrollmentGroupViewModel> Exams { get; } = [];
+    public ObservableCollection<ExamEnrollmentGroupViewModel> ActiveExams { get; } = [];
 
     public ExamEnrollmentDashboardViewModel(
         ExamEnrollmentService examEnrollmentService,
@@ -24,6 +25,7 @@ public class ExamEnrollmentDashboardViewModel : BaseViewModel
     public void Load()
     {
         Exams.Clear();
+        ActiveExams.Clear();
 
         Dictionary<LangSchool.Application.Domain.ExamSession, List<LangSchool.Application.Domain.ExamEnrollment>> grouped =
             _examEnrollmentService.GetEnrollmentsForExamsInNextFiveDays(_teacherId);
@@ -36,7 +38,15 @@ public class ExamEnrollmentDashboardViewModel : BaseViewModel
                     _studentService.GetStudentById(enrollment.StudentId)))
                 .ToList();
 
-            Exams.Add(new ExamEnrollmentGroupViewModel(new ExamSessionViewModel(pair.Key, showActions: false), enrollments));
+            var examGroup = new ExamEnrollmentGroupViewModel(new ExamSessionViewModel(pair.Key, showActions: false), enrollments);
+            if (pair.Key.IsActive())
+            {
+                ActiveExams.Add(examGroup);
+            }
+            else
+            {
+                Exams.Add(examGroup);
+            }
         }
     }
 }

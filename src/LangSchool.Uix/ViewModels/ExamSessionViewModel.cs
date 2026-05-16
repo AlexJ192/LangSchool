@@ -16,7 +16,9 @@ public class ExamSessionViewModel : BaseViewModel
     public string Language => _session.Language;
     public string LanguageLevel => _session.LanguageLevel.ToString();
     public string ExamDateTime => _session.ExamDateTime.ToString(DateTimeFormat);
+    public DateTime ExamDateTimeValue => _session.ExamDateTime;
     public int MaxStudents => _session.MaxStudents;
+    public ExamSessionStatus Status => _session.Status;
     public string StatusDisplay => _session.Status switch
     {
         ExamSessionStatus.Scheduled => "Zakazano",

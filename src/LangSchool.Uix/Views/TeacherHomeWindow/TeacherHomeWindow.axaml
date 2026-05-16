@@ -24,6 +24,48 @@
         </Border>
         <ScrollViewer Grid.Row="1" Margin="10" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="10" HorizontalAlignment="Stretch">
+                <TextBlock x:Name="ActiveSessionsHeader" Text="Aktivni termini" FontSize="18" FontWeight="Bold" Margin="0,12,0,0"/>
+
+                <ItemsControl ItemsSource="{Binding EnrollmentDashboard.ActiveExams}" HorizontalAlignment="Stretch">
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter">
+                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Expander IsExpanded="False" HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="10">
+                                <Expander.Header>
+                                    <Grid Margin="8" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Exam.Language}" FontSize="16" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
+                                            <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Expander.Header>
+
+                                <Border Background="White" CornerRadius="8" Padding="20" Margin="0,8,0,0">
+                                    <ItemsControl ItemsSource="{Binding Enrollments}" Margin="8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="#D9D9D9" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                                                    <Grid ColumnDefinitions="220,280,180,*" ColumnSpacing="16">
+                                                        <TextBlock Grid.Column="0" Text="{Binding StudentFullName}" FontWeight="Bold"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding StudentEmail}"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding StudentPenaltyPoints, StringFormat='Kazneni poeni: {0}'}"/>
+                                                        <TextBlock Grid.Column="3" Text="{Binding StatusDisplay}"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
                 <TextBlock Text="Prijave za ispite u narednih 5 dana" FontSize="18" FontWeight="Bold"/>
 
                 <ItemsControl ItemsSource="{Binding EnrollmentDashboard.Exams}" HorizontalAlignment="Stretch">
@@ -42,11 +84,16 @@
                                             <TextBlock Text="{Binding Exam.LanguageLevel}" FontSize="14"/>
                                             <TextBlock Text="{Binding Exam.ExamDateTime}" FontSize="14"/>
                                         </StackPanel>
-                                        <Button Grid.Column="1"
-                                                Content="Confirm Exam"
-                                                Click="ConfirmExamButton_Click"
-                                                VerticalAlignment="Center"
-                                                Padding="14,8"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button Content="Potvrdi ispit"
+                                                    Click="ConfirmExamButton_Click"
+                                                    IsVisible="{Binding CanConfirmExam}"
+                                                    Padding="14,8"/>
+                                            <Button Content="Pokreni ispit"
+                                                    Click="StartExamButton_Click"
+                                                    IsVisible="{Binding CanStartExam}"
+                                                    Padding="14,8"/>
+                                        </StackPanel>
                                     </Grid>
                                 </Expander.Header>
 

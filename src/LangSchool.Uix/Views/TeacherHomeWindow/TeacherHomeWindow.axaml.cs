@@ -12,6 +12,7 @@ public partial class TeacherHomeWindow : Window
         InitializeComponent();
         _userId = userId;
         DataContext = new TeacherHomeWindowViewModel(_userId);
+        UpdateActiveSessionsHeaderVisibility();
     }
 
     private async void MyExamsButton_Click(object? sender, RoutedEventArgs e)
@@ -44,6 +45,35 @@ public partial class TeacherHomeWindow : Window
         }
 
         viewModel.ConfirmExam(examGroup.Exam.Id);
+        UpdateActiveSessionsHeaderVisibility();
+    }
+
+    private async void StartExamButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamEnrollmentGroupViewModel examGroup })
+        {
+            return;
+        }
+
+        bool confirmed = await ConformationDialog.ShowAsync(
+            this,
+            title: "Pokretanje ispita",
+            message: $"Da li ste sigurni da želite da pokrenete ispit za {examGroup.Exam.Language} ({examGroup.Exam.ExamDateTime})?");
+
+        if (!confirmed || DataContext is not TeacherHomeWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        try
+        {
+            viewModel.StartExam(examGroup.Exam.Id);
+            UpdateActiveSessionsHeaderVisibility();
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorDialog.ShowError(this, ex.Message);
+        }
     }
 
     private void LogoutButton_Click(object? sender, RoutedEventArgs e)
@@ -51,5 +81,16 @@ public partial class TeacherHomeWindow : Window
         LogInForm loginForm = new LogInForm();
         loginForm.Show();
         this.Close();
+    }
+
+    private void UpdateActiveSessionsHeaderVisibility()
+    {
+        if (DataContext is not TeacherHomeWindowViewModel viewModel)
+        {
+            ActiveSessionsHeader.IsVisible = false;
+            return;
+        }
+
+        ActiveSessionsHeader.IsVisible = viewModel.EnrollmentDashboard.ActiveExams.Count > 0;
     }
 }
