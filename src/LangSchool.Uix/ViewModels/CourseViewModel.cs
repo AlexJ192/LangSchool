@@ -4,6 +4,9 @@ namespace LangSchool.Uix.ViewModels;
 public class CourseViewModel : BaseViewModel
 {
     private readonly Course _course;
+    private bool _canRequestWithdrawal;
+    private bool _hasPendingWithdrawal;
+
 
     public CourseViewModel(Course course)
     {
@@ -64,5 +67,16 @@ public class CourseViewModel : BaseViewModel
         Application.Domain.EnrollmentStatus.Withdrawn => "Prijavi se",
         _ => "Prijavi se"
     };
+    public bool CanRequestWithdrawal
+    {
+        get => _canRequestWithdrawal;
+        set => _canRequestWithdrawal = value;
+    }
+
+    public bool HasPendingWithdrawal
+    {
+        get => _hasPendingWithdrawal;
+        set => _hasPendingWithdrawal = value;
+    }
     public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Withdrawn);
 }

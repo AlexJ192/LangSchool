@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.WithdrawalSurveyWindow"
-        Width="550" Height="650"
+        Width="750" Height="800"
         WindowStartupLocation="CenterOwner"
         CanResize="False"
         Background="White">

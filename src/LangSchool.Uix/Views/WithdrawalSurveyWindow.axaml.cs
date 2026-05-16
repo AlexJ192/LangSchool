@@ -31,8 +31,39 @@ public partial class WithdrawalSurveyWindow : Window
         var metExpectations = MetExpectationsBox.Text?.Trim() ?? "";
         var unmetExpectations = UnmetExpectationsBox.Text?.Trim() ?? "";
         var withdrawalReason = ReasonBox.Text?.Trim() ?? "";
-
-        _viewModel.SubmitRequest(expectations, metExpectations, unmetExpectations, withdrawalReason);
+        if (string.IsNullOrWhiteSpace(expectations))
+        {
+            ShowError("Molimo Vas popunite polje 'Šta ste očekivali od kursa?'.");
+            return;
+        }
+    
+        if (string.IsNullOrWhiteSpace(metExpectations))
+        {
+            ShowError("Molimo Vas popunite polje 'Koja očekivanja su ispunjena?'.");
+            return;
+        }
+    
+        if (string.IsNullOrWhiteSpace(unmetExpectations))
+        {
+            ShowError("Molimo Vas popunite polje 'Koja očekivanja nisu ispunjena?'.");
+            return;
+        }
+    
+        if (string.IsNullOrWhiteSpace(withdrawalReason))
+        {
+            ShowError("Molimo Vas popunite polje 'Razlog odustajanja'.");
+            return;
+        }
+    
+        try
+        {
+            _viewModel.SubmitRequest(expectations, metExpectations, unmetExpectations, withdrawalReason);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+        Close();
     }
     private void CancelButton_Click(object? sender, RoutedEventArgs e) => Close();
     private void ShowError(string message)
