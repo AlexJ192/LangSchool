@@ -1,94 +1,94 @@
-using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Observer;
+using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
-public partial class ProfileWindow : Window, IObserver
+public partial class ProfileWindow : Window
 {
-    private readonly UserDbRepository _userRepository;
-    private readonly PostDbRepository _postRepository;
+    private readonly ProfileViewModel _viewModel;
 
-    private readonly long _userId;
-    private User _user = null!;
-    public ObservableCollection<Post> Posts { get; set; }
-
-    public ProfileWindow(long userId, PostDbRepository postRepository)
+    public ProfileWindow(long studentId, StudentService? studentService = null)
     {
         InitializeComponent();
-        _userId = userId;
-        _userRepository = new UserDbRepository();
-        _postRepository = postRepository;
-
-        Posts = new ObservableCollection<Post>();
-        PostsItemsControl.ItemsSource = Posts;
-
-        _postRepository.Subscribe(this);
-
-        LoadUserInfo();
-        Update();
+        var service= studentService ?? new StudentService();
+        _viewModel = new ProfileViewModel(service, studentId);
+        DataContext = _viewModel;
+        this.Opened += (_, _) => SetUpPage();
     }
 
-    private void LoadUserInfo()
+    private void SetUpPage()
     {
-        User? user = _userRepository.GetWithPosts(_userId);
-        if (user == null)
+        FirstNameBox.Text = _viewModel.Name;
+        LastNameBox.Text = _viewModel.Surname;
+        BirthDatePicker.SelectedDate = _viewModel.DateOfBirth;
+        PhoneBox.Text = _viewModel.PhoneNumber;
+        EmailBox.Text = _viewModel.Email;
+        PasswordBox.Text = _viewModel.Password;
+        GenderBox.SelectedIndex = (int)_viewModel.Gender;
+        EducationBox.SelectedIndex = (int)_viewModel.EducationLevel;
+        GenderBox.IsEnabled = _viewModel.IsGenderEnabled;
+        PenaltyPointsBox.Text = _viewModel.PenaltyPoints.ToString();
+    }
+
+    private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Name = FirstNameBox.Text ?? "";
+        _viewModel.Surname = LastNameBox.Text ?? "";
+        _viewModel.DateOfBirth = BirthDatePicker.SelectedDate?.DateTime ?? DateTime.Today;
+        _viewModel.PhoneNumber = PhoneBox.Text ?? "";
+        _viewModel.Email = EmailBox.Text ?? "";
+        _viewModel.Password = PasswordBox.Text ?? "";
+        _viewModel.Gender = UserViewModel.GetGenderFromDisplay(GenderBox);
+        _viewModel.EducationLevel = (EducationLevel)EducationBox.SelectedIndex;
+        
+        if (_viewModel.Save())
         {
-            ErrorMessageText.Text = "Korisnik nije pronađen.";
-            ErrorOverlay.IsVisible = true;
-            return;
+            new ProfileWindow(_viewModel.StudentId).Show();
+            Close();
         }
-
-        _user = user;
-        UserInfoTextBlock.Text = $"{_user.Name} {_user.Surname} ({_user.BirthDay:dd.MM.yyyy.})";
-    }
-
-    public void Update()
-    {
-        User? user = _userRepository.GetWithPosts(_userId);
-        if (user == null) return;
-
-        _user = user;
-
-        Posts.Clear();
-        foreach (Post post in _user.Posts ?? [])
+        else
         {
-            Posts.Add(post);
+            UserViewModel.ShowStatusMessage(StatusMessage, _viewModel.ErrorMessage, isError: true);
         }
     }
 
-    private async void NewPostButton_Click(object? sender, RoutedEventArgs e)
+    private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        CreatePostWindow createPostWindow = new CreatePostWindow(_userId, _postRepository);
-        await createPostWindow.ShowDialog(this);
+        if (_viewModel.DeleteProfile())
+        {
+            NavigateToLogin();
+        }
+        else
+        {
+            UserViewModel.ShowStatusMessage(StatusMessage, _viewModel.ErrorMessage, isError: true);
+        }
     }
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)
     {
-        HomeWindow homeWindow = new HomeWindow(_userId, _postRepository);
-        homeWindow.Show();
+        new StudentHomeWindow(_viewModel.StudentId).Show();
         Close();
     }
 
-    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    private void LogoutButton_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
+    
+    private void NavigateToLogin()
     {
-        LogInForm loginForm = new LogInForm();
-        loginForm.Show();
+        new LogInForm().Show();
         Close();
     }
-
-    private void ErrorOkButton_Click(object? sender, RoutedEventArgs e)
+    private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        ErrorOverlay.IsVisible = false;
-        Close();
+        var window = new CourseOverviewWindow(_viewModel.StudentId, true);
+        await window.ShowDialog(this);
     }
-
-    protected override void OnClosed(EventArgs e)
+    private async void ExamButton_Click(object? sender, RoutedEventArgs e)
     {
-        _postRepository.Unsubscribe(this);
-        base.OnClosed(e);
+        var examOverview = new ExamSessionOverview(_viewModel.StudentId, true);
+        await examOverview.ShowDialog(this);
     }
 }

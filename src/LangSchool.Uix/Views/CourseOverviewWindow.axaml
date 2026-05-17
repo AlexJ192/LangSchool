@@ -1,0 +1,160 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LangSchool.Uix.Views"
+        xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="LangSchool.Uix.Views.CourseOverviewWindow"
+        Title="Moji kursevi"
+        Height="700" MinHeight="400" Width="1500"
+        WindowStartupLocation="CenterScreen" Opened="OnWindowOpened">
+    <Border Background="#ECF0F1" Padding="20">
+        <Grid RowDefinitions="Auto,16,Auto,12,Auto,12,*,16,Auto">
+            <TextBlock Grid.Row="0"
+                       Text="Upravljanje kursevima"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"/>
+            <Border Grid.Row="2" Background="#DDE3E9" Padding="12" CornerRadius="6">
+                <Grid RowDefinitions="Auto,10,Auto" ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Strani jezik:" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="LanguageFilterBox" Watermark="npr. Engleski"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <ComboBox Grid.Row="0" Grid.Column="3" x:Name="LevelFilterComboBox" PlaceholderText="--">
+                        <ComboBoxItem Content="A1"/>
+                        <ComboBoxItem Content="A2"/>
+                        <ComboBoxItem Content="B1"/>
+                        <ComboBoxItem Content="B2"/>
+                        <ComboBoxItem Content="C1"/>
+                        <ComboBoxItem Content="C2"/>
+                    </ComboBox>
+                    <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum početka:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <DatePicker Grid.Row="0" Grid.Column="5" x:Name="StartDateFromPicker"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Datum kraja:" VerticalAlignment="Center"/>
+                    <DatePicker Grid.Row="2" Grid.Column="1" x:Name="StartDateToPicker"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Trajanje (nedelje):" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <NumericUpDown Grid.Row="2" Grid.Column="3" x:Name="DurationFilterInput" Minimum="0" Value="0"/>
+                    <TextBlock Grid.Row="2" Grid.Column="4" Text="Tip:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <ComboBox Grid.Row="2" Grid.Column="5" x:Name="OnlineFilterComboBox" PlaceholderText="Sve">
+                        <ComboBoxItem Content="Online"/>
+                        <ComboBoxItem Content="Uživo"/>
+                    </ComboBox>
+                    <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2"
+                                Orientation="Horizontal" Spacing="8"
+                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="Pretraži" Padding="16,8" Click="SearchCourseButton_Click"/>
+                        <Button Content="Reset" Padding="16,8" Click="ResetCourseButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="4"
+                       x:Name="MessageTextBlock"
+                       IsVisible="False"
+                       Foreground="Red"/>
+            <StackPanel Grid.Row="6" Spacing="8">
+                <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
+                    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*,Auto" ColumnSpacing="12">
+                        <TextBlock Grid.Column="0" Text="Strani jezik" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Text="Nivo" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="2" Text="Datum početka" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="3" Text="Trajanje u nedeljama" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="4" Text="Dani održavanja" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="5" Text="Online" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="6" Text="Maks. učenika" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="7" Text="Status" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="8" Text="Akcija" FontWeight="SemiBold" IsVisible="{Binding IsStudentMode}"/>
+                    </Grid>
+                </Border>
+                <DataGrid x:Name="CoursesDataGrid"
+                          AutoGenerateColumns="False"
+                          ItemsSource="{Binding Courses}"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          SelectionChanged="HandleCourseSelection"
+                          GridLinesVisibility="Horizontal"
+                          BorderThickness="0"
+                          HeadersVisibility="None"
+                          Background="Transparent"
+                          RowBackground="White">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding Language}" Width="2*"/>
+                        <DataGridTextColumn Binding="{Binding LanguageLevel}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding StartDateDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding DurationInWeeks}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding DaysDisplay}" Width="3*"/>
+                        <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
+                        <DataGridTemplateColumn Width="180" IsVisible="{Binding IsStudentMode}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="{Binding EnrollmentButtonText}"
+                                                IsEnabled="{Binding EnrollmentButtonEnabled}"
+                                                Tag="{Binding Id}"
+                                                Click="EnrollCourseButton_Click"
+                                                Padding="8,5"
+                                                Background="#06402B"
+                                                Foreground="White"
+                                                CornerRadius="5"
+                                                FontSize="12"/>
+                                        
+                                        <Button Content="Otkaži"
+                                                IsVisible="{Binding CanCancelRequest}"
+                                                Tag="{Binding Id}"
+                                                Click="CancelEnrollmentButton_Click"
+                                                Padding="8,5"
+                                                Background="#E74C3C"
+                                                Foreground="White"
+                                                CornerRadius="5"
+                                                FontSize="12"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="180" IsVisible="{Binding IsTeacherMode}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <!-- Dugme za pregled zahteva za odustajanje -->
+                                        <Button Content="Zahtevi za odustajanje"
+                                                Tag="{Binding Id}"
+                                                Click="ViewWithdrawalRequestsButton_Click"
+                                                Padding="10,5"
+                                                Background="#E67E22"
+                                                Foreground="White"
+                                                CornerRadius="5"
+                                                FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+            <StackPanel Grid.Row="8" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
+                <Button x:Name="CreateCourseButton"
+                        Content="Kreiraj kurs"
+                        Padding="16,8"
+                        Click="CreateCourseButton_Click"/>
+                <Button x:Name="UpdateCourseButton"
+                        Content="Izmeni kurs"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="UpdateCourseButton_Click"/>
+                <Button x:Name="CancelCourseButton"
+                        Content="Otkaži kurs"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="CancelCourseButton_Click"/>
+                <Button x:Name="DeleteCourseButton"
+                        Content="Obriši kurs"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="DeleteCourseButton_Click"/>
+            </StackPanel>
+            
+        </Grid>
+    </Border>
+</Window>

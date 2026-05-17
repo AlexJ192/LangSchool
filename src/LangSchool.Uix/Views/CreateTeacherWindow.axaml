@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.CreateTeacherWindow"
+        Title="Dodaj predavača" Height="600" Width="500"
+        WindowStartupLocation="CenterOwner">
+    
+    <StackPanel Margin="12" Spacing="8">
+        <TextBox x:Name="NameBox" Watermark="Ime"></TextBox>
+        <TextBox x:Name="SurnameBox" Watermark="Prezime"></TextBox>
+        <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch" SelectedIndex="0"> 
+            <ComboBoxItem Content="Muški"></ComboBoxItem>
+            <ComboBoxItem Content="Ženski"></ComboBoxItem>
+            <ComboBoxItem Content="Ostalo"></ComboBoxItem>
+        </ComboBox>
+        <DatePicker x:Name="DatePicker" HorizontalAlignment="Stretch"></DatePicker>
+        <TextBox x:Name="PhoneBox" Watermark="Telefon"></TextBox>
+        <TextBox x:Name="EmailBox" Watermark="Email"></TextBox>
+        <TextBox x:Name="PasswordBox" Watermark="Lozinka"></TextBox>
+        <TextBox x:Name="LanguageBox" Watermark="Jezici (npr. Engleski, Nemački, Francuski)"></TextBox>
+        <TextBox x:Name="LanguageLevelBox" Watermark="Nivoi (npr. A1, B2, C1) - redosled mora odgovarati jezicima"/>
+        
+        <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap"/>
+        
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+            <Button Content="Dodaj predavača" Click="CreateTeacherButton_Click" Width="200"></Button>
+            <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>
+        </StackPanel>
+    </StackPanel>
+</Window>

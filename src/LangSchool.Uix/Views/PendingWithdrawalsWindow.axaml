@@ -1,0 +1,131 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.PendingWithdrawalsWindow"
+        Title="Zahtevi za odustajanje"
+        Width="850" Height="650"
+        WindowStartupLocation="CenterOwner">
+    <Border Background="#ECF0F1" Padding="20">
+        <StackPanel Spacing="16">
+            <TextBlock Text="Zahtevi za odustajanje studenata"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"/>
+            <Border Height="2" Width="60" Background="#C1E1C1" HorizontalAlignment="Left"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="480">
+                <ItemsControl x:Name="WithdrawalsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" 
+                                    CornerRadius="10" 
+                                    Margin="0,0,0,12" 
+                                    Padding="18">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" FontWeight="Bold" Foreground="#06402B">
+                                            <Run Text="Student: "/><Run Text="{Binding StudentName}"/>
+                                            <Run Text=" | Kurs: "/><Run Text="{Binding CourseName}"/>
+                                            <Run Text=" | Datum: "/><Run Text="{Binding RequestDate, StringFormat='dd.MM.yyyy'}"/>
+                                        </TextBlock>
+                                        <Border Grid.Column="1" 
+                                                Background="#E67E22" 
+                                                CornerRadius="10" 
+                                                Padding="10,4">
+                                            <TextBlock Text="Čeka odobrenje" 
+                                                       FontSize="11" 
+                                                       Foreground="White" 
+                                                       FontWeight="SemiBold"/>
+                                        </Border>
+                                    </Grid>
+                                    <Border Height="1" Background="#DDE3E9"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#06402B">Šta je očekivao/la:</TextBlock>
+                                    <TextBlock Text="{Binding Expectations}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#27AE60">Ispunjeno:</TextBlock>
+                                    <TextBlock Text="{Binding MetExpectations}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#E74C3C">Nije ispunjeno:</TextBlock>
+                                    <TextBlock Text="{Binding UnmetExpectations}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#06402B">Razlog odustajanja:</TextBlock>
+                                    <TextBlock Text="{Binding WithdrawalReason}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#06402B">Vaš komentar (opciono):</TextBlock>
+                                    <TextBox x:Name="CommentBox"
+                                             Watermark="Unesite komentar..."
+                                             Padding="12,10"
+                                             Background="#F5F5F5"
+                                             BorderThickness="0"
+                                             CornerRadius="8"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                        <Button Content="Odobri odustajanje"
+                                                Background="#27AE60"
+                                                Foreground="White"
+                                                CornerRadius="6"
+                                                Padding="18,10"
+                                                Cursor="Hand"
+                                                Tag="{Binding Id}"
+                                                Click="ApproveButton_Click">
+                                            <Button.Styles>
+                                                <Style Selector="Button:pointerover">
+                                                    <Setter Property="Background" Value="#219A52"/>
+                                                </Style>
+                                            </Button.Styles>
+                                        </Button>
+                                        <Button Content="Odbij (ostaje na kursu)"
+                                                Background="#E74C3C"
+                                                Foreground="White"
+                                                CornerRadius="6"
+                                                Padding="18,10"
+                                                Cursor="Hand"
+                                                Tag="{Binding Id}"
+                                                Click="RejectButton_Click">
+                                            <Button.Styles>
+                                                <Style Selector="Button:pointerover">
+                                                    <Setter Property="Background" Value="#C0392B"/>
+                                                </Style>
+                                            </Button.Styles>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock x:Name="EmptyMessage" 
+                       Text="Nema pending zahteva za odustajanje."
+                       Foreground="#7F8C8D"
+                       FontSize="14"
+                       HorizontalAlignment="Center"
+                       Margin="0,40,0,0"
+                       IsVisible="False"/>
+            <Button Content="Zatvori" 
+                    Click="CloseButton_Click" 
+                    HorizontalAlignment="Right" 
+                    Padding="30,12"
+                    Background="#95A5A6"
+                    Foreground="White"
+                    CornerRadius="8"
+                    Cursor="Hand">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover">
+                        <Setter Property="Background" Value="#7F8C8D"/>
+                    </Style>
+                </Button.Styles>
+            </Button>
+        </StackPanel>
+    </Border>
+</Window>
+

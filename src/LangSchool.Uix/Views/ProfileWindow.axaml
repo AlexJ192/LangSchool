@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:system="clr-namespace:System;assembly=System.Runtime"
         x:Class="LangSchool.Uix.Views.ProfileWindow"
         Title="Profil" Height="600" Width="900"
         WindowStartupLocation="CenterScreen">
@@ -7,6 +8,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
@@ -18,13 +20,18 @@
                            HorizontalAlignment="Left"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Nova objava"
-                            Click="NewPostButton_Click"
+                    <Button Content="Početna"
+                            Click="HomeButton_Click"
                             Padding="15,8"
                             Margin="0,0,10,0"
                             FontSize="14"/>
-                    <Button Content="Početna"
-                            Click="HomeButton_Click"
+                    <Button Content="Kursevi"
+                            Click="CoursesButton_Click"
+                            Padding="15,8"
+                            Margin="0,0,10,0"
+                            FontSize="14"/>
+                    <Button Content="Ispiti"
+                            Click="ExamButton_Click"
                             Padding="15,8"
                             Margin="0,0,10,0"
                             FontSize="14"/>
@@ -35,50 +42,95 @@
                 </StackPanel>
             </Grid>
         </Border>
-
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <ItemsControl x:Name="PostsItemsControl" Margin="40,20">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}" BorderThickness="1"
-                                Margin="0,0,0,15"
-                                Padding="20" CornerRadius="5">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Title}"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Margin="0,0,0,8"/>
-                                <TextBlock Text="{Binding Content}"
-                                           FontSize="14"
-                                           TextWrapping="Wrap"
-                                           Opacity="0.8"
-                                           Margin="0,0,0,10"/>
-                                <TextBlock Text="{Binding CreatedAt, StringFormat=\{0:dd.MM.yyyy. HH:mm\}}"
-                                           FontSize="12"
-                                           Opacity="0.6"
-                                           FontStyle="Italic"/>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-
-        <!-- Error overlay (replaces MessageBox) -->
-        <Border x:Name="ErrorOverlay" Grid.RowSpan="2"
-                Background="#80000000" IsVisible="False">
-            <Border Background="White" CornerRadius="8"
-                    Padding="30" MaxWidth="400" MaxHeight="200"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel>
-                    <TextBlock Text="Greška" FontSize="18" FontWeight="Bold"
-                               Foreground="Red" Margin="0,0,0,10"/>
-                    <TextBlock x:Name="ErrorMessageText" TextWrapping="Wrap"
-                               FontSize="14" Margin="0,0,0,15"/>
-                    <Button Content="U redu" HorizontalAlignment="Right"
-                            Padding="15,8" Click="ErrorOkButton_Click"/>
-                </StackPanel>
-            </Border>
+        
+        <Border Grid.Row="2" Padding="15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Sacuvaj promene"
+                        Click="SaveChangesButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"/>
+                
+                <Button Content="Obrisi profil"
+                        Click="DeleteProfileButton_Click"
+                        Padding="15,8"
+                        FontSize="14"/>
+            </StackPanel>
         </Border>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin = "40">
+                <TextBlock Text="Ime" Margin="0,15,0,5"/>
+                <TextBox Name="FirstNameBox" Padding="5" Margin="0,10,0,25"/>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="NameErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Prezime" Margin="0,5,0,5"/>
+                <TextBox Name="LastNameBox" Padding="5" Margin="0,10,0,25"/>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="SurnameErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Pol" Margin="0,5,0,5"/>
+                <ComboBox Name="GenderBox" Padding="5" Margin="0,10,0,25">
+                    <ComboBoxItem Content="Muški"/>
+                    <ComboBoxItem Content="Ženski"/>
+                    <ComboBoxItem Content="Ostalo"/>
+                </ComboBox>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="GenderErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Datum rodjenja" Margin="0,5,0,5"/>
+                <DatePicker Name="BirthDatePicker" Padding="5" Margin="0,10,0,25"
+                            MinYear="1900-01-01" MaxYear="{x:Static system:DateTimeOffset.Now}" />
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="BirthDayErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Broj telefona" Margin="0,5,0,5"/>
+                <TextBox Name="PhoneBox" Padding="5" Margin="0,10,0,25"/>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="PhoneErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Email" Margin="0,5,0,5"/>
+                <TextBox Name="EmailBox" Padding="5" Margin="0,10,0,25"/>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EmailErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                <TextBlock Text="Korisik sa ovom email adresom vec postoji" x:Name="MatchingEmailsErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Sifra" Margin="0,5,0,5"/>
+                <TextBox Name="PasswordBox" PasswordChar="*" Padding="5" Margin="0,10,0,25"/>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="PasswordErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Strucna sprema" Margin="0,5,0,5"/>
+                <ComboBox Name="EducationBox" Padding="5" Margin="0,10,0,25" >
+                    <ComboBoxItem Content="Osnovna skola"/>
+                    <ComboBoxItem Content="Srednja skola"/>
+                    <ComboBoxItem Content="Visa skola"/>
+                    <ComboBoxItem Content="Fakultet"/>
+                    <ComboBoxItem Content="Master"/>
+                    <ComboBoxItem Content="Doktorat"/>
+                </ComboBox>
+                <TextBlock Text="Ovo polje mora biri popunjeno" x:Name="EducationErrorTextBox"
+                           Foreground="Red" FontSize="12" 
+                           TextWrapping="Wrap" IsVisible="False"/>
+                
+                <TextBlock Text="Penalni poeni" Margin="0,5,0,5"/>
+                <TextBox Name="PenaltyPointsBox" Padding="5" Margin="0,10,0,25" IsEnabled="False"/>
+                
+                <TextBlock Grid.Row="4"
+                           x:Name="StatusMessage"
+                           IsVisible="False"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Window>

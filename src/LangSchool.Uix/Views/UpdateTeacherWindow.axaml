@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.UpdateTeacherWindow"
+        Title="Izmena predavača" Height="600" Width="1000"
+        WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <DataGrid x:Name="TeachersGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="100"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="100"/>
+                <DataGridTextColumn Header="Pol" Binding="{Binding Gender}" Width="100"/>
+                <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
+                <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
+                <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
+                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        
+        <StackPanel Margin="12" Spacing="8" Grid.Row="2">
+            <TextBox x:Name="NameBox" Watermark="Ime"></TextBox>
+            <TextBox x:Name="SurnameBox" Watermark="Prezime"></TextBox>
+            <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch"> 
+                <ComboBoxItem Content="Muški"></ComboBoxItem>
+                <ComboBoxItem Content="Ženski"></ComboBoxItem>
+                <ComboBoxItem Content="Ostalo"></ComboBoxItem>
+            </ComboBox>
+            <DatePicker x:Name="DatePicker" HorizontalAlignment="Stretch"></DatePicker>
+            <TextBox x:Name="PhoneBox" Watermark="Telefon"></TextBox>
+            <TextBox x:Name="EmailBox" Watermark="Email"></TextBox>
+            <TextBox x:Name="PasswordBox" Watermark="Lozinka"></TextBox>
+            <TextBox x:Name="LanguageBox" Watermark="Jezici" IsEnabled="False"></TextBox>
+            <TextBox x:Name="LanguageLevelBox" Watermark="Nivoi" IsEnabled="False"/>
+            
+            <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap"/>
+            
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+                <Button x:Name="UpdateButton" Content="Izmeni predavača" Click="UpdateTeacherButton_Click" Width="200"></Button>
+                <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
