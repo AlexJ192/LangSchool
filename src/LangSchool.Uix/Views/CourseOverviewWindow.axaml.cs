@@ -176,6 +176,7 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsVisible = false;
         DeleteCourseButton.IsVisible = false;
         CancelCourseButton.IsVisible = false;
+        CourseDetailsButton.IsVisible = false;
     }
     private async void ViewWithdrawalRequestsButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -196,7 +197,7 @@ public partial class CourseOverviewWindow : Window
         var course = courseService.GetCourseById(_viewModel.SelectedCourse.Id);
         if (course == null) return;
         this.Close();
-        var courseDetailsWindow = new CourseDetailsWindow(course);
+        var courseDetailsWindow = new CourseDetailsWindow(course, _userId);
         courseDetailsWindow.Show();
     }
 }

@@ -291,7 +291,7 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"UPDATE course_enrollments SET status = @canceledStatus WHERE id = @studentId";
+        command.CommandText = @"UPDATE course_enrollments SET status = @canceledStatus WHERE student_id = @studentId";
         AddParameter(command, "@canceledStatus", (int)EnrollmentStatus.Rejected);
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
@@ -301,7 +301,7 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"UPDATE course_enrollments SET status = @acceptedStatus WHERE id = @studentId";
+        command.CommandText = @"UPDATE course_enrollments SET status = @acceptedStatus WHERE student_id = @studentId";
         AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();

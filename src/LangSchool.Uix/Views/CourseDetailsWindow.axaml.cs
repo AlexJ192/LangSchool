@@ -15,12 +15,16 @@ public partial class CourseDetailsWindow : Window
     private StudentViewModel? _selectedStudent;
     private readonly Course _course;
     private readonly bool _canBeUpdated;
+    private readonly EmailService _emailService;
+    private readonly long _teacherId;
 
-    public CourseDetailsWindow(Course course)
+    public CourseDetailsWindow(Course course, long teacherId, EmailService? emailService = null)
     {
         _course = course;
         _courseEnrollmentService = new CourseEnrollmentService();
         _canBeUpdated = _course.CanBeUpdated;
+        _emailService = emailService ?? new EmailService();
+        _teacherId = teacherId;
         InitializeComponent();
     }
 
@@ -59,14 +63,24 @@ public partial class CourseDetailsWindow : Window
         throw new NotImplementedException();
     }
 
-    private void RejectButton_Click(object? sender, RoutedEventArgs e)
+    private async void RejectButton_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            // TODO: Add boxes for reasons on why course enrollment is rejected
-            //       and handle sending a message
-            _courseEnrollmentService.RejectStudentEnrollment(_selectedStudent.Id);
-            LoadStudents();
+            var result = await InputDialog.ShowAsync(
+                this,
+                "Reject Reservation",
+                "Reason");
+
+            if (result != null)
+            {
+                _emailService.SendDeclinedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
+            }
+            else
+            {
+                _courseEnrollmentService.RejectStudentEnrollment(_selectedStudent.Id);
+                LoadStudents();
+            }
         }
         catch (Exception exception)
         {
@@ -78,7 +92,7 @@ public partial class CourseDetailsWindow : Window
     {
         try
         {
-            // TODO: Handle sending a message
+            _emailService.SendAceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
             _courseEnrollmentService.AcceptStudentEnrollment(_selectedStudent.Id);
             LoadStudents();
         }
@@ -93,6 +107,7 @@ public partial class CourseDetailsWindow : Window
         _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
         AceptEnrollmentButton.IsEnabled = true;
         RejectEnrollmentButton.IsEnabled = true;
+        PenalizeButton.IsEnabled = true;
     }
 
     private void ClearSelection()
@@ -100,5 +115,6 @@ public partial class CourseDetailsWindow : Window
         StudentsDataGrid.SelectedItem = null;
         AceptEnrollmentButton.IsEnabled = false;
         RejectEnrollmentButton.IsEnabled = false;
+        PenalizeButton.IsEnabled = false;
     }
 }
