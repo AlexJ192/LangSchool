@@ -89,6 +89,7 @@
                                                 Tag="{Binding Id}"
                                                 Click="ApproveButton_Click"/>
                                         <Button Content="Odbij"
+                                                IsVisible="false"
                                                 Background="#E74C3C"
                                                 Foreground="White"
                                                 CornerRadius="6"
@@ -117,6 +118,7 @@
                        IsVisible="False"/>
             <Button Content="Zatvori" 
                     Click="CloseButton_Click" 
+                    IsVisible="false"
                     HorizontalAlignment="Right" 
                     Padding="30,10"
                     Background="#95A5A6"
