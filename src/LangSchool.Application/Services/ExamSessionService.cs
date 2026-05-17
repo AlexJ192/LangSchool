@@ -7,6 +7,7 @@ public class ExamSessionService
 {
     private readonly ExamSessionDbRepository _sessionRepository;
     private readonly CourseService _courseService;
+    private readonly CourseValidator _validator;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
     private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
@@ -129,7 +130,7 @@ public class ExamSessionService
         var examDate = DateOnly.FromDateTime(session.ExamDateTime);
         var day = MapDayOfWeekToClassDay(session.ExamDateTime.DayOfWeek);
 
-        bool hasConflict = _courseService.HasScheduleConflict(
+        bool hasConflict = _validator.HasScheduleConflict(
             teacherId: session.TeacherId,
             startDate: examDate,
             endDate: examDate.AddDays(1),

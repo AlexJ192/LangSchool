@@ -1,10 +1,13 @@
 using LangSchool.Application.Domain;
-
 namespace LangSchool.Uix.ViewModels;
 
 public class CourseViewModel : BaseViewModel
 {
     private readonly Course _course;
+    private bool _canRequestWithdrawal;
+    private bool _hasPendingWithdrawal;
+    private bool _canRateTeacher;
+    private bool _canGetRecommendations;
 
     public CourseViewModel(Course course)
     {
@@ -12,7 +15,7 @@ public class CourseViewModel : BaseViewModel
     }
     public long Id => _course.Id;
     public string Language => _course.Language;
-
+    public bool IsStudentMode { get; set; }
     public string LanguageLevel => _course.LanguageLevel switch
     {
         Application.Domain.LanguageLevel.A1 => "A1",
@@ -25,6 +28,7 @@ public class CourseViewModel : BaseViewModel
     };
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
+   
 
     public string StartDateDisplay => _course.StartDate.ToString(DateFormat);
     public string DaysDisplay => FormatClassDays(_course.ClassDays);
@@ -52,4 +56,31 @@ public class CourseViewModel : BaseViewModel
         if (days.HasFlag(ClassDays.Sunday)) dayLabels.Add("Nedelja");
         return dayLabels.Count == 0 ? "-" : string.Join(", ", dayLabels);
     }
+    
+    public EnrollmentStatus? EnrollmentStatus { get; set; }
+    public bool CanRequestEnrollment => EnrollmentStatus == null || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected);
+    public bool CanCancelRequest => (EnrollmentStatus == Application.Domain.EnrollmentStatus.Pending);
+    public string EnrollmentButtonText => EnrollmentStatus switch
+    {
+        Application.Domain.EnrollmentStatus.Pending => "Zahtev poslat",
+        Application.Domain.EnrollmentStatus.Accepted => "Prihvaćen",
+        Application.Domain.EnrollmentStatus.Rejected => "Odbijen",
+        Application.Domain.EnrollmentStatus.Withdrawn => "Prijavi se",
+        _ => "Prijavi se"
+    };
+    public bool CanRequestWithdrawal
+    {
+        get => _canRequestWithdrawal;
+        set => _canRequestWithdrawal = value;
+    }
+
+    public bool HasPendingWithdrawal
+    {
+        get => _hasPendingWithdrawal;
+        set => _hasPendingWithdrawal = value;
+    }
+    public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Withdrawn);
+    public bool CanRateTeacher { get; set; }
+    public bool CanGetRecommendations { get; set; }
+    public string EndDateDisplay => _course.EndDate.ToString(DateFormat);
 }
