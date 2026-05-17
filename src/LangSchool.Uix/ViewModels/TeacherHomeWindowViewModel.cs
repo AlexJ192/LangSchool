@@ -7,6 +7,7 @@ public class TeacherHomeWindowViewModel : BaseViewModel
 {
     private readonly ExamEnrollmentService _examEnrollmentService;
     private readonly ExamSessionService _examSessionService;
+    private readonly StudentService _studentService;
     public ExamEnrollmentDashboardViewModel EnrollmentDashboard { get; }
 
     public TeacherHomeWindowViewModel(long teacherId)
@@ -14,9 +15,9 @@ public class TeacherHomeWindowViewModel : BaseViewModel
         var examEnrollmentRepository = new ExamEnrollmentDbRepository();
         _examEnrollmentService = new ExamEnrollmentService(examEnrollmentRepository);
         _examSessionService = new ExamSessionService();
-        var studentService = new StudentService(examEnrollmentRepository: examEnrollmentRepository);
+        _studentService = new StudentService(examEnrollmentRepository: examEnrollmentRepository);
 
-        EnrollmentDashboard = new ExamEnrollmentDashboardViewModel(_examEnrollmentService, studentService, teacherId);
+        EnrollmentDashboard = new ExamEnrollmentDashboardViewModel(_examEnrollmentService, _studentService, teacherId);
         EnrollmentDashboard.Load();
     }
 
@@ -30,6 +31,12 @@ public class TeacherHomeWindowViewModel : BaseViewModel
     public void StartExam(long examId)
     {
         _examSessionService.Start(examId);
+        EnrollmentDashboard.Load();
+    }
+
+    public void RemoveStudent(long studentId)
+    {
+        _studentService.DeleteStudent(studentId);
         EnrollmentDashboard.Load();
     }
 }

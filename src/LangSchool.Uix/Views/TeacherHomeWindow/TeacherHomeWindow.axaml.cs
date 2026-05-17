@@ -76,6 +76,34 @@ public partial class TeacherHomeWindow : Window
         }
     }
 
+    private async void RemoveStudentButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamEnrollmentViewModel enrollment })
+        {
+            return;
+        }
+
+        bool confirmed = await ConformationDialog.ShowAsync(
+            this,
+            title: "Izbaci studenta",
+            message: $"Da li ste sigurni da želite da izbacite studenta {enrollment.StudentFullName}?");
+
+        if (!confirmed || DataContext is not TeacherHomeWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        try
+        {
+            viewModel.RemoveStudent(enrollment.StudentId);
+            UpdateActiveSessionsHeaderVisibility();
+        }
+        catch (Exception ex)
+        {
+            ErrorDialog.ShowError(this, ex.Message);
+        }
+    }
+
     private void LogoutButton_Click(object? sender, RoutedEventArgs e)
     {
         LogInForm loginForm = new LogInForm();

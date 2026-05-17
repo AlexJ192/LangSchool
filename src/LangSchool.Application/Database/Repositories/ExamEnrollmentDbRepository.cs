@@ -47,9 +47,11 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"SELECT student_id, exam_id, status
-                                FROM exam_enrollments
-                                WHERE exam_id = @examId";
+        command.CommandText = @"SELECT ee.student_id, ee.exam_id, ee.status
+                                FROM exam_enrollments ee
+                                INNER JOIN users u ON u.id = ee.student_id
+                                WHERE ee.exam_id = @examId
+                                AND u.is_deleted = false";
         AddParameter(command, "@examId", examId);
 
         using IDataReader reader = command.ExecuteReader();

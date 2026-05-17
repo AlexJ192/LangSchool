@@ -72,11 +72,15 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Border BorderBrush="#D9D9D9" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
-                                                    <Grid ColumnDefinitions="220,280,180,*" ColumnSpacing="16">
+                                                    <Grid ColumnDefinitions="220,280,180,*,Auto" ColumnSpacing="16">
                                                         <TextBlock Grid.Column="0" Text="{Binding StudentFullName}" FontWeight="Bold"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding StudentEmail}"/>
                                                         <TextBlock Grid.Column="2" Text="{Binding StudentPenaltyPoints, StringFormat='Kazneni poeni: {0}'}"/>
                                                         <TextBlock Grid.Column="3" Text="{Binding StatusDisplay}"/>
+                                                        <Button Grid.Column="4"
+                                                                Content="Izbaci studenta"
+                                                                Click="RemoveStudentButton_Click"
+                                                                Padding="10,6"/>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
