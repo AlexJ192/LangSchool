@@ -108,19 +108,19 @@ public class CourseValidator
         if (course.StartDate <= DateOnly.FromDateTime(DateTime.Today.AddDays(7)))
             throw new CourseValidationException("Prijava na kurs je moguća samo najmanje 7 dana pre početka kursa.");
     }
-    public void ValidateStudentDoesNotHaveActiveCourse(IEnrollmentRepository enrollmentRepository, long studentId)
+    public void ValidateStudentDoesNotHaveActiveCourse(ICourseEnrollmentRepository enrollmentRepository, long studentId)
     {
-        if (enrollmentRepository.HasActiveCourse(studentId))
+        if (enrollmentRepository.HasActiveCourseEnrollment(studentId))
             throw new CourseValidationException("Već ste prijavljeni na aktivan kurs. Ne možete se prijaviti na novi kurs dok ne završite trenutni.");
     }
-    public void ValidateNoExistingActiveRequest(IEnrollmentRepository enrollmentRepository, long studentId, long courseId)
+    public void ValidateNoExistingActiveRequest(ICourseEnrollmentRepository enrollmentRepository, long studentId, long courseId)
     {
-        var status = enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
+        var status = enrollmentRepository.GetCourseEnrollmentStatus(studentId, courseId);
     
-        if (status == EnrollmentStatus.Pending)
+        if (status == CourseEnrollmentStatus.Pending)
             throw new CourseValidationException("Već ste poslali zahtev za ovaj kurs.");
     
-        if (status == EnrollmentStatus.Accepted)
+        if (status == CourseEnrollmentStatus.Accepted)
             throw new CourseValidationException("Već ste prihvaćeni na ovaj kurs.");
     }
     public void ValidateCourseIsNotFull(ICourseRepository courseRepository, Course course)
@@ -130,11 +130,11 @@ public class CourseValidator
         if (course.MaxStudents.HasValue && currentEnrollments >= course.MaxStudents.Value)
             throw new CourseValidationException("Kurs je već popunjen.");
     }
-    public void ValidateEnrollmentRequestIsPending(IEnrollmentRepository enrollmentRepository, long studentId, long courseId)
+    public void ValidateEnrollmentRequestIsPending(ICourseEnrollmentRepository enrollmentRepository, long studentId, long courseId)
     {
-        var status = enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
+        var status = enrollmentRepository.GetCourseEnrollmentStatus(studentId, courseId);
     
-        if (status != EnrollmentStatus.Pending)
+        if (status != CourseEnrollmentStatus.Pending)
             throw new CourseValidationException("Zahtev nije na čekanju ili ne postoji.");
     }
     public void ValidateCancellationIsAllowed(DateOnly startDate)

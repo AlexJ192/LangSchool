@@ -8,15 +8,15 @@ public class CourseService
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
     private readonly ITeacherRepository _teacherRepository;
-    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseValidator _validator;
 
-    public CourseService(ICourseRepository courseRepository, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null,IEnrollmentRepository? enrollmentRepository = null)
+    public CourseService(ICourseRepository courseRepository, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null)
     {
         _courseRepository = courseRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRepository = teacherRepository ?? new TeacherDbRepository();
-        _enrollmentRepository = enrollmentRepository ?? new EnrollmentDbRepository();
+        _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
         _validator = new CourseValidator(courseRepository, examSessionRepository, teacherRepository);
     }
 
@@ -107,10 +107,10 @@ public class CourseService
     public void CancelEnrollmentRequest(long studentId, long courseId)
     {
         var course = GetExistingCourse(courseId);
-        var status = _enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
+        var status = _enrollmentRepository.GetCourseEnrollmentStatus(studentId, courseId);
         _validator.ValidateEnrollmentRequestIsPending(_enrollmentRepository,studentId, courseId);
         _validator.ValidateCancellationIsAllowed(course.StartDate);
-        _enrollmentRepository.CancelEnrollmentRequest(studentId, courseId);
+        _enrollmentRepository.CancelCourseEnrollmentRequest(studentId, courseId);
     }
     
     public void AcceptStudentToCourse(long teacherId, long studentId, long courseId)
@@ -119,8 +119,8 @@ public class CourseService
         _validator.ValidateTeacherIsOwner(course, teacherId);
         _validator.ValidateEnrollmentRequestIsPending(_enrollmentRepository,studentId, courseId);
         _validator.ValidateCourseIsNotFull(_courseRepository,course);
-        _enrollmentRepository.AcceptStudent(studentId, courseId);
-        _enrollmentRepository.RejectOverlappingRequests(studentId, course.StartDate, course.EndDate, courseId);
+        _enrollmentRepository.AcceptCourseEnrollment(studentId, courseId);
+        _enrollmentRepository.RejectOverlappingCourseEnrollmentRequests(studentId, course.StartDate, course.EndDate, courseId);
     }
     
     public void RejectStudentFromCourse(long teacherId, long studentId, long courseId, string reason)
@@ -128,7 +128,7 @@ public class CourseService
         var course = GetExistingCourse(courseId);
         _validator.ValidateTeacherIsOwner(course, teacherId);
         _validator.ValidateEnrollmentRequestIsPending(_enrollmentRepository,studentId, courseId);
-        _enrollmentRepository.RejectStudent(studentId, courseId, reason);
+        _enrollmentRepository.RejectCourseEnrollment(studentId, courseId, reason);
     }
     private Teacher GetTeacher(long teacherId)
     {

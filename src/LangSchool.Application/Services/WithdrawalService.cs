@@ -8,9 +8,9 @@ public class WithdrawalService
     private readonly IWithdrawalRepository _withdrawalRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IStudentRepository _studentRepository;
-    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
 
-    public WithdrawalService(IWithdrawalRepository withdrawalRepository, ICourseRepository courseRepository, IStudentRepository studentRepository, IEnrollmentRepository enrollmentRepository)
+    public WithdrawalService(IWithdrawalRepository withdrawalRepository, ICourseRepository courseRepository, IStudentRepository studentRepository, ICourseEnrollmentRepository enrollmentRepository)
     {
         _withdrawalRepository = withdrawalRepository;
         _courseRepository = courseRepository;
@@ -21,8 +21,8 @@ public class WithdrawalService
     {
         var course = _courseRepository.GetById(courseId);
         if (course == null) return false;
-        var enrollmentStatus = _enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
-        if (enrollmentStatus != EnrollmentStatus.Accepted) return false;
+        var enrollmentStatus = _enrollmentRepository.GetCourseEnrollmentStatus(studentId, courseId);
+        if (enrollmentStatus != CourseEnrollmentStatus.Accepted) return false;
         var today = DateOnly.FromDateTime(DateTime.Today);
         if (course.StartDate > today) return false; 
         if (course.EndDate < today) return false;  

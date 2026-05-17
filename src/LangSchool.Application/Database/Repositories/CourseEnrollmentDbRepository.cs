@@ -3,15 +3,15 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
+public class CourseEnrollmentDbRepository : BaseRepository, ICourseEnrollmentRepository
 {
     public bool IsStudentEnrolledInCourse(long studentId, long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM course_enrollments WHERE student_id = @studentId AND course_id = @courseId";
-        AddParameter(command,"@studentId",studentId);
-        AddParameter(command,"@courseId",courseId);
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@courseId", courseId);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
@@ -20,10 +20,10 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM exam_enrollments WHERE student_id = @studentId AND exam_id = @examId";
-        AddParameter(command,"@studentId",studentId);
-        AddParameter(command,"@examId",examId);
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@examId", examId);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
-        
+
     }
 
     public void RequestCourseEnrollment(long studentId, long courseId)
@@ -31,53 +31,53 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"INSERT INTO course_enrollments (student_id, course_id, status, request_date) VALUES (@studentId, @courseId, @status, @requestDate) ON CONFLICT (student_id, course_id) DO UPDATE SET status = @status, request_date = @requestDate, rejection_reason = NULL";
-        AddParameter(command,"@studentId",studentId);
-        AddParameter(command,"@courseId",courseId);
-        AddParameter(command,"@status",(int)EnrollmentStatus.Pending);
-        AddParameter(command,"@requestDate",DateTime.Now);
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@courseId", courseId);
+        AddParameter(command, "@status", (int)CourseEnrollmentStatus.Pending);
+        AddParameter(command, "@requestDate", DateTime.Now);
         command.ExecuteNonQuery();
     }
-    
-    public void CancelEnrollmentRequest(long studentId, long courseId)
+
+    public void CancelCourseEnrollmentRequest(long studentId, long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"UPDATE course_enrollments SET status = @status WHERE student_id = @studentId AND course_id = @courseId";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@courseId", courseId);
-        AddParameter(command, "@status", (int)EnrollmentStatus.Withdrawn);
+        AddParameter(command, "@status", (int)CourseEnrollmentStatus.Withdrawn);
         command.ExecuteNonQuery();
     }
-    
-    public EnrollmentStatus? GetEnrollmentStatus(long studentId, long courseId)
+
+    public CourseEnrollmentStatus? GetCourseEnrollmentStatus(long studentId, long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT status FROM course_enrollments WHERE student_id = @studentId AND course_id = @courseId";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@courseId", courseId);
-        return command.ExecuteScalar() != null ? (EnrollmentStatus)Convert.ToInt32(command.ExecuteScalar()) : null;
+        return command.ExecuteScalar() != null ? (CourseEnrollmentStatus)Convert.ToInt32(command.ExecuteScalar()) : null;
     }
-    
-    public bool HasActiveCourse(long studentId)
+
+    public bool HasActiveCourseEnrollment(long studentId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT COUNT(*) > 0 FROM course_enrollments ce JOIN courses c ON ce.course_id = c.id WHERE ce.student_id = @studentId AND ce.status = @acceptedStatus AND ce.is_deleted= false AND c.status IN (@activeStatus, @scheduledStatus) AND c.start_date <= CURRENT_DATE AND (c.start_date + (c.duration_in_weeks * 7)) >= CURRENT_DATE";
         AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
         AddParameter(command, "@activeStatus", (int)CourseStatus.Active);
         AddParameter(command, "@scheduledStatus", (int)CourseStatus.Scheduled);
         return Convert.ToBoolean(command.ExecuteScalar());
     }
-    
-    public List<Course> GetActiveCourses(long studentId)
+
+    public List<Course> GetCoursesWithActiveEnrollments(long studentId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE ce.student_id = @studentId AND ce.status = @acceptedStatus AND ce.is_deleted= false AND c.status IN (@activeStatus, @scheduledStatus) AND c.start_date <= CURRENT_DATE AND (c.start_date + (c.duration_in_weeks * 7)) >= CURRENT_DATE";
         AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
         AddParameter(command, "@activeStatus", (int)CourseStatus.Active);
         AddParameter(command, "@scheduledStatus", (int)CourseStatus.Scheduled);
         var courses = new List<Course>();
@@ -88,15 +88,15 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         }
         return courses;
     }
-    
-    public void RejectOverlappingRequests(long studentId, DateOnly startDate, DateOnly endDate, long excludeCourseId)
+
+    public void RejectOverlappingCourseEnrollmentRequests(long studentId, DateOnly startDate, DateOnly endDate, long excludeCourseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"UPDATE course_enrollments SET status = @rejectedStatus, rejection_reason = @reason FROM courses c WHERE course_enrollments.course_id = c.id AND course_enrollments.student_id = @studentId AND course_enrollments.status = @pendingStatus AND c.id != @excludeCourseId AND c.start_date < @endDate AND (c.start_date + (c.duration_in_weeks * 7)) > @startDate";
         AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@rejectedStatus", (int)EnrollmentStatus.Rejected);
-        AddParameter(command, "@pendingStatus", (int)EnrollmentStatus.Pending);
+        AddParameter(command, "@rejectedStatus", (int)CourseEnrollmentStatus.Rejected);
+        AddParameter(command, "@pendingStatus", (int)CourseEnrollmentStatus.Pending);
         AddParameter(command, "@excludeCourseId", excludeCourseId);
         AddParameter(command, "@startDate", startDate.ToDateTime(TimeOnly.MinValue));
         AddParameter(command, "@endDate", endDate.ToDateTime(TimeOnly.MinValue));
@@ -104,25 +104,25 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         command.ExecuteNonQuery();
     }
 
-    public void DeleteStudentEnrollment(long studentId)
+    public void DeleteStudentCourseEnrollments(long studentId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"UPDATE course_enrollments SET is_deleted = true, status= @deletedStatus WHERE student_id= @studentId";
         AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@deletedStatus", (int)EnrollmentStatus.Deleted);
+        AddParameter(command, "@deletedStatus", (int)CourseEnrollmentStatus.Deleted);
         command.ExecuteNonQuery();
     }
 
-    public List<Course> GetCourseHistory(long studentId)
+    public List<Course> GetCourseEnrollmentHistory(long studentId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE ce.student_id= @studentId AND ce.status= @acceptedStatus AND (c.status= @completedStatus OR ce.is_deleted= true) ORDER BY c.start_date DESC";
         AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
-        AddParameter(command, "@completedStatus", (int)EnrollmentStatus.Completed);
-        var courses=new List<Course>();
+        AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
+        AddParameter(command, "@completedStatus", (int)CourseEnrollmentStatus.Completed);
+        var courses = new List<Course>();
         using IDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
@@ -130,38 +130,38 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         }
         return courses;
     }
-    
-    public void AcceptStudent(long studentId, long courseId)
+
+    public void AcceptCourseEnrollment(long studentId, long courseId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"UPDATE course_enrollments SET status = @status WHERE student_id = @studentId AND course_id = @courseId";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@courseId", courseId);
-        AddParameter(command, "@status", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@status", (int)CourseEnrollmentStatus.Accepted);
         command.ExecuteNonQuery();
     }
-    
-    public void RejectStudent(long studentId, long courseId, string reason)
+
+    public void RejectCourseEnrollment(long studentId, long courseId, string reason)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-    
+
         command.CommandText = @"UPDATE course_enrollments SET status = @status, rejection_reason = @reason WHERE student_id = @studentId AND course_id = @courseId";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@courseId", courseId);
-        AddParameter(command, "@status", (int)EnrollmentStatus.Rejected);
+        AddParameter(command, "@status", (int)CourseEnrollmentStatus.Rejected);
         AddParameter(command, "@reason", reason);
         command.ExecuteNonQuery();
     }
-    
-    public List<Course> GetPendingEnrollments(long teacherId)
+
+    public List<Course> GetCoursesWithPendingEnrollments(long teacherId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE c.teacher_id = @teacherId AND ce.status = @pendingStatus AND c.start_date > CURRENT_DATE";
         AddParameter(command, "@teacherId", teacherId);
-        AddParameter(command, "@pendingStatus", (int)EnrollmentStatus.Pending);
+        AddParameter(command, "@pendingStatus", (int)CourseEnrollmentStatus.Pending);
         var courses = new List<Course>();
         using IDataReader reader = command.ExecuteReader();
         while (reader.Read())
@@ -175,14 +175,14 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         var courseRepo = new CourseDbRepository();
         return courseRepo.GetById(courseId);
     }
-    public List<Course> GetCompletedCourses(long studentId)
+    public List<Course> GetCompletedCourseEnrollments(long studentId)
     {
         using var connection = CreateConnection();
         using var command = connection.CreateCommand();
         command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE ce.student_id = @studentId AND ce.status  IN (@acceptedStatus, @completedStatus) AND c.status = @finishedStatus ORDER BY c.start_date DESC";
         AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
-        AddParameter(command, "@completedStatus", (int)EnrollmentStatus.Completed);
+        AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
+        AddParameter(command, "@completedStatus", (int)CourseEnrollmentStatus.Completed);
         AddParameter(command, "@finishedStatus", (int)CourseStatus.Finished);
         var courses = new List<Course>();
         using var reader = command.ExecuteReader();
@@ -192,6 +192,5 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         }
         return courses;
     }
-    
-    
+
 }

@@ -8,7 +8,7 @@ namespace LangSchool.Uix.ViewModels;
 public class CourseOverviewViewModel:BaseViewModel
 {
     private readonly CourseService _courseService;
-    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly long  _userId;
     private readonly bool _isStudent;
     
@@ -35,7 +35,7 @@ public class CourseOverviewViewModel:BaseViewModel
     
     public event Action? CoursesChanged;
     
-    public CourseOverviewViewModel(CourseService courseService,IEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false)
+    public CourseOverviewViewModel(CourseService courseService, ICourseEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false)
     {
         _courseService = courseService;
         _enrollmentRepository = enrollmentRepository;
@@ -56,7 +56,7 @@ public class CourseOverviewViewModel:BaseViewModel
             model.IsStudentMode = _isStudent;
             if (_isStudent)
             {
-                model.EnrollmentStatus = _enrollmentRepository.GetEnrollmentStatus(_userId, course.Id);
+                model.EnrollmentStatus = _enrollmentRepository.GetCourseEnrollmentStatus(_userId, course.Id);
             }
             Courses.Add(model);
         }

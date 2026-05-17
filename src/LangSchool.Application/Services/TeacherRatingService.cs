@@ -7,8 +7,8 @@ public class TeacherRatingService
 {
     private readonly ITeacherRatingRepository _ratingRepository;
     private readonly ICourseRepository _courseRepository;
-    private readonly IEnrollmentRepository _enrollmentRepository;
-    public TeacherRatingService(ITeacherRatingRepository ratingRepository, ICourseRepository courseRepository, IEnrollmentRepository enrollmentRepository)
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
+    public TeacherRatingService(ITeacherRatingRepository ratingRepository, ICourseRepository courseRepository, ICourseEnrollmentRepository enrollmentRepository)
     {
         _ratingRepository = ratingRepository;
         _courseRepository = courseRepository;
@@ -18,8 +18,8 @@ public class TeacherRatingService
     {
         var course = _courseRepository.GetById(courseId);
         if (course == null || course.Status != CourseStatus.Finished) return false;
-        var enrollmentStatus = _enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
-        if (enrollmentStatus != EnrollmentStatus.Accepted && enrollmentStatus != EnrollmentStatus.Completed) return false;
+        var enrollmentStatus = _enrollmentRepository.GetCourseEnrollmentStatus(studentId, courseId);
+        if (enrollmentStatus != CourseEnrollmentStatus.Accepted && enrollmentStatus != CourseEnrollmentStatus.Completed) return false;
         return !_ratingRepository.HasRated(studentId, courseId);
     }
     public void RateTeacher(long studentId, long courseId, int rating)

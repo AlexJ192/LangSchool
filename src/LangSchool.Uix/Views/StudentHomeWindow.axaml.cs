@@ -11,7 +11,7 @@ namespace LangSchool.Uix.Views;
 public partial class StudentHomeWindow : Window
 {
     private readonly long _userId;
-    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private ObservableCollection<CourseViewModel> _activeCourses;
     private readonly CourseService _courseService;
     private readonly TeacherRatingService _ratingService;
@@ -25,9 +25,9 @@ public partial class StudentHomeWindow : Window
     {
         InitializeComponent();
         _userId = userId;
-        _enrollmentRepository = new EnrollmentDbRepository();
+        _enrollmentRepository = new CourseEnrollmentDbRepository();
         _courseService = new CourseService(new CourseDbRepository());
-        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new EnrollmentDbRepository());
+        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentDbRepository());
         _recommendationService = new CourseRecommendationService(new CourseDbRepository());
         LoadCourses();
 
@@ -39,7 +39,7 @@ public partial class StudentHomeWindow : Window
     }
     private void LoadActiveCourses()
     {
-        var activeCourses = _enrollmentRepository.GetActiveCourses(_userId);
+        var activeCourses = _enrollmentRepository.GetCoursesWithActiveEnrollments(_userId);
         _activeCourses = new ObservableCollection<CourseViewModel>();
         var withdrawalRepository = new WithdrawalDbRepository();
         foreach (var course in activeCourses)
@@ -54,7 +54,7 @@ public partial class StudentHomeWindow : Window
     }
     private void LoadCompletedCourses()
     {
-        var completedCourses = _enrollmentRepository.GetCompletedCourses(_userId);
+        var completedCourses = _enrollmentRepository.GetCompletedCourseEnrollments(_userId);
         _completedCourses = new ObservableCollection<CourseViewModel>();
         var ratingRepo = new TeacherRatingDbRepository();
         foreach (var course in completedCourses)
@@ -83,7 +83,7 @@ public partial class StudentHomeWindow : Window
         {
             var courseViewModel = _activeCourses.FirstOrDefault(c => c.Id == courseId);
             if (courseViewModel == null) return;
-            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new EnrollmentDbRepository());
+            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentDbRepository());
             var dialog = new WithdrawalSurveyWindow(withdrawalService, _userId, courseId, $"{courseViewModel.Language} {courseViewModel.LanguageLevel}", () => { LoadActiveCourses(); });
             await dialog.ShowDialog(this);
         }

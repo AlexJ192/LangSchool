@@ -18,7 +18,7 @@ public partial class PendingWithdrawalsWindow : Window
     {
         InitializeComponent();
         var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(),
-            new StudentDbRepository(), new EnrollmentDbRepository());
+            new StudentDbRepository(), new CourseEnrollmentDbRepository());
         _viewModel = new WithdrawalOverviewViewModel(withdrawalService, teacherId);
         DataContext = _viewModel;
         LoadWithdrawals();
