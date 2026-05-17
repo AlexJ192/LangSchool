@@ -3,8 +3,7 @@ using LangSchool.Application.Domain;
 
 namespace LangSchool.Application.Database.Repositories;
 
-// TODO: Should probably be split into two repositories - CourseEnrollmentRepository and ExamEnrollmentRepository, but for now it's easier to keep them together
-public class EnrollmentDbRepository : BaseRepository, IEnrollmentRepository
+public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentRepository
 {
     public bool IsStudentEnrolledInCourse(long studentId, long courseId)
     {

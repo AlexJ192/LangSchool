@@ -11,10 +11,10 @@ public class TeacherHomeWindowViewModel : BaseViewModel
 
     public TeacherHomeWindowViewModel(long teacherId)
     {
-        var enrollmentRepository = new EnrollmentDbRepository();
-        _examEnrollmentService = new ExamEnrollmentService(enrollmentRepository);
+        var examEnrollmentRepository = new ExamEnrollmentDbRepository();
+        _examEnrollmentService = new ExamEnrollmentService(examEnrollmentRepository);
         _examSessionService = new ExamSessionService();
-        var studentService = new StudentService(enrollmentRepository: enrollmentRepository);
+        var studentService = new StudentService(examEnrollmentRepository: examEnrollmentRepository);
 
         EnrollmentDashboard = new ExamEnrollmentDashboardViewModel(_examEnrollmentService, studentService, teacherId);
         EnrollmentDashboard.Load();

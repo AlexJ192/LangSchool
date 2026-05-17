@@ -5,11 +5,11 @@ namespace LangSchool.Application.Services;
 
 public class ExamEnrollmentService
 {
-    private readonly IEnrollmentRepository _repository;
+    private readonly IExamEnrollmentRepository _repository;
     private readonly ExamSessionService _examSessionService;
 
     public ExamEnrollmentService(
-        IEnrollmentRepository repository,
+        IExamEnrollmentRepository repository,
         ExamSessionService? examSessionService = null)
     {
         _repository = repository;
