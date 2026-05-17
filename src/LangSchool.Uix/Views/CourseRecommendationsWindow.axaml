@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.CourseRecommendationsWindow"
+        Title="Preporučeni kursevi"
+        Width="700" Height="500"
+        WindowStartupLocation="CenterOwner">
+    <Border Background="#ECF0F1" Padding="20">
+        <StackPanel Spacing="16">
+            <TextBlock Text="Preporučeni kursevi"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="#06402B"
+                       HorizontalAlignment="Center"/>
+            <Border Height="2" Width="60" Background="#C1E1C1" HorizontalAlignment="Center"/>
+            <TextBlock Text="Na osnovu Vašeg završenog kursa, preporučujemo sledeće kurseve:"
+                       FontSize="13"
+                       Foreground="#7F8C8D"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="350">
+                <ItemsControl x:Name="RecommendationsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" 
+                                    CornerRadius="10" 
+                                    Margin="0,0,0,10" 
+                                    Padding="15">
+                                <Grid ColumnDefinitions="3*, Auto">
+                                    <StackPanel Grid.Column="0" Spacing="5">
+                                        <TextBlock FontWeight="Bold" FontSize="16">
+                                            <Run Text="{Binding Course.Language}"/> <Run Text="{Binding Course.LanguageLevel}"/>
+                                        </TextBlock>
+                                        <TextBlock FontSize="12" Foreground="#7F8C8D">
+                                            <Run Text="Početak: "/><Run Text="{Binding Course.StartDate, StringFormat='dd.MM.yyyy'}"/>
+                                            <Run Text=" | Trajanje: "/><Run Text="{Binding Course.DurationInWeeks}"/> nedelja
+                                        </TextBlock>
+                                        <TextBlock FontSize="12" Foreground="#27AE60">
+                                            <Run Text=""/><Run Text="{Binding RecommendationReason}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" 
+                                                Orientation="Horizontal" 
+                                                Spacing="10" 
+                                                VerticalAlignment="Center">
+                                        <Button Content="Prijavi se"
+                                                Tag="{Binding Course.Id}"
+                                                Click="EnrollButton_Click"
+                                                Padding="20,10"
+                                                Background="#06402B"
+                                                Foreground="White"
+                                                CornerRadius="6"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock x:Name="EmptyMessage"
+                       Text="Trenutno nema dostupnih kurseva koje bismo vam preporučili."
+                       Foreground="#7F8C8D"
+                       FontSize="14"
+                       HorizontalAlignment="Center"
+                       Margin="0,40,0,0"
+                       IsVisible="False"/>
+            <Button Content="Zatvori" 
+                    Click="CloseButton_Click" 
+                    HorizontalAlignment="Right" 
+                    Padding="30,10"
+                    Background="#06402B"
+                    Foreground="White"
+                    CornerRadius="8"/>
+        </StackPanel>
+    </Border>
+</Window>
