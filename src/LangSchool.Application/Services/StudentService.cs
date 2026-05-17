@@ -9,13 +9,15 @@ public class StudentService : UserService
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionDbRepository;
     private readonly IExamEnrollmentRepository _examEnrollmentRepository;
+    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
 
-    public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null,IExamEnrollmentRepository? examEnrollmentRepository=null)
+    public StudentService(IStudentRepository? studentRepository = null, ICourseRepository? courseRepository = null, IExamSessionDbRepository? examSessionDbRepository = null, IExamEnrollmentRepository? examEnrollmentRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionDbRepository = examSessionDbRepository ?? new ExamSessionDbRepository();
         _examEnrollmentRepository = examEnrollmentRepository ?? new ExamEnrollmentDbRepository();
+        _courseEnrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
     }
     public long RegisterStudent(Student student)
     {
@@ -52,8 +54,9 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
+        _courseEnrollmentRepository.DeleteStudentCourseEnrollments(studentId);
         return _studentRepository.Delete(studentId);
-        
+
     }
 
     public Student GetStudentById(long studentId)
@@ -65,7 +68,7 @@ public class StudentService : UserService
     {
         var allCourses = _courseRepository.GetAllCourses();
         var activeCourses = allCourses.Where(course => course.Status == CourseStatus.Scheduled || course.Status == CourseStatus.Active);
-        var allExams=_examSessionDbRepository.GetAllSessions();
+        var allExams = _examSessionDbRepository.GetAllSessions();
         var activeExams = allExams.Where(exam => exam.Status == ExamSessionStatus.Scheduled);
         foreach (var course in activeCourses)
         {
@@ -83,7 +86,7 @@ public class StudentService : UserService
     {
         return _examEnrollmentRepository.IsStudentEnrolledInCourse(studentId, courseId);
     }
-    
+
     private bool IsStudentEnrolledInExam(long studentId, long examId)
     {
         return _examEnrollmentRepository.IsStudentEnrolledInExam(studentId, examId);

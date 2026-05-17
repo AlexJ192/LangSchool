@@ -1,0 +1,127 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.CourseWithdrawalRequestsWindow"
+        Title="Zahtevi za odustajanje"
+        Width="750" Height="550"
+        WindowStartupLocation="CenterOwner">
+    <Border Background="#ECF0F1" Padding="20">
+        <StackPanel Spacing="16">
+            <TextBlock x:Name="TitleText"
+                       Text="Zahtevi za odustajanje"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"/>
+            <Border Height="2" Width="60" Background="#C1E1C1" HorizontalAlignment="Left"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="450">
+                <ItemsControl x:Name="WithdrawalsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" 
+                                    CornerRadius="10" 
+                                    Margin="0,0,0,12" 
+                                    Padding="15">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" FontWeight="Bold" Foreground="#06402B">
+                                            <Run Text="Student: "/><Run Text="{Binding StudentName}"/>
+                                            <Run Text=" | Datum zahteva: "/><Run Text="{Binding RequestDate, StringFormat='dd.MM.yyyy'}"/>
+                                        </TextBlock>
+                                        <Border Grid.Column="1" 
+                                                Background="{Binding StatusColor}"
+                                                CornerRadius="10" 
+                                                Padding="8,3">
+                                            <TextBlock Text="{Binding StatusText}" 
+                                                       FontSize="11" 
+                                                       Foreground="White" 
+                                                       FontWeight="SemiBold"/>
+                                        </Border>
+                                    </Grid>
+                                    <Border Height="1" Background="#DDE3E9"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#06402B">Šta je očekivao/la:</TextBlock>
+                                    <TextBlock Text="{Binding Expectations}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#27AE60">Ispunjeno:</TextBlock>
+                                    <TextBlock Text="{Binding MetExpectations}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#E74C3C">Nije ispunjeno:</TextBlock>
+                                    <TextBlock Text="{Binding UnmetExpectations}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#06402B">Razlog odustajanja:</TextBlock>
+                                    <TextBlock Text="{Binding WithdrawalReason}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"/>
+                                    <TextBlock FontWeight="SemiBold" Foreground="#06402B" 
+                                               IsVisible="{Binding HasTeacherComment}">
+                                          Vaš komentar:
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding TeacherComment}" 
+                                               TextWrapping="Wrap" 
+                                               FontSize="13"
+                                               Background="#F8F9FA"
+                                               Padding="10"
+                                               IsVisible="{Binding HasTeacherComment}"
+                                               FontStyle="Italic"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right"
+                                                IsVisible="{Binding IsPending}">
+                                        <TextBox x:Name="CommentBox"
+                                                 Watermark="Komentar (opciono)"
+                                                 Width="250"
+                                                 Padding="10,8"
+                                                 Background="#F5F5F5"
+                                                 BorderThickness="0"
+                                                 CornerRadius="8"/>
+                                        <Button Content="Odobri"
+                                                Background="#27AE60"
+                                                Foreground="White"
+                                                CornerRadius="6"
+                                                Padding="15,8"
+                                                Tag="{Binding Id}"
+                                                Click="ApproveButton_Click"/>
+                                        <Button Content="Odbij"
+                                                Background="#E74C3C"
+                                                Foreground="White"
+                                                CornerRadius="6"
+                                                Padding="15,8"
+                                                Tag="{Binding Id}"
+                                                Click="RejectButton_Click"/>
+                                    </StackPanel>
+                                    <TextBlock IsVisible="{Binding IsProcessed}"
+                                               Foreground="{Binding StatusColor}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Right">
+                                        <Run Text="✓ "/><Run Text="{Binding StatusText}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock x:Name="EmptyMessage" 
+                       Text="Nema zahteva za odustajanje za ovaj kurs."
+                       Foreground="#7F8C8D"
+                       FontSize="14"
+                       HorizontalAlignment="Center"
+                       Margin="0,40,0,0"
+                       IsVisible="False"/>
+            <Button Content="Zatvori" 
+                    Click="CloseButton_Click" 
+                    HorizontalAlignment="Right" 
+                    Padding="30,10"
+                    Background="#95A5A6"
+                    Foreground="White"
+                    CornerRadius="8"/>
+        </StackPanel>
+    </Border>
+</Window>

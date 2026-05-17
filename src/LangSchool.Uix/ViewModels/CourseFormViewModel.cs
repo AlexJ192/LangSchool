@@ -84,7 +84,7 @@ public class CourseFormViewModel : BaseViewModel
             }
             return true;
         }
-        catch (CourseService.CourseValidationException ex)
+        catch (CourseValidator.CourseValidationException ex)
         {
             ErrorMessage = ex.Message;
             return false;
