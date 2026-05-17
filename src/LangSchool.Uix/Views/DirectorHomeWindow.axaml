@@ -43,6 +43,10 @@
                         Height="40"
                         Click="SearchTeachersButton_Click"/>
                 <Button Content="Upravljanje učionicama" Padding="16,8" Click="ClassroomCountConfig_Click"/>
+                <Button Content="Prikaži blokirane učenike"
+                        Width="200"
+                        Height="40"
+                        Click="BlockedStudentsButton_Click"/>
             </StackPanel>
         </Grid>
     </Grid>
