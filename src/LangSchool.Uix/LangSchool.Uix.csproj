@@ -49,6 +49,9 @@
       <DependentUpon>CourseDetailsWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\PendingWithdrawalsWindow.axaml.cs">
+      <DependentUpon>PendingWithdrawalsWindow.axaml</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>
