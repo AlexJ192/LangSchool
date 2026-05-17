@@ -1,13 +1,14 @@
 using LangSchool.Application.Database.Repositories;
-
-namespace LangSchool.Application.Services;
-using LangSchool.Application.Domain;
 using MailKit.Net.Smtp;
 using MimeKit;
-using System.Threading.Tasks;
+
+namespace LangSchool.Application.Services;
 
 public class EmailService
 {
+    private const string SmtpHost = "localhost";
+    private const int SmtpPort = 1025;
+
     public async Task SendEmailAsync(
         string fromEmail,
         string toEmail,
@@ -34,8 +35,8 @@ public class EmailService
         using var client = new SmtpClient();
 
         await client.ConnectAsync(
-            "localhost",
-            1025,
+            SmtpHost,
+            SmtpPort,
             false);
 
         await client.SendAsync(message);
@@ -43,47 +44,108 @@ public class EmailService
         await client.DisconnectAsync(true);
     }
 
-    public async void SendAceptedEnrollmentMessage(long teacherId, long studentId, long courseId)
+    public async Task SendAcceptedEnrollmentMessage(
+        long teacherId,
+        long studentId,
+        long courseId)
     {
-        var teacherEmail = (new TeacherDbRepository()).GetById(teacherId).EmailAddress;
-        var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
-        var course = (new CourseDbRepository()).GetById(courseId);
+        var teacherEmail =
+            (new TeacherDbRepository())
+            .GetById(teacherId)
+            .EmailAddress;
+
+        var studentEmail =
+            (new StudentDbRepository())
+            .GetById(studentId)
+            .EmailAddress;
+
+        var course =
+            (new CourseDbRepository())
+            .GetById(courseId);
+
         string subject = "Prihvacena prijava";
-        string message = "Postovani,\n\nObavestavamo vas da je vasa prijava za kurs " 
-                         + course.Language + " " + course.LanguageLevel.ToString()
-                         + " odobrena.";
+
+        string message =
+            "Postovani,\n\n" +
+            "Obavestavamo vas da je vasa prijava za kurs " +
+            course.Language + " " +
+            course.LanguageLevel +
+            " odobrena.";
+
         await SendEmailAsync(
             teacherEmail,
             studentEmail,
             subject,
             message);
     }
-    
-    public async void SendDeclinedEnrollmentMessage(long teacherId, long studentId, long courseId, string reason)
+
+    public async Task SendDeclinedEnrollmentMessage(
+        long teacherId,
+        long studentId,
+        long courseId,
+        string reason)
     {
-        var teacherEmail = (new TeacherDbRepository()).GetById(teacherId).EmailAddress;
-        var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
-        var course = (new CourseDbRepository()).GetById(courseId);
+        var teacherEmail =
+            (new TeacherDbRepository())
+            .GetById(teacherId)
+            .EmailAddress;
+
+        var studentEmail =
+            (new StudentDbRepository())
+            .GetById(studentId)
+            .EmailAddress;
+
+        var course =
+            (new CourseDbRepository())
+            .GetById(courseId);
+
         string subject = "Odbijena prijava";
-        string message = "Postovani,\n\nObavestavamo vas da je vasa prijava za kurs " 
-                         + course.Language + " " + course.LanguageLevel.ToString()
-                         + " odbijena./n/nRazlog odbijanja: " + reason;
+
+        string message =
+            "Postovani,\n\n" +
+            "Obavestavamo vas da je vasa prijava za kurs " +
+            course.Language + " " +
+            course.LanguageLevel +
+            " odbijena.\n\n" +
+            "Razlog odbijanja: " + reason;
+
         await SendEmailAsync(
             teacherEmail,
             studentEmail,
             subject,
             message);
     }
-    
-    public async void SendPenalizedMessage(long teacherId, long studentId, long courseId, string reason)
+
+    public async Task SendPenalizedMessage(
+        long teacherId,
+        long studentId,
+        long courseId,
+        string reason)
     {
-        var teacherEmail = (new TeacherDbRepository()).GetById(teacherId).EmailAddress;
-        var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
-        var course = (new CourseDbRepository()).GetById(courseId);
+        var teacherEmail =
+            (new TeacherDbRepository())
+            .GetById(teacherId)
+            .EmailAddress;
+
+        var studentEmail =
+            (new StudentDbRepository())
+            .GetById(studentId)
+            .EmailAddress;
+
+        var course =
+            (new CourseDbRepository())
+            .GetById(courseId);
+
         string subject = "Penalni poeni";
-        string message = "Postovani,\n\nObavestavamo vas da Vas je profesor sa kursa " 
-                         + course.Language + " " + course.LanguageLevel.ToString()
-                         + "kaznio penalnim poenom./n/nKaznjeni ste zbog: " + reason;
+
+        string message =
+            "Postovani,\n\n" +
+            "Obavestavamo vas da Vas je profesor sa kursa " +
+            course.Language + " " +
+            course.LanguageLevel +
+            " kaznio penalnim poenom.\n\n" +
+            "Kaznjeni ste zbog: " + reason;
+
         await SendEmailAsync(
             teacherEmail,
             studentEmail,
