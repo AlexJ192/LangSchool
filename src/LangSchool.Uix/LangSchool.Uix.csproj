@@ -45,10 +45,6 @@
       <DependentUpon>SearchTeachersWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Views\BlockedStudentsWindow.axaml.cs">
-      <DependentUpon>BlockedStudentsWindow.axaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
   </ItemGroup>
 
 </Project>
