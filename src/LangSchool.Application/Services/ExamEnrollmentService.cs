@@ -18,11 +18,11 @@ public class ExamEnrollmentService
 
     public Dictionary<ExamSession, List<ExamEnrollment>> GetEnrollmentsForExamsInNextFiveDays(long? teacherId = null)
     {
-        DateTime now = DateTime.Now;
-        DateTime fiveDaysFromNow = now.AddDays(5);
+        DateTime today = DateTime.Today;
+        DateTime fiveDaysFromNow = today.AddDays(5);
 
         List<ExamSession> upcomingExams = _examSessionService.GetAll(teacherId)
-            .Where(exam => exam.ExamDateTime >= now &&
+            .Where(exam => exam.ExamDateTime >= today &&
                            exam.ExamDateTime <= fiveDaysFromNow &&
                            !exam.IsCancelled())
             .ToList();

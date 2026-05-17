@@ -34,6 +34,12 @@ public class TeacherHomeWindowViewModel : BaseViewModel
         EnrollmentDashboard.Load();
     }
 
+    public void FinishExam(long examId)
+    {
+        _examSessionService.Finish(examId);
+        EnrollmentDashboard.Load();
+    }
+
     public void RemoveStudent(long studentId)
     {
         _studentService.DeleteStudent(studentId);

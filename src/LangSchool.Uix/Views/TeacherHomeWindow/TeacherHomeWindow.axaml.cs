@@ -76,6 +76,34 @@ public partial class TeacherHomeWindow : Window
         }
     }
 
+    private async void FinishExamButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamEnrollmentGroupViewModel examGroup })
+        {
+            return;
+        }
+
+        bool confirmed = await ConformationDialog.ShowAsync(
+            this,
+            title: "Završetak ispita",
+            message: $"Da li ste sigurni da želite da završite ispit za {examGroup.Exam.Language} ({examGroup.Exam.ExamDateTime})?");
+
+        if (!confirmed || DataContext is not TeacherHomeWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        try
+        {
+            viewModel.FinishExam(examGroup.Exam.Id);
+            UpdateActiveSessionsHeaderVisibility();
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorDialog.ShowError(this, ex.Message);
+        }
+    }
+
     private async void RemoveStudentButton_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: ExamEnrollmentViewModel enrollment })

@@ -9,7 +9,6 @@ public class ExamSessionService
     private readonly CourseService _courseService;
     private readonly CourseValidator _validator;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
-    private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
     public ExamSessionService(
         ExamSessionDbRepository? examSessionRepository = null,
@@ -94,6 +93,17 @@ public class ExamSessionService
         return _sessionRepository.GetById(id);
     }
 
+    public ExamSession Finish(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsActive(existingSession);
+        ValidateSessionFinishTime(existingSession);
+        existingSession.Finish();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
     public void Delete(long id)
     {
         var existingSession = _sessionRepository.GetById(id);
@@ -153,6 +163,14 @@ public class ExamSessionService
         }
     }
 
+    private static void ValidateSessionIsActive(ExamSession existingSession)
+    {
+        if (!existingSession.IsActive())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti aktivan pre završetka.");
+        }
+    }
+
     private static void ValidateSessionStartTime(ExamSession existingSession)
     {
         if (DateTime.Now < existingSession.ExamDateTime)
@@ -161,10 +179,18 @@ public class ExamSessionService
         }
     }
 
+    private static void ValidateSessionFinishTime(ExamSession existingSession)
+    {
+        if (DateTime.Now < existingSession.ExamDateTime + ExamSession.DURATION)
+        {
+            throw new InvalidOperationException("Ispitni termin ne može da se završi pre isteka trajanja ispita.");
+        }
+    }
+
     private void ValidateSessionOverlap(ExamSession session, long? excludeSessionId = null)
     {
         var start = session.ExamDateTime;
-        var end = session.ExamDateTime + EXAM_DURATION;
+        var end = session.ExamDateTime + ExamSession.DURATION;
         if (_sessionRepository.HasOverlappingSessions(start, end, excludeSessionId))
         {
             throw new InvalidOperationException("Ispitni termin se preklapa sa postojećim terminom.");

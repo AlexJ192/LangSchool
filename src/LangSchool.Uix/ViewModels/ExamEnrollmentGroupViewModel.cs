@@ -10,6 +10,7 @@ public class ExamEnrollmentGroupViewModel : BaseViewModel
     public int EnrollmentCount => Enrollments.Count;
     public bool CanConfirmExam => Exam.Status == ExamSessionStatus.Scheduled;
     public bool CanStartExam => Exam.Status == ExamSessionStatus.Confirmed && DateTime.Now >= Exam.ExamDateTimeValue;
+    public bool CanFinishExam => Exam.Status == ExamSessionStatus.Active && DateTime.Now >= Exam.ExamDateTimeValue + ExamSession.DURATION;
     public bool IsActiveExam => Exam.Status == ExamSessionStatus.Active;
 
     public ExamEnrollmentGroupViewModel(

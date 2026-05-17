@@ -39,7 +39,7 @@ public class ExamEnrollmentDashboardViewModel : BaseViewModel
                 .ToList();
 
             var examGroup = new ExamEnrollmentGroupViewModel(new ExamSessionViewModel(pair.Key, showActions: false), enrollments);
-            if (pair.Key.IsActive())
+            if (pair.Key.IsActive() || pair.Key.IsFinished())
             {
                 ActiveExams.Add(examGroup);
             }
