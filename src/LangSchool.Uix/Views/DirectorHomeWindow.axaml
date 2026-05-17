@@ -47,6 +47,12 @@
                         Width="200"
                         Height="40"
                         Click="BlockedStudentsButton_Click"/>
+                <Button Content="Pošalji zahvalnice"
+                        Click="TopStudentNotificationButton_Click"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"/>
             </StackPanel>
         </Grid>
     </Grid>
