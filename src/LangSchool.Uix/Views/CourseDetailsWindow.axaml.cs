@@ -36,6 +36,8 @@ public partial class CourseDetailsWindow : Window
         RejectEnrollmentButton.IsVisible = _canBeUpdated;
         AceptEnrollmentButton.IsEnabled = !_canBeUpdated;
         RejectEnrollmentButton.IsEnabled = !_canBeUpdated;
+        PenalizeButton.IsVisible = !(_course.Status == CourseStatus.Finished);
+        PenalizeButton.IsEnabled = !(_course.Status == CourseStatus.Finished);
     }
 
     private void LoadStudents()

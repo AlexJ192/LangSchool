@@ -45,8 +45,8 @@
                         <TextBlock Grid.Column="1" Text="Prezime" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="2" Text="Datum rodjenja" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="3" Text="Email" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="5" Text="Penalni poeni" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="4" Text="Zavrseni kursevi" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="4" Text="Penalni poeni" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="5" Text="Kursevi" FontWeight="SemiBold"/>
                     </Grid>
                 </Border>
                 <DataGrid x:Name="StudentsDataGrid"
