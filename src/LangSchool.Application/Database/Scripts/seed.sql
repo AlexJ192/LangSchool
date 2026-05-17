@@ -71,3 +71,7 @@ INSERT INTO course_enrollments(student_id, course_id, status) VALUES
 (9, 1, 0),
 (9, 2, 0),
 (9, 6, 0);
+
+UPDATE course_enrollments
+SET status = 1
+WHERE course_id IN (1, 2);

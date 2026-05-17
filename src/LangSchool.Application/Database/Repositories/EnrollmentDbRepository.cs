@@ -76,7 +76,7 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE ce.student_id = @studentId AND ce.status = @acceptedStatus AND ce.is_deleted= false AND c.status IN (@activeStatus, @scheduledStatus) AND c.start_date <= CURRENT_DATE AND (c.start_date + (c.duration_in_weeks * 7)) >= CURRENT_DATE";
+        command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE ce.student_id = @studentId AND ce.status = @acceptedStatus AND ce.is_deleted = false AND c.status IN (@activeStatus, @scheduledStatus) AND c.start_date <= CURRENT_DATE AND (c.start_date + (c.duration_in_weeks * 7)) >= CURRENT_DATE";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
         AddParameter(command, "@activeStatus", (int)CourseStatus.Active);
