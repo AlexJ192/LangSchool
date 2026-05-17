@@ -31,6 +31,7 @@ public partial class ProfileWindow : Window
         GenderBox.SelectedIndex = (int)_viewModel.Gender;
         EducationBox.SelectedIndex = (int)_viewModel.EducationLevel;
         GenderBox.IsEnabled = _viewModel.IsGenderEnabled;
+        PenaltyPointsBox.Text = _viewModel.PenaltyPoints.ToString();
     }
 
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)

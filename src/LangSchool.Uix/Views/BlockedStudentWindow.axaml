@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.BlockedStudentsWindow"
+        Title="Blokirani učenici" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="1" Margin="10" Spacing="15">
+            <TextBlock Text="Blokirani studenti" FontSize="18" FontWeight="Bold"/>
+            <DataGrid x:Name="BlockedStudentsGrid" AutoGenerateColumns="False" Height="250">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                    <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="120"/>
+                    <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="120"/>
+                    <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="200"/>
+                    <DataGridTextColumn Header="Penalty poeni" Binding="{Binding PenaltyPoints}" Width="120"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+
+        <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Grid.Row="1"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Grid.Row="1">
+            <Button x:Name="UnblockStudentButton" Content="Odblokiraj učenika" Click="UnblockStudentButton_Click" Width="200"></Button>
+            <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>
+        </StackPanel>
+    </Grid>
+</Window>

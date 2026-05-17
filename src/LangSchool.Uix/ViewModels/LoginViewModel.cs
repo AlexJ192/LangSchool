@@ -13,7 +13,7 @@ public class LoginViewModel : BaseViewModel
     public string ErrorMessage { get; set; } = string.Empty;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     
-    public (long UserId, Role Role,bool IsDeleted)? AuthResult { get; private set; }
+    public (long UserId, Role Role,bool IsDeleted, bool IsBlocked)? AuthResult { get; private set; }
     
     public LoginViewModel(IUserRepository userRepository)
     {
