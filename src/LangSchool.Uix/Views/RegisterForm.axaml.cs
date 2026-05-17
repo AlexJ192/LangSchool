@@ -17,6 +17,12 @@ public partial class RegisterForm : Window
         InitializeComponent();
         _viewModel = new RegisterViewModel(new StudentService());
         DataContext = _viewModel;
+        FirstNameBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.Name)) { Source = _viewModel });
+        LastNameBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.Surname)) { Source = _viewModel });
+        PhoneBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.PhoneNumber)) { Source = _viewModel });
+        EmailBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.Email)) { Source = _viewModel });
+        PasswordBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.Password)) { Source = _viewModel });
+        
     }
     
 
@@ -50,13 +56,11 @@ public partial class RegisterForm : Window
         return EducationLevel.HighSchool;
     }
     
-    private void CancelButton_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
-
     private void NavigateToLogin()
     {
         new LogInForm().Show();
         Close();
     }
-    
+    private void BackToLogin_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
    
 }

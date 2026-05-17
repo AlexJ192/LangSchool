@@ -15,6 +15,8 @@ public partial class LogInForm : Window
         InitializeComponent();
         _viewModel = new LoginViewModel(new UserDbRepository());
         DataContext = _viewModel;
+        EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
+        PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
     }
 
     private void LoginButton_Click(object? sender, RoutedEventArgs e)

@@ -11,66 +11,37 @@ namespace LangSchool.Uix.Views;
 
 public partial class CourseOverviewWindow : Window
 {
+    private readonly CourseOverviewViewModel _viewModel;
     private readonly bool _isStudent;
-    private readonly long _teacherId;
-    private readonly CourseService _courseService;
-    private CourseViewModel? _selectedCourse;
+    private readonly long _userId;
+   
 
-    public CourseOverviewWindow(long teacherId, bool isStudent = false)
+    public CourseOverviewWindow(long userId, bool isStudent = false)
     {
-        _isStudent = isStudent;
-        _teacherId = teacherId;
-        _courseService = new CourseService(new CourseDbRepository());
         InitializeComponent();
+        _isStudent = isStudent;
+        _userId = userId;
+        var courseService = new CourseService(new CourseDbRepository());
+        var enrollmentRepository = new EnrollmentDbRepository();
+        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent);
+        DataContext = _viewModel;
+        this.Opened += async (_, _) => await LoadCourses();
+
     }
 
-    private void OnWindowOpened(object? sender, EventArgs e)
+    private async void OnWindowOpened(object? sender, EventArgs e)
     {
-        LoadCoursesWraper();
+        await LoadCourses();
     }
 
-    private void LoadCoursesWraper(string? languageFilter = null, LanguageLevel? levelFilter = null,
-        DateOnly? start = null, DateOnly? end = null, int? durationFilter = null, bool? isOnlineFilter = null)
+    private async Task LoadCourses()
     {
+        await _viewModel.LoadCourses();
+        ClearSelection();
         if (_isStudent)
         {
             DisableButtons();
-            LoadAvailableCourses(languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
         }
-        else
-        {
-            LoadCourses(languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
-        }
-    }
-    private void LoadAvailableCourses(string? languageFilter = null, LanguageLevel? levelFilter = null, DateOnly? start = null, DateOnly? end = null, int? durationFilter = null, bool? isOnlineFilter = null)
-    {
-        try
-        {
-            var courses = _courseService.GetAvailableCourses();
-            var filtered = FilterCourses(courses, languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
-            CoursesDataGrid.ItemsSource = filtered.Select(c => new CourseViewModel(c)).ToList();
-            ClearSelection();
-        }
-        catch (Exception exception)
-        {
-            ErrorDialog.ShowError(this, $"Greška pri učitavanju kurseva: {exception.Message}");
-        }
-
-    }
-    private void LoadCourses(string? languageFilter = null, LanguageLevel? levelFilter = null, DateOnly? start = null, DateOnly? end = null, int? durationFilter = null, bool? isOnlineFilter = null)
-    {
-        try
-        {
-            var allCourses = _courseService.GetCoursesByTeacher(_teacherId);
-            var filtered = FilterCourses(allCourses, languageFilter, levelFilter, start, end, durationFilter, isOnlineFilter);
-            CoursesDataGrid.ItemsSource = filtered.Select(c => new CourseViewModel(c)).ToList();
-            ClearSelection();
-        }
-        catch (Exception exception)
-        {
-            ErrorDialog.ShowError(this, $"Greška pri učitavanju kurseva: {exception.Message}");
-        }
-
     }
 
     private static List<Course> FilterCourses(IEnumerable<Course> courses, string? languageFilter,
@@ -104,87 +75,87 @@ public partial class CourseOverviewWindow : Window
 
     private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e)
     {
-        _selectedCourse = CoursesDataGrid.SelectedItem as CourseViewModel;
-        bool canUpdate = _selectedCourse?.CanBeUpdated ?? false;
+        _viewModel.SelectedCourse = CoursesDataGrid.SelectedItem as CourseViewModel;
+        bool canUpdate = _viewModel.SelectedCourse?.CanBeUpdated ?? false;
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
-        DeleteCourseButton.IsEnabled = _selectedCourse != null;
-        CourseDetailsButton.IsEnabled = _selectedCourse != null;
+        DeleteCourseButton.IsEnabled = _viewModel.SelectedCourse != null;
+        CourseDetailsButton.IsEnabled = true;
     }
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_courseService,_teacherId, existingCourse: null);
+        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: null);
         await dialog.ShowDialog(this);
-        LoadCourses();
+        await LoadCourses();
     }
 
     private async void UpdateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedCourse == null) return;
-        var course = _courseService.GetCourseById(_selectedCourse.Id);
+        if (_viewModel.SelectedCourse == null) return;
+        var courseService = new CourseService(new CourseDbRepository());
+        var course = courseService.GetCourseById(_viewModel.SelectedCourse.Id);
         if (course == null) return;
-        var dialog = new CourseFormWindow(_courseService,_teacherId, existingCourse: course);
+        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: course);
         await dialog.ShowDialog(this);
-        LoadCourses();
+        await LoadCourses();
     }
 
     private async void CancelCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedCourse == null) return;
-        bool confirmed = await ConformationDialog.ShowAsync(this, title: "Potvrda otkazivanja", message: $"Da li ste sigurni da želite da otkažeze kurs '{_selectedCourse.Language} {_selectedCourse.LanguageLevel}' ?");
+        if (_viewModel.SelectedCourse == null) return;
+        bool confirmed = await ConformationDialog.ShowAsync(this, title: "Potvrda otkazivanja", message: $"Da li ste sigurni da želite da otkažeze kurs '{_viewModel.SelectedCourse.Language} {_viewModel.SelectedCourse.LanguageLevel}' ?");
         if (!confirmed) return;
-        try
-        {
-            _courseService.CancelCourse(_selectedCourse.Id);
-            LoadCourses();
-        }
-        catch (CourseService.CourseValidationException exception)
-        {
-            ErrorDialog.ShowError(this, exception.Message);
-        }
+        await _viewModel.CancelCourse(_viewModel.SelectedCourse.Id);
+        await LoadCourses();
 
     }
 
-    private async void DeleteCourseButton_OnClick(object? sender, RoutedEventArgs e)
+    private async void DeleteCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedCourse == null) return;
-        bool confirmed = await ConformationDialog.ShowAsync(this, title: "Potvrda brisanja", message: $"Da li ste sigurni da želite da obrišete kurs '{_selectedCourse.Language} {_selectedCourse.LanguageLevel}' ?");
+        if (_viewModel.SelectedCourse == null) return;
+        bool confirmed = await ConformationDialog.ShowAsync(this, title: "Potvrda brisanja", message: $"Da li ste sigurni da želite da obrišete kurs '{_viewModel.SelectedCourse.Language} {_viewModel.SelectedCourse.LanguageLevel}' ?");
         if (!confirmed) return;
-        try
-        {
-            _courseService.DeleteCourse(_selectedCourse.Id);
-            LoadCourses();
-        }
-        catch (CourseService.CourseValidationException exception)
-        {
-            ErrorDialog.ShowError(this, exception.Message);
-        }
+        await _viewModel.DeleteCourse(_viewModel.SelectedCourse.Id);
+        await LoadCourses();
+    }
+
+    private async void EnrollCourseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is long courseId) await _viewModel.RequestEnrollment(courseId);
+        
+    }
+
+    private async void CancelEnrollmentButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if(sender is Button button && button.Tag is long courseId) await _viewModel.CancelEnrollment(courseId);
     }
 
     private void SearchCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        string? language = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? null : LanguageFilterBox.Text.Trim();
-        LanguageLevel? level = null;
+        _viewModel.LanguageFilter =
+            string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? "" : LanguageFilterBox.Text.Trim();
+        
         if (LevelFilterComboBox.SelectedItem is ComboBoxItem selectedLevel)
         {
-            level = Enum.Parse<LanguageLevel>(selectedLevel.Content!.ToString()!);
+            _viewModel.LevelFilter = Enum.Parse<LanguageLevel>(selectedLevel.Content!.ToString()!);
         }
-
-        DateOnly? startDate = StartDateFromPicker.SelectedDate.HasValue
-            ? DateOnly.FromDateTime(StartDateFromPicker.SelectedDate.Value.DateTime) : null;
-        DateOnly? endDate = StartDateToPicker.SelectedDate.HasValue
-            ? DateOnly.FromDateTime(StartDateToPicker.SelectedDate.Value.DateTime)
-            : null;
-        int? duration = (DurationFilterInput.Value == null || DurationFilterInput.Value == 0)
-            ? null : (int)DurationFilterInput.Value;
-        bool? isOnline = null;
+        else
+        {
+            _viewModel.LevelFilter = null;
+        }
+        _viewModel.StartDate= StartDateFromPicker.SelectedDate.HasValue ? DateOnly.FromDateTime(StartDateFromPicker.SelectedDate.Value.DateTime) : null;
+        _viewModel.EndDate = StartDateToPicker.SelectedDate.HasValue ? DateOnly.FromDateTime(StartDateToPicker.SelectedDate.Value.DateTime) : null;
+        _viewModel.DurationFilter = (DurationFilterInput.Value == null || DurationFilterInput.Value == 0) ? null : (int)DurationFilterInput.Value;
         if (OnlineFilterComboBox.SelectedItem is ComboBoxItem selectedOnline)
         {
-            isOnline = selectedOnline.Content!.ToString() == "Online";
+            _viewModel.IsOnlineFilter = selectedOnline.Content!.ToString() == "Online";
         }
-
-        LoadCoursesWraper(language, level, startDate, endDate, duration, isOnline);
+        else
+        {
+            _viewModel.IsOnlineFilter = null;
+        }
+        _ = _viewModel.LoadCourses();
     }
 
     private void ResetCourseButton_Click(object? sender, RoutedEventArgs e)
@@ -195,7 +166,8 @@ public partial class CourseOverviewWindow : Window
         StartDateToPicker.SelectedDate = null;
         DurationFilterInput.Value = 0;
         OnlineFilterComboBox.SelectedItem = null;
-        LoadCoursesWraper();
+        _viewModel.ResetFilters();
+        _ = _viewModel.LoadCourses();
     }
 
     private void DisableButtons()
@@ -208,12 +180,12 @@ public partial class CourseOverviewWindow : Window
 
     private void CourseDetailsButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedCourse == null) return;
-        var course = _courseService.GetCourseById(_selectedCourse.Id);
+        if (_viewModel.SelectedCourse == null) return;
+        CourseService courseService = new CourseService();
+        var course = courseService.GetCourseById(_viewModel.SelectedCourse.Id);
         if (course == null) return;
         this.Close();
         var courseDetailsWindow = new CourseDetailsWindow(course);
         courseDetailsWindow.Show();
-        //await dialog.ShowDialog(this);
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 
@@ -7,21 +8,23 @@ namespace LangSchool.Uix.ViewModels;
 public class CourseOverviewViewModel:BaseViewModel
 {
     private readonly CourseService _courseService;
-    private readonly long _teacherId;
+    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly long  _userId;
     private readonly bool _isStudent;
     
     public ObservableCollection<CourseViewModel> Courses { get; } = new();
    
     public string LanguageFilter { get; set; } = string.Empty;
     public LanguageLevel? LevelFilter { get; set; }
-    public DateOnly? StartDateFrom { get; set; }
-    public DateOnly? StartDateTo { get; set; }
+    public DateOnly? StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
     public int? DurationFilter { get; set; }
     public bool? IsOnlineFilter { get; set; }
     public bool IsStudentMode => _isStudent;
     public bool IsTeacherMode => !_isStudent;
     public CourseViewModel? SelectedCourse { get; set; }
     
+    public CourseService CourseService => _courseService;
     public bool CanUpdateCourse(CourseViewModel? course) => course?.CanBeUpdated ?? false;
     public bool CanCancelCourse(CourseViewModel? course) => course?.CanBeUpdated ?? false;
     public bool CanDeleteCourse(CourseViewModel? course) => course != null;
@@ -30,14 +33,17 @@ public class CourseOverviewViewModel:BaseViewModel
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public bool IsError { get; private set; }
     
-    public CourseOverviewViewModel(CourseService courseService, long teacherId, bool isStudent = false)
+    public event Action? CoursesChanged;
+    
+    public CourseOverviewViewModel(CourseService courseService,IEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false)
     {
         _courseService = courseService;
-        _teacherId = teacherId;
+        _enrollmentRepository = enrollmentRepository;
+        _userId = userId;
         _isStudent = isStudent;
     }
     
-    public void LoadCourses()
+    public async Task LoadCourses()
     {
         Courses.Clear();
         
@@ -46,15 +52,22 @@ public class CourseOverviewViewModel:BaseViewModel
         
         foreach (var course in filteredCourses)
         {
-            Courses.Add(new CourseViewModel(course));
+            var model=new CourseViewModel(course);
+            model.IsStudentMode = _isStudent;
+            if (_isStudent)
+            {
+                model.EnrollmentStatus = _enrollmentRepository.GetEnrollmentStatus(_userId, course.Id);
+            }
+            Courses.Add(model);
         }
-        
         ClearMessage();
+        CoursesChanged?.Invoke();
     }
     
     private List<Course> GetCoursesByRole()
     {
-        return _isStudent ? _courseService.GetAvailableCourses() : _courseService.GetCoursesByTeacher(_teacherId);
+        return _isStudent ? _courseService.GetAvailableCourses() : _courseService.GetCoursesByTeacher(_userId);
+        
     }
     
     private List<Course> FilterCourses(List<Course> courses)
@@ -62,8 +75,8 @@ public class CourseOverviewViewModel:BaseViewModel
         var filtered = courses.AsEnumerable();
         filtered = FilterByLanguage(filtered);
         filtered = FilterByLevel(filtered);
-        filtered = FilterByStartDateFrom(filtered);
-        filtered = FilterByStartDateTo(filtered);
+        filtered = FilterByStartDate(filtered);
+        filtered = FilterByEndDate(filtered);
         filtered = FilterByDuration(filtered);
         filtered = FilterByOnlineStatus(filtered);
         return filtered.ToList();
@@ -80,17 +93,17 @@ public class CourseOverviewViewModel:BaseViewModel
         return courses.Where(course => course.LanguageLevel == LevelFilter.Value);
     }
     
-    private IEnumerable<Course> FilterByStartDateFrom(IEnumerable<Course> courses)
+    private IEnumerable<Course> FilterByStartDate(IEnumerable<Course> courses)
     {
-        if (!StartDateFrom.HasValue) return courses;
-        return courses.Where(course => course.StartDate >= StartDateFrom.Value);
+        if (!StartDate.HasValue) return courses;
+        return courses.Where(course => course.StartDate >= StartDate.Value);
     }
     
-    private IEnumerable<Course> FilterByStartDateTo(IEnumerable<Course> courses)
+    private IEnumerable<Course> FilterByEndDate(IEnumerable<Course> courses)
     {
-        if (!StartDateTo.HasValue) return courses;
+        if (!EndDate.HasValue) return courses;
             
-        return courses.Where(course => course.StartDate <= StartDateTo.Value);
+        return courses.Where(course => course.StartDate <= EndDate.Value);
     }
     
     private IEnumerable<Course> FilterByDuration(IEnumerable<Course> courses)
@@ -109,47 +122,77 @@ public class CourseOverviewViewModel:BaseViewModel
     {
         LanguageFilter = string.Empty;
         LevelFilter = null;
-        StartDateFrom = null;
-        StartDateTo = null;
+        StartDate = null;
+        EndDate = null;
         DurationFilter = null;
         IsOnlineFilter = null;
-        LoadCourses();
+        _ = LoadCourses();
     }
     
-    public void Refresh()
-    {
-        LoadCourses();
-    }
+    public void Refresh()=> _ = LoadCourses();
     
-    public bool CancelCourse(long courseId)
+    public async Task<bool> CancelCourse(long courseId)
     {
         try
         {
             _courseService.CancelCourse(courseId);
-            LoadCourses();
+            await LoadCourses();
             return true;
         }
-        catch (CourseService.CourseValidationException ex)
+        catch (CourseValidator.CourseValidationException ex)
         {
             ShowMessage(ex.Message, true);
             return false;
         }
     }
     
-    public bool DeleteCourse(long courseId)
+    public async Task<bool> DeleteCourse(long courseId)
     {
         try
         {
             _courseService.DeleteCourse(courseId);
-            LoadCourses();
+            await LoadCourses();
             return true;
         }
-        catch (CourseService.CourseValidationException ex)
+        catch (CourseValidator.CourseValidationException ex)
         {
             ShowMessage(ex.Message, true);
             return false;
         }
     }
+
+    public async Task<bool> RequestEnrollment(long courseId)
+    {
+        try
+        {
+            _courseService.RequestCourseEnrollment(_userId, courseId);
+            await LoadCourses();
+            ShowMessage("Zahtev za prijavu je uspešno poslat", false);
+            return true;
+        }
+        catch(CourseValidator.CourseValidationException ex)
+        {
+            ShowMessage(ex.Message, true);
+            return false;
+        }
+    }
+
+    public async Task<bool> CancelEnrollment(long courseId)
+    {
+        try
+        {
+            _courseService.CancelEnrollmentRequest(_userId, courseId);
+            await LoadCourses();
+            ShowMessage("Zahtev za prijavu je uspesno otkazan");
+            return true;
+        }
+        catch (CourseValidator.CourseValidationException ex)
+        {
+            ShowMessage(ex.Message, true);
+            return false;
+        }
+    }
+    
     private void ClearMessage()
     {
         Message = string.Empty;
@@ -161,5 +204,7 @@ public class CourseOverviewViewModel:BaseViewModel
         Message = message;
         IsError = isError;
     }
+    
+    
 
 }
