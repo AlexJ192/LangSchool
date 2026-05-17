@@ -177,6 +177,24 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         var courseRepo = new CourseDbRepository();
         return courseRepo.GetById(courseId);
     }
+    
+    public List<Course> GetCompletedCourses(long studentId)
+    {
+        using var connection = CreateConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = @"SELECT c.* FROM courses c JOIN course_enrollments ce ON c.id = ce.course_id WHERE ce.student_id = @studentId AND ce.status  IN (@acceptedStatus, @completedStatus) AND c.status = @finishedStatus ORDER BY c.start_date DESC";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@completedStatus", (int)EnrollmentStatus.Completed);
+        AddParameter(command, "@finishedStatus", (int)CourseStatus.Finished);
+        var courses = new List<Course>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            courses.Add(CourseDbRepository.MapDbRowToCourse(reader));
+        }
+        return courses;
+    }
 
     public List<long> GetCourseEnrollmentIds(long courseId)
     {

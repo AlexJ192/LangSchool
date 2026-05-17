@@ -6,7 +6,8 @@ public class CourseViewModel : BaseViewModel
     private readonly Course _course;
     private bool _canRequestWithdrawal;
     private bool _hasPendingWithdrawal;
-
+    private bool _canRateTeacher;
+    private bool _canGetRecommendations;
 
     public CourseViewModel(Course course)
     {
@@ -79,4 +80,7 @@ public class CourseViewModel : BaseViewModel
         set => _hasPendingWithdrawal = value;
     }
     public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Withdrawn);
+    public bool CanRateTeacher { get; set; }
+    public bool CanGetRecommendations { get; set; }
+    public string EndDateDisplay => _course.EndDate.ToString(DateFormat);
 }

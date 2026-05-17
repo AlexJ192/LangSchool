@@ -52,6 +52,9 @@
     <Compile Update="Views\PendingWithdrawalsWindow.axaml.cs">
       <DependentUpon>PendingWithdrawalsWindow.axaml</DependentUpon>
     </Compile>
+    <Compile Update="Views\CourseRecommendationsWindow.axaml.cs">
+      <DependentUpon>CourseRecommendationsWindow.axaml</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

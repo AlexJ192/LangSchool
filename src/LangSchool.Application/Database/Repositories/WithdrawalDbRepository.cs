@@ -109,7 +109,7 @@ public class WithdrawalDbRepository : BaseRepository,IWithdrawalRepository
             expectations: reader["expectations"].ToString()!,
             metExpectations: reader["met_expectations"].ToString()!,
             unmetExpectations: reader["unmet_expectations"].ToString()!,
-            withdrawalReason: reader["withdrawal_reason"].ToString()!,
+            withdrawalReason: reader["reason"].ToString()!,
             status: (WithdrawalStatus)Convert.ToInt32(reader["status"]),
             requestDate: Convert.ToDateTime(reader["request_date"]),
             responseDate: reader["response_date"] == DBNull.Value ? null : Convert.ToDateTime(reader["response_date"]),
