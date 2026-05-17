@@ -32,7 +32,7 @@ public partial class ClassroomConfigWindow : Window
             _courseService.UpdateClassroomCount(newCount);
             UserViewModel.ShowStatusMessage(StatusMessage, "Broj učionica je uspešno ažuriran", isError: false);
         }
-        catch (CourseService.CourseValidationException ex)
+        catch (CourseValidator.CourseValidationException ex)
         {
             UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, isError: true);
         }

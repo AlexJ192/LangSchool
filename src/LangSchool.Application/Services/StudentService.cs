@@ -8,14 +8,14 @@ public class StudentService : UserService
     private readonly IStudentRepository _studentRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionDbRepository;
-    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
 
-    public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null,IEnrollmentRepository? enrollmentRepository=null)
+    public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null,ICourseEnrollmentRepository? enrollmentRepository=null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionDbRepository = examSessionDbRepository ?? new ExamSessionDbRepository();
-        _enrollmentRepository = enrollmentRepository ?? new EnrollmentDbRepository();
+        _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
     }
     public long RegisterStudent(Student student)
     {
@@ -52,6 +52,7 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
+        _enrollmentRepository.DeleteStudentCourseEnrollments(studentId);
         return _studentRepository.Delete(studentId);
         
     }

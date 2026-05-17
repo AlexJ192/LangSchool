@@ -137,7 +137,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         return Convert.ToInt32(command.ExecuteScalar());
     }
     
-    private static Course MapDbRowToCourse(IDataReader reader)
+    public static Course MapDbRowToCourse(IDataReader reader)
     {
         var languageLevel = Enum.Parse<LanguageLevel>(reader["language_level"].ToString()!);
         var classDays = (ClassDays)Convert.ToInt32(reader["class_days"]);
