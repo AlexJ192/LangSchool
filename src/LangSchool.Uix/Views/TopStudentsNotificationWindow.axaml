@@ -1,0 +1,88 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.TopStudentsNotificationWindow"
+        Title="Pametno slanje zahvalnica"
+        Width="600" Height="500"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <Border Background="#ECF0F1" Padding="25">
+        <StackPanel Spacing="20">
+            <TextBlock Text="Pošalji zahvalnice najboljim studentima"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"
+                       HorizontalAlignment="Center"/>
+            <Border Height="2" Width="60" Background="#C1E1C1" HorizontalAlignment="Center"/>
+            <TextBlock Text="Odaberi kurs:" FontWeight="SemiBold" Foreground="#06402B"/>
+            <ComboBox x:Name="CourseComboBox" 
+                      PlaceholderText="-- Odaberite završeni kurs --"
+                      HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="Prioritet pri odabiru:" FontWeight="SemiBold" Foreground="#06402B" Margin="0,8,0,0"/>
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <RadioButton x:Name="KnowledgePriority" 
+                             Content="Znanje" 
+                             IsChecked="True" 
+                             GroupName="Priority"/>
+                <RadioButton x:Name="ActivityPriority" 
+                             Content="Aktivnost " 
+                             GroupName="Priority"/>
+            </StackPanel>
+            <TextBlock Text="Najbolji studenti:" 
+                       FontWeight="SemiBold" 
+                       Foreground="#06402B" 
+                       Margin="0,8,0,0"/>
+            <Border Background="White" CornerRadius="8" Padding="10" MaxHeight="200">
+                <ItemsControl x:Name="TopStudentsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#F5F5F5" CornerRadius="6" Margin="0,5" Padding="12,8">
+                                <Grid ColumnDefinitions="2*, 1*, 1*, 1*" ColumnSpacing="10">
+                                    <TextBlock Grid.Column="0" Text="{Binding StudentName}" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Grade, StringFormat='Ocena: {0}'}" Foreground="#27AE60"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding PenaltyPoints, StringFormat='Penalni poeni: {0}'}" Foreground="#E74C3C"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Score, StringFormat='Ukupno: {0:F2}'}" Foreground="#3498DB" FontWeight="SemiBold"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <TextBlock x:Name="EmptyStudentsMessage"
+                       Text="Nema studenata koji su završili ovaj kurs."
+                       Foreground="#7F8C8D"
+                       FontSize="12"
+                       HorizontalAlignment="Center"
+                       IsVisible="False"/>
+            <TextBlock x:Name="StatusMessage"
+                       Foreground="#E74C3C"
+                       FontSize="12"
+                       IsVisible="False"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center" Margin="0,16,0,0">
+                <Button x:Name="SendButton"
+                        Content="Pošalji zahvalnice"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="8"
+                        Padding="25,10"
+                        IsEnabled="False"
+                        Cursor="Hand"
+                        Click="SendButton_Click"/>
+                <Button Content="Zatvori"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="8"
+                        Padding="25,10"
+                        Cursor="Hand"
+                        Click="CloseButton_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
