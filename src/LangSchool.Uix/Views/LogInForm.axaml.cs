@@ -28,7 +28,7 @@ public partial class LogInForm : Window
             ShowError(_viewModel.ErrorMessage);
             return;
         }
-        var (userId, role, isDeleted, isBlocked) = _viewModel.AuthResult!.Value;
+        var (userId, role, isDeleted,isBlocked) = _viewModel.AuthResult!.Value;
         if (isDeleted || isBlocked)
         {
             ShowError("Vaš nalog je deaktiviran. Kontaktirajte administraciju.");

@@ -90,6 +90,29 @@ public class StudentService : UserService
         return _enrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
 
     }
+    public void HasThreeOrMorePenaltyPoints(long studentId)
+    {
+        var hasThreeOrMorePenaltyPoints = _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
+        if (hasThreeOrMorePenaltyPoints)
+        {
+            _studentRepository.BlockStudent(studentId);
+        }
+    }
+
+    public List<Student> GetAllStudents()
+    {
+        return _studentRepository.GetAll();
+    }
+
+    public void ReducePenaltyPointsMonthly()
+    { 
+        _studentRepository.ReducePenaltyPointsMonthly();
+    }
+
+    public void UnblockStudent(long studentId)
+    {
+        _studentRepository.UnblockStudent(studentId);
+    }
 
     public void HasThreeOrMorePenaltyPoints(long studentId)
     {

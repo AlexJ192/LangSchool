@@ -65,6 +65,7 @@ CREATE TABLE course_enrollments (
     request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     rejection_reason TEXT,
     is_deleted BOOLEAN,
+    grade INT CHECK ( grade BETWEEN 1 AND 10),
     PRIMARY KEY (student_id, course_id)
 );
 

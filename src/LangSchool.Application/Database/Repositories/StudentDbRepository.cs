@@ -81,7 +81,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         AddParameter(command, "@studentId", studentId);
         return Convert.ToInt32(command.ExecuteScalar()) >= 3;
     }
-
+    
     public bool IsStudentBlocked(long studentId)
     {
         using IDbConnection connection = CreateConnection();
@@ -99,7 +99,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
     }
-    
+
     public void UnblockStudent(long studentId)
     {
         using IDbConnection connection = CreateConnection();
@@ -108,7 +108,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
     }
-    
+
     public void ReducePenaltyPointsMonthly()
     {
         using IDbConnection connection = CreateConnection();
@@ -116,7 +116,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         command.CommandText = "UPDATE students SET penalty_points = penalty_points - 1 WHERE is_blocked = false AND penalty_points > 0";
         command.ExecuteNonQuery();
     }
-
+    
     private static Student MapDbRowToStudent(IDataRecord reader)
     {
         return new Student(

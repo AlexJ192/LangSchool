@@ -6,28 +6,20 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class UserDbRepository : BaseRepository,IUserRepository
 {
-    public (long Id, Role Role, bool IsDeleted, bool IsBlocked)? AuthenticateUser(string email, string password)
+    public (long Id, Role Role, bool IsDeleted,bool IsBlocked)? AuthenticateUser(string email, string password)
     {
         using IDbConnection connection = CreateConnection();
         IDbCommand command = connection.CreateCommand();
-
         command.CommandText = "SELECT users.id, users.role, users.is_deleted, students.is_blocked FROM users LEFT JOIN students ON users.id = students.id WHERE users.email = @email AND users.password = @password";
         AddParameter(command, "@email", email);
         AddParameter(command, "@password", password);
-
         using IDataReader reader = command.ExecuteReader();
-        if (!reader.Read())
-            return null;
-
+        if (!reader.Read()) return null;
         long id = Convert.ToInt64(reader["id"]);
         Role role = (Role)Convert.ToInt32(reader["role"]);
         bool isDeleted = Convert.ToBoolean(reader["is_deleted"]);
         bool isBlocked = false;
-        if (reader["is_blocked"] != DBNull.Value)
-        {
-            isBlocked = Convert.ToBoolean(reader["is_blocked"]);
-        }
-        
+        if (reader["is_blocked"] != DBNull.Value) isBlocked = Convert.ToBoolean(reader["is_blocked"]);
         return (id, role, isDeleted, isBlocked);
     }
     public long Insert(User user)

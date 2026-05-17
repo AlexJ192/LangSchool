@@ -17,7 +17,6 @@ public partial class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         ReduceMonthlyPenaltyPointsIfNeeded();
-        
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new LogInForm();
@@ -25,7 +24,7 @@ public partial class App : Avalonia.Application
 
         base.OnFrameworkInitializationCompleted();
     }
-
+    
     public void ReduceMonthlyPenaltyPointsIfNeeded()
     {
         var configRepository = new ConfigDbRepository();
@@ -37,13 +36,13 @@ public partial class App : Avalonia.Application
         {
             return;
         }
-    
+
         bool alreadyRunThisMonth = lastRun.HasValue && lastRun.Value.Year == today.Year && lastRun.Value.Month == today.Month;
         if (alreadyRunThisMonth)
         {
             return; 
         }
-    
+
         var studentService = new StudentService(); 
         studentService.ReducePenaltyPointsMonthly(); 
         configRepository.UpdateLastPenaltyReductionDate(today);
