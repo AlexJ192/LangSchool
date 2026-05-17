@@ -196,9 +196,9 @@ public class CourseEnrollmentDbRepository : BaseRepository, ICourseEnrollmentRep
     {
         using var connection = CreateConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = @"SELECT u.id as student_id,u.name,u.surname,u.email,COALESCE(ce.grade, 0) as grade,COALESCE(s.penalty_points, 0) as penalty_points FROM course_enrollments ce JOIN students s ON ce.student_id = s.id JOIN users u ON s.id = u.id WHERE ce.course_id = @courseId AND ce.status = @acceptedStatus AND u.is_deleted = false";
+        command.CommandText = @"SELECT u.id as student_id,u.name,u.surname,u.email,COALESCE(ce.grade, 0) as grade,COALESCE(s.penalty_points, 0) as penalty_points FROM course_enrollments ce JOIN students s ON ce.student_id = s.id JOIN users u ON s.id = u.id WHERE ce.course_id = @courseId AND ce.status = @completedStatus AND u.is_deleted = false";
         AddParameter(command, "@courseId", courseId);
-        AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
+        AddParameter(command, "@completedStatus", (int)CourseEnrollmentStatus.Completed);
         var results = new List<StudentPerformance>();
         using var reader = command.ExecuteReader();
         while (reader.Read())

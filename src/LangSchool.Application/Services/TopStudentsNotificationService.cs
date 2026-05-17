@@ -75,19 +75,20 @@ public class TopStudentsNotificationService
             using var client = new SmtpClient("localhost", 25); 
             client.EnableSsl = false;
             var subject = $"Čestitamo!Jedan od najboljih studenata ste na kursu {course.Language} {course.LanguageLevel}";
-            var body = $@"Poštovani/a {student.StudentName},
-            Ovim putem bismo želeli da Vam čestitamo na izuzetnom uspehu, jer ste jedan od najboljih studenata na kursu {course.Language} {course.LanguageLevel} sa ostvarenih {student.Score:F2} poena.
+            var body = 
+                $@"Poštovani/a {student.StudentName},
+                Ovim putem bismo želeli da Vam čestitamo na izuzetnom uspehu, jer ste jedan od najboljih studenata na kursu {course.Language} {course.LanguageLevel} sa ostvarenih {student.Score:F2}/7 poena.
 
-            Ocena: {student.Grade}/10
-            Penalni poeni: {student.PenaltyPoints}
+                Ocena: {student.Grade}/10
+                Penalni poeni: {student.PenaltyPoints}
 
-            Vaš trud i zalaganje su primećeni. 
-            Nastavite sa istim entuzijazmom!
-            Nadamo se da ćete nastaviti da pohađate kurseve u Langschool školi!
+                Vaš trud i zalaganje su primećeni. 
+                Nastavite sa istim entuzijazmom!
+                Nadamo se da ćete nastaviti da pohađate kurseve u Langschool školi!
 
-            Srdačan pozdrav,
-            LangSchool tim
-            ";
+                Srdačan pozdrav,
+                LangSchool tim
+                ";
             var mailMessage = new MailMessage("noreply@langschool.com", student.StudentEmail, subject, body);
             await client.SendMailAsync(mailMessage);
             return true;

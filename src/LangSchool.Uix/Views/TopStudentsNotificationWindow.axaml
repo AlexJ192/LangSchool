@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.TopStudentsNotificationWindow"
         Title="Pametno slanje zahvalnica"
-        Width="600" Height="500"
+        Width="650" Height="700"
         WindowStartupLocation="CenterOwner"
         CanResize="False">
     <Border Background="#ECF0F1" Padding="25">
