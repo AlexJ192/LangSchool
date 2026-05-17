@@ -2,7 +2,7 @@ using System.Data;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class ConfigDbRepository : BaseRepository
+public class ConfigDbRepository : BaseRepository, IConfigRepository
 {
     public DateTime? GetLastPenaltyReductionDate()
     {
