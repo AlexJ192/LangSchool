@@ -12,68 +12,79 @@ public partial class StudentHomeWindow : Window
 {
     private readonly long _userId;
     private readonly IEnrollmentRepository _enrollmentRepository;
-    private readonly CourseService _courseService;
     private ObservableCollection<CourseViewModel> _activeCourses;
-    
+    private readonly CourseService _courseService;
+    private readonly TeacherRatingService _ratingService;
+    private readonly CourseRecommendationService _recommendationService;
+    private ObservableCollection<CourseViewModel> _completedCourses;
+    public StudentHomeWindow()
+    {
+        InitializeComponent();
+    }
     public StudentHomeWindow(long userId)
     {
         InitializeComponent();
         _userId = userId;
         _enrollmentRepository = new EnrollmentDbRepository();
         _courseService = new CourseService(new CourseDbRepository());
-        LoadActiveCourses();
-    }
+        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new EnrollmentDbRepository());
+        _recommendationService = new CourseRecommendationService(new CourseDbRepository());
+        LoadCourses();
 
+    }
+    private void LoadCourses()
+    {
+        LoadActiveCourses();
+        LoadCompletedCourses();
+    }
     private void LoadActiveCourses()
     {
         var activeCourses = _enrollmentRepository.GetActiveCourses(_userId);
         _activeCourses = new ObservableCollection<CourseViewModel>();
+        var withdrawalRepository = new WithdrawalDbRepository();
         foreach (var course in activeCourses)
         {
-            var vm = new CourseViewModel(course);
-            var canRequest = CanRequestWithdrawal(course);
-            vm.CanRequestWithdrawal = canRequest;
-            var withdrawalRepo = new WithdrawalDbRepository();
-            var hasPending = withdrawalRepo.HasPendingRequest(_userId, course.Id);
-            vm.HasPendingWithdrawal = hasPending;
-            
-            _activeCourses.Add(vm);
+            var viewModel = new CourseViewModel(course);
+            viewModel.CanRequestWithdrawal = CanRequestWithdrawal(course);
+            viewModel.HasPendingWithdrawal = withdrawalRepository.HasPendingRequest(_userId, course.Id);
+            _activeCourses.Add(viewModel);
         }
         ActiveCoursesList.ItemsSource = _activeCourses;
         NoActiveCoursesMessage.IsVisible = _activeCourses.Count == 0;
     }
-    
+    private void LoadCompletedCourses()
+    {
+        var completedCourses = _enrollmentRepository.GetCompletedCourses(_userId);
+        _completedCourses = new ObservableCollection<CourseViewModel>();
+        var ratingRepo = new TeacherRatingDbRepository();
+        foreach (var course in completedCourses)
+        {
+            var viewModel = new CourseViewModel(course);
+            viewModel.CanRateTeacher = !ratingRepo.HasRated(_userId, course.Id);
+            viewModel.CanGetRecommendations = true;
+            _completedCourses.Add(viewModel);
+        }
+        CompletedCoursesList.ItemsSource = _completedCourses;
+        NoCompletedCoursesMessage.IsVisible = _completedCourses.Count == 0;
+    }
     private bool CanRequestWithdrawal(Course course)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         if (course.StartDate > today) return false;
         if (course.EndDate < today) return false;
         var daysSinceStart = (today.DayNumber - course.StartDate.DayNumber);
-        if(daysSinceStart<7)return false;
-        var withdrawalRepo = new WithdrawalDbRepository();
-        return !withdrawalRepo.HasPendingRequest(_userId, course.Id);
+        if (daysSinceStart < 7) return false;
+        var withdrawalRepository = new WithdrawalDbRepository();
+        return !withdrawalRepository.HasPendingRequest(_userId, course.Id);
     }
-
     private async void RequestWithdrawalButton_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is long courseId)
         {
-            var courseVm = _activeCourses.FirstOrDefault(c => c.Id == courseId);
-            if (courseVm == null) return;
-            var withdrawalService = new WithdrawalService(
-                new WithdrawalDbRepository(),
-                new CourseDbRepository(),
-                new StudentDbRepository(),
-                new EnrollmentDbRepository());
-            var dialog = new WithdrawalSurveyWindow(
-                withdrawalService, 
-                _userId, 
-                courseId, 
-                $"{courseVm.Language} {courseVm.LanguageLevel}",
-                () =>
-                {
-                    LoadActiveCourses();
-                });  
+            var courseViewModel = _activeCourses.FirstOrDefault(c => c.Id == courseId);
+            if (courseViewModel == null) return;
+            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new EnrollmentDbRepository());
+            var dialog = new WithdrawalSurveyWindow(withdrawalService, _userId, courseId, $"{courseViewModel.Language} {courseViewModel.LanguageLevel}", () => { LoadActiveCourses(); });
             await dialog.ShowDialog(this);
         }
     }
@@ -91,13 +102,38 @@ public partial class StudentHomeWindow : Window
     {
         var profileWindow = new ProfileWindow(_userId);
         profileWindow.Show();
-        
+
     }
     private void LogoutButton_Click(object? sender, RoutedEventArgs e)
     {
         var loginForm = new LogInForm();
         loginForm.Show();
-       Close();
+        Close();
     }
-    
+    private async void RateTeacherButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is long courseId)
+        {
+            var course = _completedCourses.FirstOrDefault(course => course.Id == courseId);
+            if (course == null) return;
+            var dialog = new RateTeacherWindow(_ratingService, _userId, courseId, $"{course.Language} {course.LanguageLevel}", () => LoadActiveCourses());
+            await dialog.ShowDialog(this);
+        }
+    }
+
+    private async void ShowRecommendationsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is long courseId)
+        {
+            var course = _completedCourses.FirstOrDefault(course => course.Id == courseId);
+            if (course == null) return;
+            var courseRepository = new CourseDbRepository();
+            var fullCourse = courseRepository.GetById(courseId);
+            if (fullCourse == null) return;
+            var recommendations = _recommendationService.GetRecommendationsForCompletedCourse(fullCourse);
+            var dialog = new CourseRecommendationsWindow(_courseService, _userId, recommendations, () => LoadActiveCourses());
+            await dialog.ShowDialog(this);
+        }
+
+    }
 }

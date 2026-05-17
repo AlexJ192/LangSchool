@@ -19,6 +19,7 @@ public interface IEnrollmentRepository
     bool HasActiveCourse(long studentId);
     void DeleteStudentEnrollment(long studentId);
     List<Course>GetCourseHistory(long studentId);
+    List<Course>GetCompletedCourses(long studentId);
    
     
     
