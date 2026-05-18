@@ -5,8 +5,12 @@ namespace LangSchool.Application.Database.Repositories;
 public interface IExamEnrollmentRepository
 {
     bool IsStudentEnrolledInExam(long studentId, long examId);
+    bool HasStudentPassedLanguageLevel(long studentId, string language, LanguageLevel level);
     int GetEnrolledCountForExam(long examId);
     List<ExamSession> GetAvailableExamsByLanguageAndLevel(string language, string level);
     void EnrollStudentToExam(long studentId, long examId);
     bool IsExamFull(long examId);
+    bool CanCancelExamEnrollment(long studentId, long examId);
+    void CancelExamEnrollment(long studentId, long examId);
+    List<ExamEnrollment> GetExamEnrollmentsForStudent(long studentId);
 }

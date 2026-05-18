@@ -27,6 +27,11 @@
                         Padding="15,8"
                         Margin="0,0,10,0"
                         FontSize="14"/>
+                <Button Content="Moji ispiti"
+                        Click="MyExamsEnrollmentButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"/>
                 <Button Content="Profile"
                         Click="ProfileButton_Click"
                         Padding="15,8"

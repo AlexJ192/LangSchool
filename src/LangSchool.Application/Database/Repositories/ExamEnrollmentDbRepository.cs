@@ -15,6 +15,18 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
     
+    public bool HasStudentPassedLanguageLevel(long studentId, string language, LanguageLevel level)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id
+        WHERE ee.student_id = @studentId AND es.language = @language AND es.language_level >= @level";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@language", language);
+        AddParameter(command, "@level", level.ToString());
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+    
     public int GetEnrolledCountForExam(long examId)
     {
         using IDbConnection connection = CreateConnection();
@@ -50,10 +62,6 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     public void EnrollStudentToExam(long studentId, long examId)
     {
         using IDbConnection connection = CreateConnection();
-        
-        if (IsExamFull(examId)) throw new InvalidOperationException("Nema slobodnih mesta na ispitu.");
-        if (IsStudentEnrolledInExam(studentId, examId)) throw new InvalidOperationException("Već ste prijavljeni na ovaj ispit.");
-        
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"INSERT INTO exam_enrollments (student_id, exam_id, status, enrollment_date) VALUES (@studentId, @examId, @status, @enrollmentDate)";
         AddParameter(command, "@studentId", studentId);
@@ -76,5 +84,51 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         AddParameter(command, "@examId", examId);
         int maxStudents = Convert.ToInt32(command.ExecuteScalar());
         return enrolledCount >= maxStudents;
+    }
+    
+    public bool CanCancelExamEnrollment(long studentId, long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText =
+            @"SELECT es.exam_datetime FROM exam_sessions es JOIN exam_enrollments ee ON es.id = ee.exam_id
+            WHERE ee.student_id = @studentId AND ee.exam_id = @examId";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@examId", examId);
+        
+        object? result = command.ExecuteScalar();
+        if (result == null || result == DBNull.Value)
+            return false;
+        DateTime examDateTime = Convert.ToDateTime(result);
+        return examDateTime.AddDays(-2) > DateTime.Now;
+    }
+    
+    public void CancelExamEnrollment(long studentId, long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"DELETE FROM exam_enrollments WHERE student_id = @studentId AND exam_id = @examId";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@examId", examId);
+        command.ExecuteNonQuery();
+    }
+    
+    public List<ExamEnrollment> GetExamEnrollmentsForStudent(long studentId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT student_id, exam_id, status FROM exam_enrollments WHERE student_id = @studentId";
+        AddParameter(command, "@studentId", studentId);
+
+        using IDataReader reader = command.ExecuteReader();
+        List<ExamEnrollment> enrollments = new();
+        while (reader.Read())
+        {
+            enrollments.Add(new ExamEnrollment(
+                studentId: Convert.ToInt64(reader["student_id"]),
+                examId: Convert.ToInt64(reader["exam_id"]),
+                status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"])));
+        }
+        return enrollments;
     }
 }

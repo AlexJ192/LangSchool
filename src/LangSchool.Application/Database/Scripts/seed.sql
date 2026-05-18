@@ -39,7 +39,9 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
 (10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
 (2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3),
-(10, 'Francuski', 'B2', '2026-06-20 10:00:00', 20, 0);
+(10, 'Francuski', 'B2', '2026-06-20 10:00:00', 20, 0),
+(10, 'Francuski', 'B2', '2026-06-21 10:00:00', 1, 0);
+
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
 (2,'Engleski','A2',6,1|4,'2026-04-16',false,25,2),
@@ -61,13 +63,13 @@ INSERT INTO course_enrollments (student_id, course_id, status, request_date, rej
 (5, 3, 2, '2026-03-10 08:30:00', NULL, FALSE, 8),
 (6, 3, 2, '2026-03-11 09:00:00', NULL, FALSE, 7),
 (8, 3, 2, '2026-03-10 11:00:00', NULL, FALSE, 9),
-(1, 4, 1, '2026-04-25 14:00:00', NULL, FALSE, NULL),
 (5, 5, 1, '2026-05-01 10:00:00', NULL, FALSE, NULL),
 (6, 5, 1, '2026-05-02 11:00:00', NULL, FALSE, NULL),
 (8, 6, 0, '2026-05-10 09:00:00', NULL, FALSE, NULL),
 (9, 7, 1, '2026-05-12 13:00:00', NULL, FALSE, NULL),
 (3, 1, 4, '2026-03-01 10:00:00', NULL, FALSE, 8),
 (3, 4, 4, '2026-03-15 11:00:00', NULL, FALSE, 7),
+(1, 4, 4, '2026-03-15 11:00:00', NULL, FALSE, 7),
 (3, 7, 4, '2026-03-08 14:00:00', NULL, TRUE, NULL);
 
 INSERT INTO exam_enrollments (student_id, exam_id, status, enrollment_date) VALUES

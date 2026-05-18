@@ -163,4 +163,10 @@ public partial class StudentHomeWindow : Window
         var window = new ExamEnrollmentWindow(_userId);
         window.Show();
     }
+    
+    private void MyExamsEnrollmentButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new MyExamsEnrollmentWindow(_userId);
+        window.Show();
+    }
 }

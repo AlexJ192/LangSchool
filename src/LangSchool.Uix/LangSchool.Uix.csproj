@@ -49,6 +49,15 @@
       <DependentUpon>ExamEnrollmentWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\MyExamsEnrollmentWindow.axaml.cs">
+      <DependentUpon>MyExamsEnrollmentWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaXaml Remove="App.axaml" />
+    <AvaloniaResource Include="App.axaml" />
   </ItemGroup>
 
 </Project>

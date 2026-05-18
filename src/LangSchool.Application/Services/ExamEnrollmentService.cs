@@ -26,6 +26,11 @@ public class ExamEnrollmentService
     {
         return _repository.IsStudentEnrolledInExam(studentId, examId);
     }
+    
+    public bool HasStudentPassedLanguageLevel(long studentId, string language, LanguageLevel level)
+    {
+        return _repository.HasStudentPassedLanguageLevel(studentId, language, level);
+    }
 
     public int GetEnrolledCountForExam(long examId)
     {
@@ -79,5 +84,36 @@ public class ExamEnrollmentService
         }
         
         return result;
+    }
+    
+    public void CancelExamEnrollment(long studentId, long examId)
+    {
+        if (!CanCancelExamEnrollment(studentId, examId))
+            throw new Exception("Ne mozete otkazati ispit! Otkazivanje je moguće samo 2 dana pre ispita");
+        _repository.CancelExamEnrollment(studentId, examId);
+    }
+
+    public bool CanCancelExamEnrollment(long studentId, long examId)
+    {
+        return _repository.CanCancelExamEnrollment(studentId, examId);
+    }
+    
+    public List<ExamSession> GetStudentUpcomingExams(long studentId)
+    {
+        var allEnrollments = _repository.GetExamEnrollmentsForStudent(studentId);
+        var upcomingExams = new List<ExamSession>();
+    
+        foreach (var enrollment in allEnrollments)
+        {
+            if (enrollment.Status == ExamEnrollmentStatus.Accepted)
+            {
+                var exam = _examSessionService.GetById(enrollment.ExamId);
+                if (exam != null && exam.ExamDateTime > DateTime.Now)
+                {
+                    upcomingExams.Add(exam);
+                }
+            }
+        }
+        return upcomingExams.OrderBy(e => e.ExamDateTime).ToList();
     }
 }

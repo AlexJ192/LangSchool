@@ -48,8 +48,11 @@ public partial class ExamEnrollmentWindow : Window
                 if (!isEnrolled && (exam.MaxStudents - enrolledCount) > 0)
                 {
                     exam.CurrentEnrolled = enrolledCount; 
-                    _exams.Add(new ExamSessionViewModel(exam));  
+                    var viewModel = new ExamSessionViewModel(exam);
+                    viewModel.AvailableSpots = exam.MaxStudents - enrolledCount;
+                    _exams.Add(viewModel); 
                 }
+                
             }
             if (_exams.Count == 0)
             {
@@ -69,7 +72,14 @@ public partial class ExamEnrollmentWindow : Window
             ShowStatusMessage("Izaberite ispit iz tabele!", true);
             return;
         }
-        
+
+        bool alreadyEnrolled = _examEnrollmentService.HasStudentPassedLanguageLevel(_studentId,
+            _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
+        if (alreadyEnrolled)
+        {
+            ShowStatusMessage("Već ste prijavili ispit za ovaj jezik i nivo!", true);
+            return;
+        }
         try
         {
             _examEnrollmentService.EnrollStudentToExam(_studentId, _selectedExam.Id);
