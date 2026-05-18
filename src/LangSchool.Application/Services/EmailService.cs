@@ -152,4 +152,35 @@ public class EmailService
             subject,
             message);
     }
+    
+    public async Task SendAutomaticEnrollmentMessage(
+        long studentId,
+        long courseId)
+    {
+        var senderEmail = "lang_school@example.com";
+
+        var studentEmail =
+            (new StudentDbRepository())
+            .GetById(studentId)
+            .EmailAddress;
+
+        var course =
+            (new CourseDbRepository())
+            .GetById(courseId);
+
+        string subject = "Prihvacena prijava";
+
+        string message =
+            "Postovani,\n\n" +
+            "Obavestavamo vas da je vasa prijava za kurs " +
+            course.Language + " " +
+            course.LanguageLevel +
+            " odobrena.";
+
+        await SendEmailAsync(
+            senderEmail,
+            studentEmail,
+            subject,
+            message);
+    }
 }

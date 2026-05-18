@@ -6,11 +6,14 @@ namespace LangSchool.Application.Services;
 public class CourseEnrollmentService
 {
     private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly EmailService _emailService;
 
     public CourseEnrollmentService(
-        IEnrollmentRepository? enrollmentRepository = null)
+        IEnrollmentRepository? enrollmentRepository = null,
+        EmailService? emailService = null)
     {
         _enrollmentRepository = enrollmentRepository ?? new EnrollmentDbRepository();
+        _emailService = emailService ?? new EmailService();
     }
     
     public List<Student> GetCourseEnrolledStudents(long courseId)
@@ -35,5 +38,14 @@ public class CourseEnrollmentService
     public void AcceptStudentEnrollment(long studentId)
     {
         _enrollmentRepository.AcceptStudentCourseEnrollment(studentId);
+    }
+    
+    public void AutoAcceptPendingEnrollments()
+    {
+        List<CourseEnrollment> emailParams = _enrollmentRepository.AutoAcceptPendingEnrollments();
+        foreach (var param in emailParams)
+        {
+            _emailService.SendAutomaticEnrollmentMessage(param.StudentId, param.CourseId);
+        }
     }
 }

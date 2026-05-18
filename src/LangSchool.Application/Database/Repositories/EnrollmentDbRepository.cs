@@ -306,4 +306,63 @@ public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
     }
+    
+    public List<CourseEnrollment> AutoAcceptPendingEnrollments()
+    {
+        List<CourseEnrollment> results = GetToBeAcceptedEnrollments();
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = @"
+        UPDATE course_enrollments ce
+        SET status = @acceptedStatus
+        FROM courses c
+        WHERE ce.course_id = c.id
+            AND ce.status = @pendingStatus
+            AND ce.is_deleted = false
+            AND c.start_date <= CURRENT_DATE + INTERVAL '7 days'
+            AND c.start_date > CURRENT_DATE;
+        ";
+
+        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@pendingStatus", (int)EnrollmentStatus.Pending);
+
+        command.ExecuteNonQuery();
+        return results;
+    }
+    
+    private List<CourseEnrollment> GetToBeAcceptedEnrollments()
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = @"
+        SELECT student_id, course_id
+        FROM course_enrollments ce JOIN courses c ON ce.course_id = c.id
+        WHERE ce.course_id = c.id
+            AND ce.status = @pendingStatus
+            AND ce.is_deleted = false
+            AND c.start_date <= CURRENT_DATE + INTERVAL '7 days'
+            AND c.start_date > CURRENT_DATE;
+        ";
+
+        AddParameter(command, "@acceptedStatus", (int)EnrollmentStatus.Accepted);
+        AddParameter(command, "@pendingStatus", (int)EnrollmentStatus.Pending);
+
+        using IDataReader reader = command.ExecuteReader();
+
+        List<CourseEnrollment> result = new();
+
+        while (reader.Read())
+        {
+            result.Add(new CourseEnrollment
+            {
+                StudentId = Convert.ToInt64(reader["student_id"]),
+                CourseId = Convert.ToInt64(reader["course_id"]),
+                Status = EnrollmentStatus.Pending
+            });
+        }
+
+        return result;
+    }
 }

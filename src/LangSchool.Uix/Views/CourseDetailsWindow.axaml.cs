@@ -88,11 +88,11 @@ public partial class CourseDetailsWindow : Window
         }
     }
 
-    private void AceptEnrollmentButton_Click(object? sender, RoutedEventArgs e)
+    private async void AceptEnrollmentButton_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            _emailService.SendAceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
+            await _emailService.SendAcceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
             _courseEnrollmentService.AcceptStudentEnrollment(_selectedStudent.Id);
             LoadStudents();
         }

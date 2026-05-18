@@ -24,9 +24,9 @@ public interface IEnrollmentRepository
     void RejectOverlappingRequests(long studentId, DateOnly startDate, DateOnly endDate, long excludeCourseId);
     bool HasActiveCourse(long studentId);
     void DeleteStudentEnrollment(long studentId);
-    List<Course>GetCourseHistory(long studentId);
-    List<Course>GetCompletedCourses(long studentId);
-   
+    List<Course> GetCourseHistory(long studentId);
+    List<Course> GetCompletedCourses(long studentId);
+    List<Domain.CourseEnrollment> AutoAcceptPendingEnrollments();
     
     
     public class CourseEnrollment
