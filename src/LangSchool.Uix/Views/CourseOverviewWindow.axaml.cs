@@ -22,7 +22,7 @@ public partial class CourseOverviewWindow : Window
         _isStudent = isStudent;
         _userId = userId;
         var courseService = new CourseService(new CourseDbRepository());
-        var enrollmentRepository = new EnrollmentDbRepository();
+        var enrollmentRepository = new CourseEnrollmentDbRepository();
         _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent);
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
@@ -184,7 +184,7 @@ public partial class CourseOverviewWindow : Window
         {
             var course = _viewModel.Courses.FirstOrDefault(c => c.Id == courseId);
             if (course == null) return;
-            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new EnrollmentDbRepository());
+            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentDbRepository());
             var dialog = new CourseWithdrawalRequestsWindow(withdrawalService, _userId, courseId, $"{course.Language} {course.LanguageLevel}");
             await dialog.ShowDialog(this);
         }

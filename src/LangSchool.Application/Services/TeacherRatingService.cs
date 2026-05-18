@@ -7,18 +7,18 @@ public class TeacherRatingService
 {
     private readonly ITeacherRatingRepository _ratingRepository;
     private readonly ICourseRepository _courseRepository;
-    private readonly IEnrollmentRepository _enrollmentRepository;
-    public TeacherRatingService(ITeacherRatingRepository ratingRepository, ICourseRepository courseRepository, IEnrollmentRepository enrollmentRepository)
+    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
+    public TeacherRatingService(ITeacherRatingRepository ratingRepository, ICourseRepository courseRepository, ICourseEnrollmentRepository courseEnrollmentRepository)
     {
         _ratingRepository = ratingRepository;
         _courseRepository = courseRepository;
-        _enrollmentRepository = enrollmentRepository;
+        _courseEnrollmentRepository = courseEnrollmentRepository;
     }
     public bool CanRateCourse(long studentId, long courseId)
     {
         var course = _courseRepository.GetById(courseId);
         if (course == null || course.Status != CourseStatus.Finished) return false;
-        var enrollmentStatus = _enrollmentRepository.GetEnrollmentStatus(studentId, courseId);
+        var enrollmentStatus = _courseEnrollmentRepository.GetEnrollmentStatus(studentId, courseId);
         if (enrollmentStatus != EnrollmentStatus.Accepted && enrollmentStatus != EnrollmentStatus.Completed) return false;
         return !_ratingRepository.HasRated(studentId, courseId);
     }

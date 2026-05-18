@@ -4,7 +4,7 @@ using LangSchool.Application.Services;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class EnrollmentDbRepository:BaseRepository,IEnrollmentRepository
+public class CourseEnrollmentDbRepository:BaseRepository,ICourseEnrollmentRepository
 {
     public bool IsStudentEnrolledInCourse(long studentId, long courseId)
     {
