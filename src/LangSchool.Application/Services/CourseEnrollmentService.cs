@@ -42,7 +42,7 @@ public class CourseEnrollmentService
     
     public void AutoAcceptPendingEnrollments()
     {
-        List<CourseEnrollment> emailParams = _courseEnrollmentRepository.AutoAcceptPendingEnrollments();
+        List<Domain.CourseEnrollment> emailParams = _courseEnrollmentRepository.AutoAcceptPendingEnrollments();
         foreach (var param in emailParams)
         {
             _emailService.SendAutomaticEnrollmentMessage(param.StudentId, param.CourseId);

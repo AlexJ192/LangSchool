@@ -57,15 +57,15 @@ public class CourseViewModel : BaseViewModel
         return dayLabels.Count == 0 ? "-" : string.Join(", ", dayLabels);
     }
     
-    public EnrollmentStatus? EnrollmentStatus { get; set; }
-    public bool CanRequestEnrollment => EnrollmentStatus == null || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected);
-    public bool CanCancelRequest => (EnrollmentStatus == Application.Domain.EnrollmentStatus.Pending);
+    public CourseEnrollmentStatus? EnrollmentStatus { get; set; }
+    public bool CanRequestEnrollment => EnrollmentStatus == null || (EnrollmentStatus == Application.Domain.CourseEnrollmentStatus.Rejected);
+    public bool CanCancelRequest => (EnrollmentStatus == Application.Domain.CourseEnrollmentStatus.Pending);
     public string EnrollmentButtonText => EnrollmentStatus switch
     {
-        Application.Domain.EnrollmentStatus.Pending => "Zahtev poslat",
-        Application.Domain.EnrollmentStatus.Accepted => "Prihvaćen",
-        Application.Domain.EnrollmentStatus.Rejected => "Odbijen",
-        Application.Domain.EnrollmentStatus.Withdrawn => "Prijavi se",
+        Application.Domain.CourseEnrollmentStatus.Pending => "Zahtev poslat",
+        Application.Domain.CourseEnrollmentStatus.Accepted => "Prihvaćen",
+        Application.Domain.CourseEnrollmentStatus.Rejected => "Odbijen",
+        Application.Domain.CourseEnrollmentStatus.Withdrawn => "Prijavi se",
         _ => "Prijavi se"
     };
     public bool CanRequestWithdrawal
@@ -79,7 +79,7 @@ public class CourseViewModel : BaseViewModel
         get => _hasPendingWithdrawal;
         set => _hasPendingWithdrawal = value;
     }
-    public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.EnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.EnrollmentStatus.Withdrawn);
+    public bool EnrollmentButtonEnabled => EnrollmentStatus == null ||  (EnrollmentStatus == Application.Domain.CourseEnrollmentStatus.Rejected) || (EnrollmentStatus == Application.Domain.CourseEnrollmentStatus.Withdrawn);
     public bool CanRateTeacher { get; set; }
     public bool CanGetRecommendations { get; set; }
     public string EndDateDisplay => _course.EndDate.ToString(DateFormat);

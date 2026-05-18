@@ -52,7 +52,7 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
 (2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
 
-INSERT INTO config(classroom_count) VALUES (2);
+INSERT INTO config(classroom_count, monthly_penalty_last_run) VALUES (2, '2026-04-01');
 
 INSERT INTO course_enrollments(student_id, course_id, status) VALUES
 (1, 1, 0),

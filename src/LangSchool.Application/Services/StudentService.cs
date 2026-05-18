@@ -8,14 +8,14 @@ public class StudentService : UserService
     private readonly IStudentRepository _studentRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionDbRepository;
-    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
 
     public StudentService(IStudentRepository? studentRepository = null,ICourseRepository? courseRepository=null,IExamSessionDbRepository? examSessionDbRepository=null,ICourseEnrollmentRepository? enrollmentRepository=null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionDbRepository = examSessionDbRepository ?? new ExamSessionDbRepository();
-        _courseEnrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
+        _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
     }
     public long RegisterStudent(Student student)
     {
@@ -52,7 +52,7 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
-        _courseEnrollmentRepository.DeleteStudentEnrollment(studentId);
+        _enrollmentRepository.DeleteStudentCourseEnrollments(studentId);
         return _studentRepository.Delete(studentId);
         
     }
@@ -82,13 +82,35 @@ public class StudentService : UserService
 
     private bool IsStudentEnrolledInCourse(long studentId, long courseId)
     {
-        return _courseEnrollmentRepository.IsStudentEnrolledInCourse(studentId, courseId);
+        return _enrollmentRepository.IsStudentEnrolledInCourse(studentId, courseId);
     }
     
     private bool IsStudentEnrolledInExam(long studentId, long examId)
     {
-        return _courseEnrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
+        return _enrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
 
     }
+    public void HasThreeOrMorePenaltyPoints(long studentId)
+    {
+        var hasThreeOrMorePenaltyPoints = _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
+        if (hasThreeOrMorePenaltyPoints)
+        {
+            _studentRepository.BlockStudent(studentId);
+        }
+    }
 
+    public List<Student> GetAllStudents()
+    {
+        return _studentRepository.GetAll();
+    }
+
+    public void ReducePenaltyPointsMonthly()
+    { 
+        _studentRepository.ReducePenaltyPointsMonthly();
+    }
+
+    public void UnblockStudent(long studentId)
+    {
+        _studentRepository.UnblockStudent(studentId);
+    }
 }

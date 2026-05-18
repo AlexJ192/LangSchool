@@ -8,6 +8,9 @@ public class StudentViewModel: BaseViewModel
     private readonly Student _student;
     private readonly CourseEnrollmentService _courseEnrollmentService;
     private readonly List<Course> _courses;
+    private static StudentService? _studentService;
+    public List<Student> Students { get; set; } = new();
+    public Student? SelectedStudent { get; set; }
 
     public StudentViewModel(Student student, CourseEnrollmentService? courses = null)
     {
@@ -15,7 +18,11 @@ public class StudentViewModel: BaseViewModel
         _courseEnrollmentService = courses ?? new CourseEnrollmentService();
         _courses = _courseEnrollmentService.GetStudentsCourses(student.Id);
     }
-
+    
+    public StudentViewModel(StudentService? studentService)
+    {
+        _studentService =  studentService;
+    }
     public long Id => _student.Id;
     public string NameDisplay => _student.Name;
     public string SurnameDisplay => _student.Surname;
@@ -26,4 +33,8 @@ public class StudentViewModel: BaseViewModel
     public string FinishedCoursesDisplay => $"{_courses.Count} completed";
 
     public List<string> StudentsCourses => _courses.Select(c => c.Language + " " + c.LanguageLevel.ToString()).ToList();
+    public void LoadBlockedStudents()
+    {
+        Students = _studentService.GetAllStudents().Where(s => s.IsBlocked).ToList();
+    }
 }

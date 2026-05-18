@@ -11,7 +11,7 @@ namespace LangSchool.Uix.Views;
 public partial class StudentHomeWindow : Window
 {
     private readonly long _userId;
-    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private ObservableCollection<CourseViewModel> _activeCourses;
     private readonly CourseService _courseService;
     private readonly TeacherRatingService _ratingService;
@@ -25,7 +25,7 @@ public partial class StudentHomeWindow : Window
     {
         InitializeComponent();
         _userId = userId;
-        _courseEnrollmentRepository = new CourseEnrollmentDbRepository();
+        _enrollmentRepository = new CourseEnrollmentDbRepository();
         _courseService = new CourseService(new CourseDbRepository());
         _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentDbRepository());
         _recommendationService = new CourseRecommendationService(new CourseDbRepository());
@@ -39,7 +39,7 @@ public partial class StudentHomeWindow : Window
     }
     private void LoadActiveCourses()
     {
-        var activeCourses = _courseEnrollmentRepository.GetActiveCourses(_userId);
+        var activeCourses = _enrollmentRepository.GetCoursesWithActiveEnrollments(_userId);
         _activeCourses = new ObservableCollection<CourseViewModel>();
         var withdrawalRepository = new WithdrawalDbRepository();
         foreach (var course in activeCourses)
@@ -54,7 +54,7 @@ public partial class StudentHomeWindow : Window
     }
     private void LoadCompletedCourses()
     {
-        var completedCourses = _courseEnrollmentRepository.GetCompletedCourses(_userId);
+        var completedCourses = _enrollmentRepository.GetCompletedCourseEnrollments(_userId);
         _completedCourses = new ObservableCollection<CourseViewModel>();
         var ratingRepo = new TeacherRatingDbRepository();
         foreach (var course in completedCourses)
@@ -136,4 +136,26 @@ public partial class StudentHomeWindow : Window
         }
 
     }
+    private async void CancelWithdrawalRequestButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is long courseId)
+        {
+            try
+            {
+                var withdrawalService = new WithdrawalService(
+                    new WithdrawalDbRepository(),
+                    new CourseDbRepository(),
+                    new StudentDbRepository(),
+                    new CourseEnrollmentDbRepository());
+                withdrawalService.CancelWithdrawalRequest(_userId, courseId);
+                LoadActiveCourses();
+                UserViewModel.ShowStatusMessage(StatusMessage, "Zahtev za odustajanje je uspešno otkazan.", false);
+            }
+            catch (Exception ex)
+            {
+                UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
+            }
+        }
+    }
+    
 }

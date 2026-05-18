@@ -12,8 +12,7 @@ class Program
     public static void Main(string[] args)
     {
         _backgroundService = new EnrollmentBackgroundService();
-        BuildAvaloniaApp()
-            .StartWithClassicDesktopLifetime(args);
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     } 
 
     public static AppBuilder BuildAvaloniaApp()
