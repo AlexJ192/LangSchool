@@ -1,0 +1,97 @@
+using System.Collections.ObjectModel;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels; 
+
+namespace LangSchool.Uix.Views;
+
+public partial class ExamEnrollmentWindow : Window
+{
+    private readonly long _studentId;
+    private readonly ExamEnrollmentService _examEnrollmentService;
+    private ObservableCollection<ExamSessionViewModel> _exams;
+    private ExamSessionViewModel? _selectedExam; 
+    
+    public ExamEnrollmentWindow(long studentId)
+    {
+        InitializeComponent();
+        _studentId = studentId;
+        _examEnrollmentService = new ExamEnrollmentService();
+        
+        _exams = new ObservableCollection<ExamSessionViewModel>(); 
+        ExamsGrid.ItemsSource = _exams;
+        
+        ExamsGrid.SelectionChanged += ExamsGrid_SelectionChanged;
+        LoadData();
+    }
+    
+    private void ExamsGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        _selectedExam = ExamsGrid.SelectedItem as ExamSessionViewModel; 
+    }
+    
+    private void LoadData()
+    {
+        try
+        {
+            var exams = _examEnrollmentService.GetAvailableExamsForStudent(_studentId);
+            _exams.Clear();
+            
+            foreach (var exam in exams)
+            {
+                var enrolledCount = _examEnrollmentService.GetEnrolledCountForExam(exam.Id);
+                var isEnrolled = _examEnrollmentService.IsStudentEnrolledInExam(_studentId, exam.Id);
+                
+                if (!isEnrolled && (exam.MaxStudents - enrolledCount) > 0)
+                {
+                    exam.CurrentEnrolled = enrolledCount; 
+                    _exams.Add(new ExamSessionViewModel(exam));  
+                }
+            }
+            if (_exams.Count == 0)
+            {
+                ShowStatusMessage("Trenutno nema dostupnih ispita.", false);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowStatusMessage(ex.Message, true);
+        }
+    }
+    
+    private void EnrollButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selectedExam == null)
+        {
+            ShowStatusMessage("Izaberite ispit iz tabele!", true);
+            return;
+        }
+        
+        try
+        {
+            _examEnrollmentService.EnrollStudentToExam(_studentId, _selectedExam.Id);
+            ShowStatusMessage("Uspešno ste prijavili ispit!", false);
+            LoadData();
+            _selectedExam = null;
+        }
+        catch (Exception ex)
+        {
+            ShowStatusMessage(ex.Message, true);
+        }
+    }
+    
+    private void ShowStatusMessage(string message, bool isError)
+    {
+        StatusMessage.Text = message;
+        StatusMessage.Foreground = isError ? Avalonia.Media.Brushes.Red : Avalonia.Media.Brushes.Green;
+        StatusMessage.IsVisible = true;
+    }
+    
+    private void CloseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+}

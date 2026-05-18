@@ -80,9 +80,11 @@ CREATE TABLE exam_sessions (
 );
 
 CREATE TABLE exam_enrollments (
-    student_id BIGINT REFERENCES students(id),
-    exam_id BIGINT REFERENCES exam_sessions(id),
+    student_id BIGINT REFERENCES students(id) ON DELETE CASCADE,
+    exam_id BIGINT REFERENCES exam_sessions(id) ON DELETE CASCADE,
     status INT NOT NULL DEFAULT 0,
+    enrollment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    cancellation_date TIMESTAMP,
     PRIMARY KEY (student_id, exam_id)
 );
 

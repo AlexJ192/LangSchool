@@ -113,5 +113,9 @@ public class StudentService : UserService
     {
         _studentRepository.UnblockStudent(studentId);
     }
-    
+
+    public Student? GetById(long studentId)
+    {
+        return _studentRepository.GetById(studentId);
+    }
 }

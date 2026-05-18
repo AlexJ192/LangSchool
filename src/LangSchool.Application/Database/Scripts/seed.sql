@@ -38,18 +38,47 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
 (7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
 (10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
-(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3);
-
+(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3),
+(10, 'Francuski', 'B2', '2026-06-20 10:00:00', 20, 0);
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,1),
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,2),
 (4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
 (7,'Španski','A1',4,2|32,'2026-04-05',false,30,1),
-(10,'Francuski','B2',6,1|8,'2026-05-20',false,20,0),
+(10,'Francuski','B2',6,1|8,'2026-05-20',false,20,2),
 (2,'Italijanski','A2',4,4|16,'2026-06-01',true,null,0),
 (4,'Engleski','C1',8,2|32,'2026-07-01',true,null,0),
 (7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
 (10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
 (2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
+
+-- Seed data for course_enrollments table
+-- status: 0-Pending, 1-Accepted, 2-Completed, 3-Rejected, 4-Withdrawn, 5-Deleted
+INSERT INTO course_enrollments (student_id, course_id, status, request_date, rejection_reason, is_deleted, grade) VALUES
+(9, 1, 0, '2026-05-15 08:00:00', NULL, FALSE, NULL),
+(1, 2, 1, '2026-04-20 09:00:00', NULL, FALSE, NULL),
+(3, 2, 4, '2026-04-21 10:00:00', NULL, FALSE, NULL),
+(5, 3, 2, '2026-03-10 08:30:00', NULL, FALSE, 8),
+(6, 3, 2, '2026-03-11 09:00:00', NULL, FALSE, 7),
+(8, 3, 2, '2026-03-10 11:00:00', NULL, FALSE, 9),
+(1, 4, 1, '2026-04-25 14:00:00', NULL, FALSE, NULL),
+(5, 5, 1, '2026-05-01 10:00:00', NULL, FALSE, NULL),
+(6, 5, 1, '2026-05-02 11:00:00', NULL, FALSE, NULL),
+(8, 6, 0, '2026-05-10 09:00:00', NULL, FALSE, NULL),
+(9, 7, 1, '2026-05-12 13:00:00', NULL, FALSE, NULL),
+(3, 1, 4, '2026-03-01 10:00:00', NULL, FALSE, 8),
+(3, 4, 4, '2026-03-15 11:00:00', NULL, FALSE, 7),
+(3, 7, 4, '2026-03-08 14:00:00', NULL, TRUE, NULL);
+
+INSERT INTO exam_enrollments (student_id, exam_id, status, enrollment_date) VALUES
+                                                               (1, 2, 0, '2026-06-08 14:00:00'),
+                                                               (3, 2, 2, '2026-06-08 14:00:00'),
+                                                               (5, 2, 0, '2026-06-08 14:00:00'),
+                                                               (6, 2, 0, '2026-06-08 14:00:00'),
+                                                               (8, 2, 0, '2026-06-08 14:00:00'),
+                                                               (9, 2, 0, '2026-06-08 14:00:00'),
+                                                               (3, 7, 2, '2026-06-08 14:00:00'),
+                                                               (3, 5, 2, '2026-06-08 14:00:00');
+
 
 INSERT INTO config(classroom_count, monthly_penalty_last_run) VALUES (2, '2026-04-01');
