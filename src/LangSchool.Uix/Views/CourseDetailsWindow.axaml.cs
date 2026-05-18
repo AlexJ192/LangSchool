@@ -118,4 +118,3 @@ public partial class CourseDetailsWindow : Window
         PenalizeButton.IsEnabled = false;
     }
 }
-// page for details of a course
