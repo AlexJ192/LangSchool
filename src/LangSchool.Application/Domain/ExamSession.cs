@@ -5,8 +5,9 @@ public enum ExamSessionStatus
     Scheduled = 0,
     Active = 1,
     Finished = 2,
-    Cancelled = 3,
-    Confirmed = 4
+    Graded = 3,
+    Cancelled = 4,
+    Confirmed = 5
 }
 
 public class ExamSession
@@ -43,6 +44,7 @@ public class ExamSession
     public bool IsConfirmed() => Status == ExamSessionStatus.Confirmed;
     public bool IsActive() => Status == ExamSessionStatus.Active;
     public bool IsFinished() => Status == ExamSessionStatus.Finished;
+    public bool IsGraded() => Status == ExamSessionStatus.Graded;
 
     public void Confirm()
     {
@@ -57,5 +59,10 @@ public class ExamSession
     public void Finish()
     {
         Status = ExamSessionStatus.Finished;
+    }
+
+    public void Grade()
+    {
+        Status = ExamSessionStatus.Graded;
     }
 }

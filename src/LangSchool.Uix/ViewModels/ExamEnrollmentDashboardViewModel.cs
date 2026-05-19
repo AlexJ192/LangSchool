@@ -22,7 +22,7 @@ public class ExamEnrollmentDashboardViewModel : BaseViewModel
         _teacherId = teacherId;
     }
 
-    public void Load()
+    public void Load(long? gradingExamId = null)
     {
         Exams.Clear();
         ActiveExams.Clear();
@@ -32,13 +32,18 @@ public class ExamEnrollmentDashboardViewModel : BaseViewModel
 
         foreach (var pair in grouped.OrderBy(pair => pair.Key.ExamDateTime))
         {
+            bool isGradingMode = gradingExamId == pair.Key.Id && pair.Key.IsFinished();
             var enrollments = pair.Value
                 .Select(enrollment => new ExamEnrollmentViewModel(
                     enrollment,
-                    _studentService.GetStudentById(enrollment.StudentId)))
+                    _studentService.GetStudentById(enrollment.StudentId),
+                    isGradingMode))
                 .ToList();
 
-            var examGroup = new ExamEnrollmentGroupViewModel(new ExamSessionViewModel(pair.Key, showActions: false), enrollments);
+            var examGroup = new ExamEnrollmentGroupViewModel(
+                new ExamSessionViewModel(pair.Key, showActions: false),
+                isGradingMode,
+                enrollments);
             if (pair.Key.IsActive() || pair.Key.IsFinished())
             {
                 ActiveExams.Add(examGroup);

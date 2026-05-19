@@ -45,4 +45,25 @@ public class ExamEnrollmentService
             _repository.UpdateExamEnrollment(enrollment);
         }
     }
+
+    public void GradeExam(long examId, IReadOnlyCollection<ExamEnrollmentGrade> grades)
+    {
+        List<ExamEnrollment> enrollments = _repository.GetExamEnrollments(examId);
+        if (grades.Count != enrollments.Count)
+        {
+            throw new InvalidOperationException("Morate oceniti sve prijavljene studente.");
+        }
+
+        Dictionary<long, ExamEnrollmentGrade> gradesByStudentId = grades.ToDictionary(grade => grade.StudentId);
+        foreach (ExamEnrollment enrollment in enrollments)
+        {
+            if (!gradesByStudentId.TryGetValue(enrollment.StudentId, out ExamEnrollmentGrade? grade))
+            {
+                throw new InvalidOperationException($"Nedostaje ocena za studenta sa ID-jem {enrollment.StudentId}.");
+            }
+
+            enrollment.GradeExam(grade);
+            _repository.UpdateExamEnrollment(enrollment);
+        }
+    }
 }

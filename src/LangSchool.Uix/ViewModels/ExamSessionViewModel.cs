@@ -24,6 +24,7 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Scheduled => "Zakazano",
         ExamSessionStatus.Active => "Aktivno",
         ExamSessionStatus.Finished => "Završeno",
+        ExamSessionStatus.Graded => "Ocenjeno",
         ExamSessionStatus.Cancelled => "Otkazano",
         ExamSessionStatus.Confirmed => "Potvrđeno",
         _ => "Neodređeno"
@@ -34,6 +35,7 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Confirmed => "#2E7D32",
         ExamSessionStatus.Active => "#D81B60",
         ExamSessionStatus.Finished => "#6D4C41",
+        ExamSessionStatus.Graded => "#455A64",
         ExamSessionStatus.Cancelled => "#C62828",
         _ => "#2C3E50"
     };

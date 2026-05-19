@@ -104,6 +104,16 @@ public class ExamSessionService
         return _sessionRepository.GetById(id);
     }
 
+    public ExamSession Grade(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsFinished(existingSession);
+        existingSession.Grade();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
     public void Delete(long id)
     {
         var existingSession = _sessionRepository.GetById(id);
@@ -184,6 +194,14 @@ public class ExamSessionService
         if (DateTime.Now < existingSession.ExamDateTime + ExamSession.DURATION)
         {
             throw new InvalidOperationException("Ispitni termin ne može da se završi pre isteka trajanja ispita.");
+        }
+    }
+
+    private static void ValidateSessionIsFinished(ExamSession existingSession)
+    {
+        if (!existingSession.IsFinished())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
         }
     }
 

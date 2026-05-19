@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using LangSchool.Application.Domain;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -99,6 +100,41 @@ public partial class TeacherHomeWindow : Window
             UpdateActiveSessionsHeaderVisibility();
         }
         catch (InvalidOperationException ex)
+        {
+            ErrorDialog.ShowError(this, ex.Message);
+        }
+    }
+
+    private void CompleteGradingButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamEnrollmentGroupViewModel examGroup })
+        {
+            return;
+        }
+
+        if (DataContext is not TeacherHomeWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        List<ExamEnrollmentGrade> grades = new();
+        foreach (ExamEnrollmentViewModel enrollment in examGroup.Enrollments)
+        {
+            if (!enrollment.TryBuildGrade(out ExamEnrollmentGrade? grade, out string? errorMessage) || grade is null)
+            {
+                ErrorDialog.ShowError(this, errorMessage ?? "Unesite sve bodove pre završetka ocenjivanja.");
+                return;
+            }
+
+            grades.Add(grade);
+        }
+
+        try
+        {
+            viewModel.CompleteExamGrading(examGroup.Exam.Id, grades);
+            UpdateActiveSessionsHeaderVisibility();
+        }
+        catch (Exception ex)
         {
             ErrorDialog.ShowError(this, ex.Message);
         }

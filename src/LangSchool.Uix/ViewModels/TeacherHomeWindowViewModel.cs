@@ -1,4 +1,5 @@
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 
 namespace LangSchool.Uix.ViewModels;
@@ -37,6 +38,13 @@ public class TeacherHomeWindowViewModel : BaseViewModel
     public void FinishExam(long examId)
     {
         _examSessionService.Finish(examId);
+        EnrollmentDashboard.Load(gradingExamId: examId);
+    }
+
+    public void CompleteExamGrading(long examId, IReadOnlyCollection<ExamEnrollmentGrade> grades)
+    {
+        _examEnrollmentService.GradeExam(examId, grades);
+        _examSessionService.Grade(examId);
         EnrollmentDashboard.Load();
     }
 

@@ -47,7 +47,9 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"SELECT ee.student_id, ee.exam_id, ee.status
+        command.CommandText = @"SELECT ee.student_id, ee.exam_id, ee.status,
+                                       ee.reading_exam_points, ee.writing_exam_points,
+                                       ee.listening_exam_points, ee.oral_exam_points
                                 FROM exam_enrollments ee
                                 INNER JOIN users u ON u.id = ee.student_id
                                 WHERE ee.exam_id = @examId
@@ -61,7 +63,11 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
             enrollments.Add(new ExamEnrollment(
                 studentId: Convert.ToInt64(reader["student_id"]),
                 examId: Convert.ToInt64(reader["exam_id"]),
-                status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"])));
+                status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]),
+                readingExamPoints: reader["reading_exam_points"] is DBNull ? null : Convert.ToInt32(reader["reading_exam_points"]),
+                writingExamPoints: reader["writing_exam_points"] is DBNull ? null : Convert.ToInt32(reader["writing_exam_points"]),
+                listeningExamPoints: reader["listening_exam_points"] is DBNull ? null : Convert.ToInt32(reader["listening_exam_points"]),
+                oralExamPoints: reader["oral_exam_points"] is DBNull ? null : Convert.ToInt32(reader["oral_exam_points"])));
         }
 
         return enrollments;
@@ -72,10 +78,18 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"UPDATE exam_enrollments
-                                SET status = @status
+                                SET status = @status,
+                                    reading_exam_points = @readingExamPoints,
+                                    writing_exam_points = @writingExamPoints,
+                                    listening_exam_points = @listeningExamPoints,
+                                    oral_exam_points = @oralExamPoints
                                 WHERE student_id = @studentId
                                 AND exam_id = @examId";
         AddParameter(command, "@status", (int)enrollment.Status);
+        AddParameter(command, "@readingExamPoints", enrollment.ReadingExamPoints);
+        AddParameter(command, "@writingExamPoints", enrollment.WritingExamPoints);
+        AddParameter(command, "@listeningExamPoints", enrollment.ListeningExamPoints);
+        AddParameter(command, "@oralExamPoints", enrollment.OralExamPoints);
         AddParameter(command, "@studentId", enrollment.StudentId);
         AddParameter(command, "@examId", enrollment.ExamId);
         command.ExecuteNonQuery();

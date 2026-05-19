@@ -7,6 +7,7 @@ public class ExamEnrollmentGroupViewModel : BaseViewModel
 {
     public ExamSessionViewModel Exam { get; }
     public ObservableCollection<ExamEnrollmentViewModel> Enrollments { get; } = [];
+    public bool IsGradingMode { get; }
     public int EnrollmentCount => Enrollments.Count;
     public bool CanConfirmExam => Exam.Status == ExamSessionStatus.Scheduled;
     public bool CanStartExam => Exam.Status == ExamSessionStatus.Confirmed && DateTime.Now >= Exam.ExamDateTimeValue;
@@ -15,9 +16,11 @@ public class ExamEnrollmentGroupViewModel : BaseViewModel
 
     public ExamEnrollmentGroupViewModel(
         ExamSessionViewModel exam,
+        bool isGradingMode = false,
         IEnumerable<ExamEnrollmentViewModel>? enrollments = null)
     {
         Exam = exam;
+        IsGradingMode = isGradingMode;
         if (enrollments is null)
         {
             return;
