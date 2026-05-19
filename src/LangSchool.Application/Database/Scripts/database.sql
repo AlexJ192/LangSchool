@@ -59,7 +59,7 @@ CREATE TABLE config(
 
 
 CREATE TABLE course_enrollments (
-    student_id BIGINT REFERENCES students(id),
+    student_id BIGINT REFERENCES students(id) ON DELETE CASCADE,
     course_id BIGINT REFERENCES courses(id),
     status INT NOT NULL DEFAULT 0,
     request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

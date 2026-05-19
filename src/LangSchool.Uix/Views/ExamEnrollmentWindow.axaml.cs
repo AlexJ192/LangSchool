@@ -42,6 +42,9 @@ public partial class ExamEnrollmentWindow : Window
             
             foreach (var exam in exams)
             {
+                bool hasPassed = _examEnrollmentService.HasStudentPassedExam(_studentId, exam.Language, exam.LanguageLevel);
+                if (hasPassed) continue;
+                
                 var enrolledCount = _examEnrollmentService.GetEnrolledCountForExam(exam.Id);
                 var isEnrolled = _examEnrollmentService.IsStudentEnrolledInExam(_studentId, exam.Id);
                 
