@@ -15,7 +15,6 @@ public class ExamEnrollmentViewModel : BaseViewModel
 
     public long StudentId => _enrollment.StudentId;
     public long ExamId => _enrollment.ExamId;
-    public ExamEnrollmentStatus Status => _enrollment.Status;
     public string StatusDisplay => _enrollment.Status switch
     {
         ExamEnrollmentStatus.Pending => "Na čekanju",

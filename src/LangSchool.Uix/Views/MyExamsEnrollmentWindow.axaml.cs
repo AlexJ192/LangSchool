@@ -13,6 +13,7 @@ public partial class MyExamsEnrollmentWindow : Window
     private readonly long _studentId;
     private readonly ExamEnrollmentService _examEnrollmentService;
     private ObservableCollection<ExamSessionViewModel> _exams;
+    private ObservableCollection<ExamSessionViewModel> _completedExams;
     private ExamSessionViewModel? _selectedExam;
     
     public MyExamsEnrollmentWindow(long studentId)
@@ -21,7 +22,9 @@ public partial class MyExamsEnrollmentWindow : Window
         _studentId = studentId;
         _examEnrollmentService = new ExamEnrollmentService();
         _exams = new ObservableCollection<ExamSessionViewModel>(); 
+        _completedExams = new ObservableCollection<ExamSessionViewModel>();
         ExamsGrid.ItemsSource = _exams;
+        CompletedExamsList.ItemsSource = _completedExams;
         
         ExamsGrid.SelectionChanged += ExamsGrid_SelectionChanged;
         
@@ -38,14 +41,37 @@ public partial class MyExamsEnrollmentWindow : Window
     {
         try
         {
-            var exams = _examEnrollmentService.GetStudentUpcomingExams(_studentId);
+            var allEnrollments = _examEnrollmentService.GetExamEnrollmentsForStudent(_studentId);
+            
+            _completedExams.Clear();
             _exams.Clear();
             
-            foreach (var exam in exams)
+            foreach (var enrollment in allEnrollments)
             {
-                var viewModel = new ExamSessionViewModel(exam); 
-                _exams.Add(viewModel);
+                var exam = _examEnrollmentService.GetExamById(enrollment.ExamId);
+                if (exam == null) continue;
+                
+                var viewModel = new ExamSessionViewModel(exam);
+                
+                if (enrollment.Status == ExamEnrollmentStatus.Accepted)
+                {
+                    _exams.Add(viewModel);
+                }
+                else if (enrollment.Status == ExamEnrollmentStatus.Passed)
+                {
+                    viewModel.Grade = _examEnrollmentService.GetGradeForExam(_studentId, exam.Id);
+                    viewModel.ExamStatus = "Položio";
+                    _completedExams.Add(viewModel);
+                }
+                else if (enrollment.Status == ExamEnrollmentStatus.Failed)
+                {
+                    viewModel.Grade = _examEnrollmentService.GetGradeForExam(_studentId, exam.Id);
+                    viewModel.ExamStatus = "Pao";
+                    _completedExams.Add(viewModel);
+                }
             }
+            NoPassedMessage.IsVisible = _completedExams.Count == 0;
+            
             if (_exams.Count == 0)
             {
                 ShowStatusMessage("Trenutno nemate prijavljenih ispita.", false);

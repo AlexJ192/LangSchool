@@ -116,4 +116,29 @@ public class ExamEnrollmentService
         }
         return upcomingExams.OrderBy(e => e.ExamDateTime).ToList();
     }
+    
+    public bool HasStudentPassedExam(long studentId, string language, LanguageLevel level)
+    {
+        return _repository.HasStudentPassedExam(studentId, language, level);
+    }
+    
+    public bool HasStudentFailedThisExam(long studentId, long examId)
+    {
+        return _repository.HasStudentFailedThisExam(studentId, examId);
+    }
+    
+    public List<ExamEnrollment> GetExamEnrollmentsForStudent(long studentId)
+    {
+        return _repository.GetExamEnrollmentsForStudent(studentId);
+    }
+
+    public ExamSession? GetExamById(long examId)
+    {
+        return _examSessionService.GetById(examId);
+    }
+
+    public int GetGradeForExam(long studentId, long examId)
+    {
+        return _repository.GetGradeForExam(studentId, examId);
+    }
 }

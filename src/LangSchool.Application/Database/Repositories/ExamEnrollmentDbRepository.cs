@@ -20,10 +20,11 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id
-        WHERE ee.student_id = @studentId AND es.language = @language AND es.language_level >= @level";
+        WHERE ee.student_id = @studentId AND es.language = @language AND es.language_level >= @level AND ee.status = @acceptedStatus";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@language", language);
         AddParameter(command, "@level", level.ToString());
+        AddParameter(command, "@acceptedStatus", (int)ExamEnrollmentStatus.Accepted);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
     
@@ -41,7 +42,7 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"SELECT es.*, COUNT(ee.student_id) as current_enrolled FROM exam_sessions es
+        command.CommandText = @"SELECT es.* FROM exam_sessions es
         LEFT JOIN exam_enrollments ee ON es.id = ee.exam_id AND ee.status = @acceptedStatus
         WHERE es.language = @language AND es.language_level = @level AND es.exam_datetime > NOW() AND es.status = @scheduledStatus
         GROUP BY es.id HAVING COUNT(ee.student_id) < es.max_students ORDER BY es.exam_datetime";
@@ -63,11 +64,10 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"INSERT INTO exam_enrollments (student_id, exam_id, status, enrollment_date) VALUES (@studentId, @examId, @status, @enrollmentDate)";
+        command.CommandText = @"INSERT INTO exam_enrollments (student_id, exam_id, status) VALUES (@studentId, @examId, @status)";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@examId", examId);
         AddParameter(command, "@status", (int)ExamEnrollmentStatus.Accepted);
-        AddParameter(command, "@enrollmentDate", DateTime.Now);
         command.ExecuteNonQuery();
     }
     
@@ -92,9 +92,10 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbCommand command = connection.CreateCommand();
         command.CommandText =
             @"SELECT es.exam_datetime FROM exam_sessions es JOIN exam_enrollments ee ON es.id = ee.exam_id
-            WHERE ee.student_id = @studentId AND ee.exam_id = @examId";
+            WHERE ee.student_id = @studentId AND ee.exam_id = @examId and ee.status = @acceptedStatus";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@examId", examId);
+        AddParameter(command, "@acceptedStatus", (int)ExamEnrollmentStatus.Accepted);
         
         object? result = command.ExecuteScalar();
         if (result == null || result == DBNull.Value)
@@ -130,5 +131,40 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
                 status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"])));
         }
         return enrollments;
+    }
+    
+    public bool HasStudentPassedExam(long studentId, string language, LanguageLevel level)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id
+        WHERE ee.student_id = @studentId AND es.language = @language AND es.language_level = @level AND ee.status = @passedStatus";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@language", language);
+        AddParameter(command, "@level", level.ToString());
+        AddParameter(command, "@passedStatus", (int)ExamEnrollmentStatus.Passed);
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+    
+    public bool HasStudentFailedThisExam(long studentId, long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM exam_enrollments WHERE student_id = @studentId AND exam_id = @examId AND status = @failedStatus";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@examId", examId);
+        AddParameter(command, "@failedStatus", (int)ExamEnrollmentStatus.Failed);
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+    
+    public int GetGradeForExam(long studentId, long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT grade FROM exam_enrollments WHERE student_id = @studentId AND exam_id = @examId";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@examId", examId);
+        object? result = command.ExecuteScalar();
+        return result != null ? Convert.ToInt32(result) : 0;
     }
 }

@@ -13,4 +13,7 @@ public interface IExamEnrollmentRepository
     bool CanCancelExamEnrollment(long studentId, long examId);
     void CancelExamEnrollment(long studentId, long examId);
     List<ExamEnrollment> GetExamEnrollmentsForStudent(long studentId);
+    bool HasStudentPassedExam(long studentId, string language, LanguageLevel level);
+    bool HasStudentFailedThisExam(long studentId, long examId);
+    int GetGradeForExam(long studentId, long examId);
 }
