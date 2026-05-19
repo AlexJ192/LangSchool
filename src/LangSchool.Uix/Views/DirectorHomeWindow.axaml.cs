@@ -56,4 +56,10 @@ public partial class DirectorHomeWindow : HomeWindow
         var window = new TopStudentsNotificationWindow();
         await window.ShowDialog(this);
     }
+
+    private async void ExamSessionNotificationsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new ExamSessionNotificationsWindow();
+        await window.ShowDialog(this);
+    }
 }

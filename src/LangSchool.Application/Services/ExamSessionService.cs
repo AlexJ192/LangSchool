@@ -74,6 +74,38 @@ public class ExamSessionService
         return UpdateInternal(id, status: ExamSessionStatus.Cancelled);
     }
 
+    public ExamSession Start(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsScheduled(existingSession);
+        ValidateSessionStartTime(existingSession);
+        existingSession.Start();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
+    public ExamSession Finish(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsActive(existingSession);
+        ValidateSessionFinishTime(existingSession);
+        existingSession.Finish();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
+    public ExamSession Grade(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsFinished(existingSession);
+        existingSession.Grade();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
     public void Delete(long id)
     {
         var existingSession = _sessionRepository.GetById(id);
@@ -122,6 +154,46 @@ public class ExamSessionService
         if (existingSession.IsCancelled())
         {
             throw new InvalidOperationException("Otkazani ispitni termin ne može da se menja.");
+        }
+    }
+
+    private static void ValidateSessionIsScheduled(ExamSession existingSession)
+    {
+        if (!existingSession.IsScheduled())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti zakazan pre pokretanja.");
+        }
+    }
+
+    private static void ValidateSessionIsActive(ExamSession existingSession)
+    {
+        if (!existingSession.IsActive())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti aktivan pre završetka.");
+        }
+    }
+
+    private static void ValidateSessionIsFinished(ExamSession existingSession)
+    {
+        if (!existingSession.IsFinished())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
+        }
+    }
+
+    private static void ValidateSessionStartTime(ExamSession existingSession)
+    {
+        if (DateTime.Now < existingSession.ExamDateTime)
+        {
+            throw new InvalidOperationException("Ispitni termin ne može da se pokrene pre zakazanog vremena.");
+        }
+    }
+
+    private static void ValidateSessionFinishTime(ExamSession existingSession)
+    {
+        if (DateTime.Now < existingSession.ExamDateTime + EXAM_DURATION)
+        {
+            throw new InvalidOperationException("Ispitni termin ne može da se završi pre isteka trajanja ispita.");
         }
     }
 

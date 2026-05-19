@@ -76,13 +76,17 @@ CREATE TABLE exam_sessions (
     language_level VARCHAR(2) NOT NULL CHECK (language_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
     exam_datetime TIMESTAMP NOT NULL,
     max_students INT NOT NULL,
-    status INT NOT NULL DEFAULT 0 CHECK (status BETWEEN 0 AND 3) -- 0-scheduled,1-active,2-finished,3-cancelled
+    status INT NOT NULL DEFAULT 0 CHECK (status BETWEEN 0 AND 4) -- 0-scheduled,1-active,2-finished,3-graded,4-cancelled
 );
 
 CREATE TABLE exam_enrollments (
     student_id BIGINT REFERENCES students(id),
     exam_id BIGINT REFERENCES exam_sessions(id),
     status INT NOT NULL DEFAULT 0,
+    reading_exam_points INT CHECK (reading_exam_points IS NULL OR (reading_exam_points >= 0 AND reading_exam_points <= 60)),
+    writing_exam_points INT CHECK (writing_exam_points IS NULL OR (writing_exam_points >= 0 AND writing_exam_points <= 60)),
+    listening_exam_points INT CHECK (listening_exam_points IS NULL OR (listening_exam_points >= 0 AND listening_exam_points <= 40)),
+    oral_exam_points INT CHECK (oral_exam_points IS NULL OR (oral_exam_points >= 0 AND oral_exam_points <= 50)),
     PRIMARY KEY (student_id, exam_id)
 );
 

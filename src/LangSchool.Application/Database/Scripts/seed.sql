@@ -30,16 +30,17 @@ INSERT INTO teachers (id, language, language_level, date_added) VALUES
 
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
-(2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 0),
-(4, 'Nemački', 'B1', '2026-05-17 12:00:00', 20, 0),
+(2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 2),
+(4, 'Nemački', 'B1', '2026-05-17 12:00:00', 20, 2),
 (7, 'Španski', 'A1', '2026-05-24 09:30:00', 18, 0),
 (10, 'Francuski', 'B2', '2026-06-07 11:00:00', 16, 0),
 (2, 'Italijanski', 'A2', '2026-06-14 14:00:00', 15, 0),
 (4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
 (7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
-(10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 1),
-(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 3),
-(4, 'Engleski', 'B2', '2026-05-18 16:00:00', 22, 0);
+(10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 2),
+(2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 4),
+(4, 'Engleski', 'B2', '2026-05-18 16:00:00', 22, 3),
+(7, 'Španski', 'A1', '2026-06-21 10:00:00', 24, 0);
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
@@ -54,18 +55,26 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0);
 
 -- Seed data for exam_enrollments table
-INSERT INTO exam_enrollments (student_id, exam_id, status) VALUES
-(1, 2, 0),
-(3, 2, 0),
-(5, 2, 0),
-(6, 2, 0),
-(8, 2, 0),
-(9, 2, 0),
-(1, 4, 0),
-(3, 5, 0),
-(5, 10, 0),
-(6, 10, 2),
-(8, 10, 1),
-(9, 10, 4);
+INSERT INTO exam_enrollments (
+    student_id,
+    exam_id,
+    status,
+    reading_exam_points,
+    writing_exam_points,
+    listening_exam_points,
+    oral_exam_points
+) VALUES
+(1, 2, 0, NULL, NULL, NULL, NULL),
+(3, 2, 0, NULL, NULL, NULL, NULL),
+(5, 2, 0, NULL, NULL, NULL, NULL),
+(6, 2, 0, NULL, NULL, NULL, NULL),
+(8, 2, 0, NULL, NULL, NULL, NULL),
+(9, 2, 0, NULL, NULL, NULL, NULL),
+(1, 4, 0, NULL, NULL, NULL, NULL),
+(3, 5, 0, NULL, NULL, NULL, NULL),
+(5, 10, 3, 42, 40, 28, 35),
+(6, 10, 3, 36, 34, 24, 30),
+(8, 10, 1, NULL, NULL, NULL, NULL),
+(9, 10, 4, 18, 22, 14, 17);
 
 INSERT INTO config(classroom_count, monthly_penalty_last_run) VALUES (2, '2026-04-01');

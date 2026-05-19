@@ -18,14 +18,12 @@ public partial class App : Avalonia.Application
         ReduceMonthlyPenaltyPointsIfNeeded();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // FIXME: Delete before merge
-            // desktop.MainWindow = new LogInForm();
-            desktop.MainWindow = new TeacherHomeWindow(2);
+            desktop.MainWindow = new LogInForm();
         }
 
         base.OnFrameworkInitializationCompleted();
     }
-    
+
     public void ReduceMonthlyPenaltyPointsIfNeeded()
     {
         var configRepository = new ConfigDbRepository();
@@ -41,11 +39,11 @@ public partial class App : Avalonia.Application
         bool alreadyRunThisMonth = lastRun.HasValue && lastRun.Value.Year == today.Year && lastRun.Value.Month == today.Month;
         if (alreadyRunThisMonth)
         {
-            return; 
+            return;
         }
 
-        var studentService = new StudentService(); 
-        studentService.ReducePenaltyPointsMonthly(); 
+        var studentService = new StudentService();
+        studentService.ReducePenaltyPointsMonthly();
         configRepository.UpdateLastPenaltyReductionDate(today);
     }
 }

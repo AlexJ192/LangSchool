@@ -5,7 +5,8 @@ public enum ExamSessionStatus
     Scheduled = 0,
     Active = 1,
     Finished = 2,
-    Cancelled = 3
+    Graded = 3,
+    Cancelled = 4
 }
 
 public class ExamSession
@@ -37,4 +38,38 @@ public class ExamSession
     }
 
     public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
+    public bool IsScheduled() => Status == ExamSessionStatus.Scheduled;
+    public bool IsActive() => Status == ExamSessionStatus.Active;
+    public bool IsFinished() => Status == ExamSessionStatus.Finished;
+    public bool IsGraded() => Status == ExamSessionStatus.Graded;
+
+    public void Start()
+    {
+        if (!IsScheduled())
+        {
+            throw new InvalidOperationException("Ispit može da se pokrene samo iz stanja Zakazano.");
+        }
+
+        Status = ExamSessionStatus.Active;
+    }
+
+    public void Finish()
+    {
+        if (!IsActive())
+        {
+            throw new InvalidOperationException("Ispit može da se završi samo iz stanja Aktivno.");
+        }
+
+        Status = ExamSessionStatus.Finished;
+    }
+
+    public void Grade()
+    {
+        if (!IsFinished())
+        {
+            throw new InvalidOperationException("Ispit može da bude ocenjen samo iz stanja Završeno.");
+        }
+
+        Status = ExamSessionStatus.Graded;
+    }
 }

@@ -84,6 +84,12 @@
                         Background="#06402B"
                         Foreground="White"
                         CornerRadius="6"/>
+                <Button Content="Obaveštenja za ispite"
+                        Click="ExamSessionNotificationsButton_Click"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"/>
             </StackPanel>
         </Grid>
     </Grid>

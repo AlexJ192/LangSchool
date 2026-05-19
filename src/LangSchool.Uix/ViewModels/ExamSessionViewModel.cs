@@ -22,8 +22,10 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Scheduled => "Zakazano",
         ExamSessionStatus.Active => "Aktivno",
         ExamSessionStatus.Finished => "Završeno",
+        ExamSessionStatus.Graded => "Ocenjeno",
         ExamSessionStatus.Cancelled => "Otkazano",
         _ => "Neodređeno"
     };
     public bool ShowActions => _showActions;
+    public bool CanSendNotification => _session.Status == ExamSessionStatus.Graded;
 }
