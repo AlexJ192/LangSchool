@@ -45,6 +45,17 @@ public partial class DirectorHomeWindow : HomeWindow
         var window = new ClassroomConfigWindow();
         await window.ShowDialog(this);
     }
+    
+    private async void BlockedStudentsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new BlockedStudentsWindow();
+        await window.ShowDialog(this);
+    }
+    private async void TopStudentNotificationButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new TopStudentsNotificationWindow();
+        await window.ShowDialog(this);
+    }
 
     private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e)
     {

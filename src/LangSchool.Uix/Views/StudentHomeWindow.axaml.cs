@@ -136,4 +136,37 @@ public partial class StudentHomeWindow : Window
         }
 
     }
+    private async void CancelWithdrawalRequestButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is long courseId)
+        {
+            try
+            {
+                var withdrawalService = new WithdrawalService(
+                    new WithdrawalDbRepository(),
+                    new CourseDbRepository(),
+                    new StudentDbRepository(),
+                    new CourseEnrollmentDbRepository());
+                withdrawalService.CancelWithdrawalRequest(_userId, courseId);
+                LoadActiveCourses();
+                UserViewModel.ShowStatusMessage(StatusMessage, "Zahtev za odustajanje je uspešno otkazan.", false);
+            }
+            catch (Exception ex)
+            {
+                UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
+            }
+        }
+    }
+    
+    private void ExamEnrollmentButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new ExamEnrollmentWindow(_userId);
+        window.Show();
+    }
+    
+    private void MyExamsEnrollmentButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new MyExamsEnrollmentWindow(_userId);
+        window.Show();
+    }
 }

@@ -249,4 +249,9 @@ public class ExamSessionService
     {
         return GetAll(teacherId);
     }
+
+    public ExamSession GetById(long id)
+    {
+        return _sessionRepository.GetById(id);
+    }
 }

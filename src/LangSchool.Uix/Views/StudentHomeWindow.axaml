@@ -22,6 +22,16 @@
                         Padding="15,8"
                         Margin="0,0,10,0"
                         FontSize="14"/>
+                <Button Content="Prijava ispita"
+                        Click="ExamEnrollmentButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"/>
+                <Button Content="Moji ispiti"
+                        Click="MyExamsEnrollmentButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"/>
                 <Button Content="Profile"
                         Click="ProfileButton_Click"
                         Padding="15,8"
@@ -35,6 +45,12 @@
         </Border>
  <Border Grid.Row="1" Background="#ECF0F1" Padding="20">
             <StackPanel Spacing="16">
+                <TextBlock x:Name="StatusMessage"
+                           Foreground="#E74C3C"
+                           FontSize="12"
+                           IsVisible="False"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"/>
                 <TextBlock Text="Moji aktivni kursevi"
                            FontSize="18"
                            FontWeight="Bold"
@@ -68,6 +84,14 @@
                                                 IsVisible="{Binding CanRequestWithdrawal}"
                                                 Tag="{Binding Id}"
                                                 Click="RequestWithdrawalButton_Click"
+                                                Padding="15,10"
+                                                Background="#924DBF"
+                                                Foreground="White"
+                                                CornerRadius="6"/>
+                                        <Button Content="Otkaži zahtev"
+                                                IsVisible="{Binding HasPendingWithdrawal}"
+                                                Tag="{Binding Id}"
+                                                Click="CancelWithdrawalRequestButton_Click"
                                                 Padding="15,10"
                                                 Background="#924DBF"
                                                 Foreground="White"

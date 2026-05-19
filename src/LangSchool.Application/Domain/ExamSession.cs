@@ -20,6 +20,7 @@ public class ExamSession
     public LanguageLevel LanguageLevel { get; private set; }
     public DateTime ExamDateTime { get; private set; }
     public int MaxStudents { get; private set; }
+    public int CurrentEnrolled { get; set; } = 0;
     public ExamSessionStatus Status { get; private set; }
 
     public ExamSession(

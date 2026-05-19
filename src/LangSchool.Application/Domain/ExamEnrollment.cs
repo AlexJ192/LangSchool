@@ -58,6 +58,8 @@ public class ExamEnrollment
         Status = ExamEnrollmentStatus.Accepted;
     }
 
+    public bool IsPending() => Status == ExamEnrollmentStatus.Pending;
+
     public void GradeExam(ExamEnrollmentGrade grade)
     {
         if (grade.StudentId != StudentId)
@@ -84,8 +86,6 @@ public class ExamEnrollment
 
         Status = passed ? ExamEnrollmentStatus.Passed : ExamEnrollmentStatus.Failed;
     }
-
-    public bool IsPending() => Status == ExamEnrollmentStatus.Pending;
 
     private static void ValidateOptionalScore(int? value, int max, string paramName)
     {

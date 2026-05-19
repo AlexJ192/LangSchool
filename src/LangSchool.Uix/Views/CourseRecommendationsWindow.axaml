@@ -28,11 +28,11 @@
                                 <Grid ColumnDefinitions="3*, Auto">
                                     <StackPanel Grid.Column="0" Spacing="5">
                                         <TextBlock FontWeight="Bold" FontSize="16">
-                                            <Run Text="{Binding Course.Language}"/> <Run Text="{Binding Course.LanguageLevel}"/>
+                                            <Run Text="{Binding Language}"/> <Run Text="{Binding LanguageLevel}"/>
                                         </TextBlock>
                                         <TextBlock FontSize="12" Foreground="#7F8C8D">
-                                            <Run Text="Početak: "/><Run Text="{Binding Course.StartDate, StringFormat='dd.MM.yyyy'}"/>
-                                            <Run Text=" | Trajanje: "/><Run Text="{Binding Course.DurationInWeeks}"/> nedelja
+                                            <Run Text="Početak: "/><Run Text="{Binding StartDate, StringFormat='dd.MM.yyyy'}"/>
+                                            <Run Text=" | Trajanje: "/><Run Text="{Binding DurationInWeeks}"/> nedelja
                                         </TextBlock>
                                         <TextBlock FontSize="12" Foreground="#27AE60">
                                             <Run Text=""/><Run Text="{Binding RecommendationReason}"/>

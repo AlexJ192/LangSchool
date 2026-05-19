@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.ExamEnrollmentWindow"
+        Title="Prijava ispita" Height="500" Width="800"
+        WindowStartupLocation="CenterOwner">
+    
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+        
+        <TextBlock Grid.Row="0" 
+                   Text="Dostupni ispiti" 
+                   FontSize="20" 
+                   FontWeight="Bold" 
+                   HorizontalAlignment="Center" 
+                   Margin="10"/>
+        
+        <DataGrid x:Name="ExamsGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  Margin="10"
+                  Height="300">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="100"/>
+                <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="80"/>
+                <DataGridTextColumn Header="Datum i vreme" Binding="{Binding ExamDateTime}" Width="150"/>
+                <DataGridTextColumn Header="Max učenika" Binding="{Binding MaxStudents}" Width="80"/>
+                <DataGridTextColumn Header="Slobodno mesta" Binding="{Binding AvailableSpots}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        <TextBlock x:Name="StatusMessage" Grid.Row="2" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Margin="10"/>
+        
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+            <Button x:Name="EnrollButton" Content="Prijavi se" Click="EnrollButton_Click" Width="150"/>
+            <Button Content="Zatvori" Click="CloseButton_Click" Width="150"/>
+        </StackPanel>
+        
+    </Grid>
+</Window>
