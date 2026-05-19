@@ -40,4 +40,5 @@ public class ExamSessionViewModel : BaseViewModel
         _ => "#2C3E50"
     };
     public bool ShowActions => _showActions;
+    public bool CanSendNotification => _session.Status == ExamSessionStatus.Graded;
 }

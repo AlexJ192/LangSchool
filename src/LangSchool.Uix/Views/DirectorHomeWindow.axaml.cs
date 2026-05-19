@@ -45,4 +45,10 @@ public partial class DirectorHomeWindow : HomeWindow
         var window = new ClassroomConfigWindow();
         await window.ShowDialog(this);
     }
+
+    private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new ExamSessionNotifier();
+        await window.ShowDialog(this);
+    }
 }
