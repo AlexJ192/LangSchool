@@ -84,6 +84,12 @@
                         Background="#06402B"
                         Foreground="White"
                         CornerRadius="6"/>
+                <Button Content="Kreiraj kurs"
+                        Click="CreateCourseButton_Click"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"/>
             </StackPanel>
         </Grid>
     </Grid>

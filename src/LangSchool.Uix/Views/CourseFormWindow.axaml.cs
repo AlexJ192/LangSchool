@@ -12,10 +12,12 @@ namespace LangSchool.Uix.Views;
 public partial class CourseFormWindow : Window
 {
     private readonly CourseFormViewModel _viewModel;
+    private readonly bool _isDirectorMode;
 
-    public CourseFormWindow( CourseOverviewViewModel parentViewModel,long teacherId, Course? existingCourse=null)
+    public CourseFormWindow( CourseOverviewViewModel parentViewModel,long teacherId, Course? existingCourse=null, bool isDirectorMode = false)
     {
         InitializeComponent();
+        _isDirectorMode = isDirectorMode;
         _viewModel = new CourseFormViewModel(parentViewModel.CourseService, teacherId, existingCourse);
         DataContext = _viewModel;
         Title = _viewModel.Title;
@@ -34,8 +36,16 @@ public partial class CourseFormWindow : Window
             if (_viewModel.MaxStudents.HasValue)
                 MaxStudentsInput.Value = _viewModel.MaxStudents.Value;
         }
+        
+         if (_isDirectorMode)
+         { 
+             HideTeacherSelection();
+         }
     }
     
+     private void HideTeacherSelection()
+        {
+        }
 
     private void SetClassDaysCheckBoxes(ClassDays days)
     {

@@ -13,17 +13,19 @@ public partial class CourseOverviewWindow : Window
 {
     private readonly CourseOverviewViewModel _viewModel;
     private readonly bool _isStudent;
+    private readonly bool _isDirector;
     private readonly long _userId;
    
 
-    public CourseOverviewWindow(long userId, bool isStudent = false)
+    public CourseOverviewWindow(long userId, bool isStudent = false, bool isDirector = false)
     {
         InitializeComponent();
         _isStudent = isStudent;
+        _isDirector = isDirector;
         _userId = userId;
         var courseService = new CourseService(new CourseDbRepository());
         var enrollmentRepository = new CourseEnrollmentDbRepository();
-        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent);
+        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent, isDirector);
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
 
