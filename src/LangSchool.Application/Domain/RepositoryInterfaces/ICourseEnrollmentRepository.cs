@@ -32,7 +32,6 @@ public interface ICourseEnrollmentRepository
     List<Course> GetCompletedCourseEnrollments(long studentId);
     List<StudentPerformance> GetStudentPerformanceForCourse(long courseId);
     List<Course> GetFinishedCourses();
-    List<Domain.CourseEnrollment> AutoAcceptPendingEnrollments();
 }
 
 public class CourseEnrollment

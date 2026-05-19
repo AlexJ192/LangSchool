@@ -6,17 +6,19 @@ namespace LangSchool.Uix.ViewModels;
 public class StudentViewModel: BaseViewModel
 {
     private readonly Student _student;
-    private readonly CourseEnrollmentService _courseEnrollmentService;
+    private readonly CourseEnrollmentStatus _status;
+    private readonly CourseEnrollmentService _enrollmentService;
     private readonly List<Course> _courses;
     private static StudentService? _studentService;
     public List<Student> Students { get; set; } = new();
     public Student? SelectedStudent { get; set; }
 
-    public StudentViewModel(Student student, CourseEnrollmentService? courses = null)
+    public StudentViewModel(Student student, CourseEnrollmentStatus status, CourseEnrollmentService? courses = null)
     {
         _student = student;
-        _courseEnrollmentService = courses ?? new CourseEnrollmentService();
-        _courses = _courseEnrollmentService.GetStudentsCourses(student.Id);
+        _status = status;
+        _enrollmentService = courses ?? new CourseEnrollmentService();
+        _courses = _enrollmentService.GetStudentsCourses(student.Id);
     }
     
     public StudentViewModel(StudentService? studentService)
@@ -29,6 +31,16 @@ public class StudentViewModel: BaseViewModel
     public string DateOfBirthDisplay => _student.DateOfBirth.ToString(DateFormat);
     public string EmailAddressDisplay => _student.EmailAddress;
     public int PenaltyPointsDisplay => _student.PenaltyPoints;
+
+    public string StatusDisplay => _status switch
+    {
+        CourseEnrollmentStatus.Pending => "Cekanje",
+        CourseEnrollmentStatus.Accepted => "Prihvacen",
+        CourseEnrollmentStatus.Rejected => "Odbijen",
+        CourseEnrollmentStatus.Withdrawn => "Opozvan",
+        CourseEnrollmentStatus.Completed => "Zavrsen",
+        _ => "Obrisan"
+    };
     
     public string FinishedCoursesDisplay => $"{_courses.Count} completed";
 

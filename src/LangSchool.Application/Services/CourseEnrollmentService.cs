@@ -5,47 +5,42 @@ namespace LangSchool.Application.Services;
 
 public class CourseEnrollmentService
 {
-    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
-    private readonly EmailService _emailService;
+    private readonly ICourseEnrollmentRepository _enrollmentService;
 
     public CourseEnrollmentService(
-        ICourseEnrollmentRepository? enrollmentRepository = null,
-        EmailService? emailService = null)
+        ICourseEnrollmentRepository? enrollmentRepository = null)
     {
-        _courseEnrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
-        _emailService = emailService ?? new EmailService();
+        _enrollmentService = enrollmentRepository ?? new CourseEnrollmentDbRepository();
+        
     }
     
     public List<Student> GetCourseEnrolledStudents(long courseId)
     {
-        List<Student?> students = _courseEnrollmentRepository.GetCourseEnrollmentStudents(courseId);
-        students.RemoveAll(student => student == null);
+        List<Student?> students = _enrollmentService.GetCourseEnrollmentStudents(courseId);
+        students.RemoveAll(student => student == null && student.IsDeleted == false);
         return students;
     }
 
     public List<Course> GetStudentsCourses(long studentId)
     {
-        List<Course?> courses = _courseEnrollmentRepository.GetStudentCourses(studentId);
+        List<Course?> courses = _enrollmentService.GetStudentCourses(studentId);
         courses.RemoveAll(course => course == null);
         return courses;
     }
 
     public void RejectStudentEnrollment(long studentId)
     {
-        _courseEnrollmentRepository.RejectStudentCourseEnrollment(studentId);
+        _enrollmentService.RejectStudentCourseEnrollment(studentId);
     }
     
     public void AcceptStudentEnrollment(long studentId)
     {
-        _courseEnrollmentRepository.AcceptStudentCourseEnrollment(studentId);
+        _enrollmentService.AcceptStudentCourseEnrollment(studentId);
     }
-    
-    public void AutoAcceptPendingEnrollments()
+
+    public CourseEnrollmentStatus GetEnrollmentStatus(long studentId, long courseId)
     {
-        List<Domain.CourseEnrollment> emailParams = _courseEnrollmentRepository.AutoAcceptPendingEnrollments();
-        foreach (var param in emailParams)
-        {
-            _emailService.SendAutomaticEnrollmentMessage(param.StudentId, param.CourseId);
-        }
+        var status = _enrollmentService.GetCourseEnrollmentStatus(studentId, courseId);
+        return status ?? CourseEnrollmentStatus.Deleted;
     }
 }

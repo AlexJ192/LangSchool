@@ -11,20 +11,27 @@ namespace LangSchool.Uix.Views;
 
 public partial class CourseDetailsWindow : Window
 {
-    private readonly CourseEnrollmentService _courseEnrollmentService;
+    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly StudentService _studentService;
     private StudentViewModel? _selectedStudent;
     private readonly Course _course;
     private readonly bool _canBeUpdated;
     private readonly EmailService _emailService;
     private readonly long _teacherId;
 
-    public CourseDetailsWindow(Course course, long teacherId, EmailService? emailService = null)
+    public CourseDetailsWindow(
+        Course course, 
+        long teacherId, 
+        EmailService? emailService = null, 
+        StudentService? studentService = null)
     {
         _course = course;
-        _courseEnrollmentService = new CourseEnrollmentService();
+        _enrollmentService = new CourseEnrollmentService();
+        _studentService = studentService ?? new StudentService();
         _canBeUpdated = _course.CanBeUpdated;
         _emailService = emailService ?? new EmailService();
         _teacherId = teacherId;
+        _studentService = studentService ?? new StudentService();
         InitializeComponent();
     }
 
@@ -40,16 +47,17 @@ public partial class CourseDetailsWindow : Window
         RejectEnrollmentButton.IsVisible = _canBeUpdated;
         AceptEnrollmentButton.IsEnabled = !_canBeUpdated;
         RejectEnrollmentButton.IsEnabled = !_canBeUpdated;
-        PenalizeButton.IsVisible = !(_course.Status == CourseStatus.Finished);
-        PenalizeButton.IsEnabled = !(_course.Status == CourseStatus.Finished);
+        PenalizeButton.IsVisible = (_course.Status != CourseStatus.Finished);
+        PenalizeButton.IsEnabled = (_course.Status != CourseStatus.Finished);
     }
 
     private void LoadStudents()
     {
         try
         {
-            var allStudents = _courseEnrollmentService.GetCourseEnrolledStudents(_course.Id);
-            StudentsDataGrid.ItemsSource = allStudents.Select(s => new StudentViewModel(s));
+            var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
+            StudentsDataGrid.ItemsSource = allStudents.Select(s => 
+                new StudentViewModel(s, _enrollmentService.GetEnrollmentStatus(s.Id, _course.Id)));
             ClearSelection();
         }
         catch (Exception e)
@@ -58,9 +66,27 @@ public partial class CourseDetailsWindow : Window
         }
     }
 
-    private void PenalizeButton_Click(object? sender, RoutedEventArgs e)
+    private async void PenalizeButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var result = await InputDialog.ShowAsync(
+                this,
+                "Dodavanje penalnog boda",
+                "Razlog");
+
+            if (result != null)
+            {
+                _emailService.SendPenalizedMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
+                _studentService.PenalizeStudent(_selectedStudent.Id);
+            }
+            LoadStudents();
+            
+        }
+        catch (Exception exception)
+        {
+            ErrorDialog.ShowError(this, exception.Message);
+        }
     }
 
     private async void RejectButton_Click(object? sender, RoutedEventArgs e)
@@ -75,12 +101,9 @@ public partial class CourseDetailsWindow : Window
             if (result != null)
             {
                 _emailService.SendDeclinedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
+                _enrollmentService.RejectStudentEnrollment(_selectedStudent.Id);
             }
-            else
-            {
-                _courseEnrollmentService.RejectStudentEnrollment(_selectedStudent.Id);
-                LoadStudents();
-            }
+            LoadStudents();
         }
         catch (Exception exception)
         {
@@ -92,8 +115,12 @@ public partial class CourseDetailsWindow : Window
     {
         try
         {
-            await _emailService.SendAcceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
-            _courseEnrollmentService.AcceptStudentEnrollment(_selectedStudent.Id);
+            if (await ConformationDialog.ShowAsync(
+                    this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))
+            {
+                await _emailService.SendAcceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
+                _enrollmentService.AcceptStudentEnrollment(_selectedStudent.Id);
+            }
             LoadStudents();
         }
         catch (Exception exception)
@@ -102,7 +129,7 @@ public partial class CourseDetailsWindow : Window
         }
     }
 
-    private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e)
+    private void HandleStudentSelection(object? sender, SelectionChangedEventArgs e)
     {
         _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
         AceptEnrollmentButton.IsEnabled = true;

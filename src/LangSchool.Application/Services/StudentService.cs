@@ -113,5 +113,11 @@ public class StudentService : UserService
     {
         _studentRepository.UnblockStudent(studentId);
     }
+
+    public void PenalizeStudent(long studentId)
+    {
+        _studentRepository.IncrementPenaltyPoints(studentId);
+        HasThreeOrMorePenaltyPoints(studentId);
+    }
     
 }
