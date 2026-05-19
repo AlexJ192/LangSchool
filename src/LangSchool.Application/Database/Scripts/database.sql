@@ -83,6 +83,7 @@ CREATE TABLE exam_enrollments (
     student_id BIGINT REFERENCES students(id),
     exam_id BIGINT REFERENCES exam_sessions(id),
     status INT NOT NULL DEFAULT 0,
+    grade INT CHECK ( grade BETWEEN 1 AND 10),
     PRIMARY KEY (student_id, exam_id)
 );
 
