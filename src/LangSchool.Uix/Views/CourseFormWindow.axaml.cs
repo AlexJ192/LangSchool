@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Uix.ViewModels;
@@ -12,10 +13,10 @@ public partial class CourseFormWindow : Window
 {
     private readonly CourseFormViewModel _viewModel;
 
-    public CourseFormWindow( CourseService courseService,long teacherId, Course? existingCourse=null)
+    public CourseFormWindow( CourseOverviewViewModel parentViewModel,long teacherId, Course? existingCourse=null)
     {
         InitializeComponent();
-        _viewModel = new CourseFormViewModel(courseService, teacherId, existingCourse);
+        _viewModel = new CourseFormViewModel(parentViewModel.CourseService, teacherId, existingCourse);
         DataContext = _viewModel;
         Title = _viewModel.Title;
         MaxStudentsPanel.IsVisible = !_viewModel.IsOnline;
@@ -28,7 +29,7 @@ public partial class CourseFormWindow : Window
             SetClassDaysCheckBoxes(existingCourse.ClassDays);
             if (_viewModel.IsOnline)
                 OnlineRadioButton.IsChecked = true;
-            else
+            else 
                 InPersonRadioButton.IsChecked = true;
             if (_viewModel.MaxStudents.HasValue)
                 MaxStudentsInput.Value = _viewModel.MaxStudents.Value;

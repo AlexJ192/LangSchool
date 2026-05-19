@@ -68,4 +68,4 @@ INSERT INTO exam_enrollments (student_id, exam_id, status) VALUES
 (8, 10, 1),
 (9, 10, 4);
 
-INSERT INTO config(classroom_count) VALUES (2);
+INSERT INTO config(classroom_count, monthly_penalty_last_run) VALUES (2, '2026-04-01');

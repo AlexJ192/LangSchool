@@ -17,6 +17,7 @@ public class ProfileViewModel : BaseViewModel
     public string Password { get; set; } = string.Empty;
     public EducationLevel EducationLevel { get; set; }
     public bool IsGenderEnabled { get; set; } = false;
+    public int PenaltyPoints { get; set; } = 0;
     public string ErrorMessage { get; private set; } = string.Empty;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     public long StudentId => _studentId;
@@ -38,6 +39,7 @@ public class ProfileViewModel : BaseViewModel
         Email = _originalStudent.EmailAddress;
         Password = _originalStudent.Password;
         EducationLevel = _originalStudent.EducationLevel;
+        PenaltyPoints = _originalStudent.PenaltyPoints;
     }
     public bool CanSave()
     {
