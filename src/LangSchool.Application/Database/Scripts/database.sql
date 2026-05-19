@@ -59,7 +59,7 @@ CREATE TABLE config(
 
 
 CREATE TABLE course_enrollments (
-    student_id BIGINT REFERENCES students(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES students(id),
     course_id BIGINT REFERENCES courses(id),
     status INT NOT NULL DEFAULT 0,
     request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -80,8 +80,8 @@ CREATE TABLE exam_sessions (
 );
 
 CREATE TABLE exam_enrollments (
-    student_id BIGINT REFERENCES students(id) ON DELETE CASCADE,
-    exam_id BIGINT REFERENCES exam_sessions(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES students(id),
+    exam_id BIGINT REFERENCES exam_sessions(id),
     status INT NOT NULL DEFAULT 0,
     grade INT CHECK ( grade BETWEEN 1 AND 10),
     PRIMARY KEY (student_id, exam_id)

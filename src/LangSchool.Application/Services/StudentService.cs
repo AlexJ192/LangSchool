@@ -52,6 +52,8 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
+        var examEnrollmentRepository = new ExamEnrollmentDbRepository();
+        examEnrollmentRepository.DeleteStudentExamEnrollments(studentId);
         _enrollmentRepository.DeleteStudentCourseEnrollments(studentId);
         return _studentRepository.Delete(studentId);
         

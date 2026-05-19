@@ -16,4 +16,5 @@ public interface IExamEnrollmentRepository
     bool HasStudentPassedExam(long studentId, string language, LanguageLevel level);
     bool HasStudentFailedThisExam(long studentId, long examId);
     int GetGradeForExam(long studentId, long examId);
+    void DeleteStudentExamEnrollments(long studentId);
 }

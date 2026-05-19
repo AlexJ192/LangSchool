@@ -167,4 +167,13 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         object? result = command.ExecuteScalar();
         return result != null ? Convert.ToInt32(result) : 0;
     }
+    
+    public void DeleteStudentExamEnrollments(long studentId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM exam_enrollments WHERE student_id = @studentId";
+        AddParameter(command, "@studentId", studentId);
+        command.ExecuteNonQuery();
+    }
 }
