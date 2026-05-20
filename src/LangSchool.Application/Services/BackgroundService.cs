@@ -6,14 +6,17 @@ public class BackgroundService
 {
     private readonly IConfigRepository _configRepository;
     private readonly EmailService _emailService;
+    private readonly CourseService _courseService;
 
     public BackgroundService(
         EmailService? emailService = null,
-        IConfigRepository? configRepository = null
+        IConfigRepository? configRepository = null,
+        CourseService? courseService = null
         )
     {
         _emailService = emailService ?? new EmailService();
         _configRepository = configRepository ?? new ConfigDbRepository();
+        _courseService = courseService ?? new CourseService();
 
         AutoAcceptPendingEnrollments();
     }
@@ -25,5 +28,10 @@ public class BackgroundService
         {
             _emailService.SendAutomaticEnrollmentMessage(param.StudentId, param.CourseId);
         }
+    }
+
+    private void AutoUpdateCourseStatus()
+    {
+        _courseService.UpdateStatusAutomatically();
     }
 }

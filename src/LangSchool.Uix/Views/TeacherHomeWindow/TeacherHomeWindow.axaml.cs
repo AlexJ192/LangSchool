@@ -30,4 +30,10 @@ public partial class TeacherHomeWindow : Window
         loginForm.Show();
         this.Close();
     }
+
+    private void ClosingCoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var closingCoursesWindow = new CourseClosingWindow(_userId);
+        closingCoursesWindow.Show();
+    }
 }

@@ -157,5 +157,29 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         return Course.LoadFromDatabase(id: Convert.ToInt64(reader["id"]), teacherId: Convert.ToInt64(reader["teacher_id"]), language: reader["language"].ToString()!, languageLevel: languageLevel, durationInWeeks: Convert.ToInt32(reader["duration_in_weeks"]), classDays: classDays, startDate: startDate, isOnline: Convert.ToBoolean(reader["is_online"]), maxStudents: maxStudents, status: status);
     }
     
-    
+    public void UpdateStatusAutomatically()
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        
+        command.CommandText = @"
+            UPDATE courses
+            SET status =
+                CASE
+                    WHEN CURRENT_DATE < start_date THEN @scheduledStatus
+                    WHEN CURRENT_DATE >= start_date
+                         AND CURRENT_DATE < start_date + (duration_in_weeks * 7)
+                        THEN @activeStatus
+                    ELSE @closingStatus
+                END
+            WHERE status <> @cancelledStatus;
+        ";
+
+        AddParameter(command, "@scheduledStatus", CourseStatus.Scheduled);
+        AddParameter(command, "@activeStatus", CourseStatus.Active);
+        AddParameter(command, "@closingStatus", CourseStatus.Closing);
+        AddParameter(command, "@cancelledStatus", CourseStatus.Cancelled);
+
+        command.ExecuteNonQuery();
+    }
 }
