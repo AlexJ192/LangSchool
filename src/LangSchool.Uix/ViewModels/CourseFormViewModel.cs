@@ -6,8 +6,13 @@ namespace LangSchool.Uix.ViewModels;
 public class CourseFormViewModel : BaseViewModel
 {
     private readonly CourseService _courseService;
-    private readonly long _teacherId;
+    private long _teacherId;
     private readonly Course? _existingCourse;
+    public long TeacherId 
+    {
+        get => _teacherId;
+        set => _teacherId = value;
+    }
     
     public string Language { get; set; } = string.Empty;
     public LanguageLevel SelectedLevel { get; set; } = LanguageLevel.A1;

@@ -54,7 +54,7 @@
                        Foreground="Red"/>
             <StackPanel Grid.Row="6" Spacing="8">
                 <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
-                    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*,Auto" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*,3*,Auto" ColumnSpacing="12">
                         <TextBlock Grid.Column="0" Text="Strani jezik" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="1" Text="Nivo" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="2" Text="Datum početka" FontWeight="SemiBold"/>
@@ -67,6 +67,7 @@
                     </Grid>
                 </Border>
                 <DataGrid x:Name="CoursesDataGrid"
+                          MaxHeight="400"
                           AutoGenerateColumns="False"
                           ItemsSource="{Binding Courses}"
                           IsReadOnly="True"
@@ -86,6 +87,7 @@
                         <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding TeacherInfo}" Width="3*" IsVisible="{Binding IsDirectorMode}"/>
                         <DataGridTemplateColumn Width="180" IsVisible="{Binding IsStudentMode}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>

@@ -1,4 +1,7 @@
+using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+
 namespace LangSchool.Uix.ViewModels;
 
 public class CourseViewModel : BaseViewModel
@@ -8,10 +11,12 @@ public class CourseViewModel : BaseViewModel
     private bool _hasPendingWithdrawal;
     private bool _canRateTeacher;
     private bool _canGetRecommendations;
+    private readonly TeacherService _teacherService;
 
-    public CourseViewModel(Course course)
+    public CourseViewModel(Course course, TeacherService teacherService = null)
     {
         _course = course;
+        _teacherService = teacherService ?? new TeacherService(new TeacherDbRepository());
     }
     public long Id => _course.Id;
     public string Language => _course.Language;
@@ -43,6 +48,19 @@ public class CourseViewModel : BaseViewModel
         CourseStatus.Cancelled => "Otkazano",
         _ => "Neodređeno"
     };
+    
+    public string TeacherInfo
+    {
+        get
+        {
+            if (_course.TeacherId == null) return "Nije dodeljen";
+            
+            var teacher = _teacherService.GetAllTeachers().FirstOrDefault(t => t.Id == _course.TeacherId);
+            if (teacher == null) return "Predavač obrisan";
+            
+            return $"{teacher.Name} {teacher.Surname}\n{teacher.Language}\n{teacher.LanguageLevel}";
+        }
+    }
 
     private static string FormatClassDays(ClassDays days)
     {

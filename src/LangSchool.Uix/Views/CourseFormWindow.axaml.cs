@@ -13,12 +13,14 @@ public partial class CourseFormWindow : Window
 {
     private readonly CourseFormViewModel _viewModel;
     private readonly bool _isDirectorMode;
+    private readonly TeacherService _teacherService;
 
     public CourseFormWindow( CourseOverviewViewModel parentViewModel,long teacherId, Course? existingCourse=null, bool isDirectorMode = false)
     {
         InitializeComponent();
         _isDirectorMode = isDirectorMode;
         _viewModel = new CourseFormViewModel(parentViewModel.CourseService, teacherId, existingCourse);
+        _teacherService = new TeacherService(new TeacherDbRepository());
         DataContext = _viewModel;
         Title = _viewModel.Title;
         MaxStudentsPanel.IsVisible = !_viewModel.IsOnline;
@@ -36,16 +38,7 @@ public partial class CourseFormWindow : Window
             if (_viewModel.MaxStudents.HasValue)
                 MaxStudentsInput.Value = _viewModel.MaxStudents.Value;
         }
-        
-         if (_isDirectorMode)
-         { 
-             HideTeacherSelection();
-         }
     }
-    
-     private void HideTeacherSelection()
-        {
-        }
 
     private void SetClassDaysCheckBoxes(ClassDays days)
     {
@@ -84,6 +77,21 @@ public partial class CourseFormWindow : Window
         {
             _viewModel.MaxStudents = (int)(MaxStudentsInput.Value ?? 0);
            
+        }
+
+        if (_isDirectorMode)
+        {
+            var qualifiedTeachers = _teacherService.GetTeachersByLanguageAndLevel(_viewModel.Language, _viewModel.SelectedLevel, _viewModel.SelectedDays, DateOnly.FromDateTime(_viewModel.StartDate!.Value),  _viewModel.DurationInWeeks);
+            if (qualifiedTeachers.Any())
+            {
+                var bestTeacher = qualifiedTeachers.First();
+                _viewModel.TeacherId = bestTeacher.Id;
+            }
+            else
+            {
+                ShowError("Nije pronađen nijedan kompetentan predavač.");
+                return;
+            }
         }
     
         if (_viewModel.Save())

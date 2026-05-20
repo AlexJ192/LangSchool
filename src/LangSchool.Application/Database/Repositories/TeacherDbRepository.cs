@@ -101,7 +101,6 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
         return teachers;
     }
     
-    
     public void Reactivate(Teacher teacher)
     {
         using IDbConnection connection = CreateConnection();

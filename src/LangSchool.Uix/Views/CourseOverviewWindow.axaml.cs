@@ -25,10 +25,9 @@ public partial class CourseOverviewWindow : Window
         _userId = userId;
         var courseService = new CourseService(new CourseDbRepository());
         var enrollmentRepository = new CourseEnrollmentDbRepository();
-        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent, isDirector);
+        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent, _isDirector);
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
-
     }
 
     private async void OnWindowOpened(object? sender, EventArgs e)
@@ -85,7 +84,7 @@ public partial class CourseOverviewWindow : Window
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: null);
+        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: null, isDirectorMode: _isDirector);
         await dialog.ShowDialog(this);
         await LoadCourses();
     }
