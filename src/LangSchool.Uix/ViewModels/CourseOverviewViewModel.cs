@@ -60,6 +60,7 @@ public class CourseOverviewViewModel:BaseViewModel
         {
             var model=new CourseViewModel(course);
             model.IsStudentMode = _isStudent;
+            model.IsDirectorMode = _isDirector;
             if (_isStudent)
             {
                 model.EnrollmentStatus = _enrollmentRepository.GetCourseEnrollmentStatus(_userId, course.Id);

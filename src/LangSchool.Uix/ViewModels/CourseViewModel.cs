@@ -21,6 +21,7 @@ public class CourseViewModel : BaseViewModel
     public long Id => _course.Id;
     public string Language => _course.Language;
     public bool IsStudentMode { get; set; }
+    public bool IsDirectorMode { get; set; }
     public string LanguageLevel => _course.LanguageLevel switch
     {
         Application.Domain.LanguageLevel.A1 => "A1",
@@ -33,7 +34,7 @@ public class CourseViewModel : BaseViewModel
     };
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
-    public string BackgroundColor => HasTeacher ? "White" : "#90EE90";
+    public string BackgroundColor => IsDirectorMode ? (HasTeacher ? "White" : "#90EE90") : "White";
     public bool HasTeacher => _course.TeacherId > 0;
     public string StartDateDisplay => _course.StartDate.ToString(DateFormat);
     public string DaysDisplay => FormatClassDays(_course.ClassDays);
