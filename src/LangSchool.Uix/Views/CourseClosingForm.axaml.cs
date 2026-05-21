@@ -42,16 +42,16 @@ public partial class CourseClosingForm : Window
     
     private void SameLevelButton_Click(object? sender, RoutedEventArgs e)
     {
-        //try
-        //{
+        try
+        {
             InsertIntoDb(_course.LanguageLevel);
-        //}
-        /*catch (Exception exception)
+        }
+        catch (Exception exception)
         {
             ErrorDialog.ShowError(
                 this,
                 exception.Message);
-        }*/
+        }
     }
 
     private void NextLevelButton_Click(object? sender, RoutedEventArgs e)
@@ -81,8 +81,8 @@ public partial class CourseClosingForm : Window
             return;
         }
 
-        //try
-        //{
+        try
+        {
             DateOnly startDate =
                 DateOnly.FromDateTime(
                     ClosingDatePicker.SelectedDate!.Value.DateTime);
@@ -100,8 +100,8 @@ public partial class CourseClosingForm : Window
             PopupWindow.ShowMessage(this, "Uspesno zatvaranje",
                 "Kurs je uspesno zatvoren i novi kurs je uspesno dodat.");
             this.Close(true);
-        //}
-        /*catch (Exception exception)
+        }
+        catch (Exception exception)
         {
             ErrorDialog.ShowError(
                 this,
@@ -123,6 +123,6 @@ public partial class CourseClosingForm : Window
                 current = current.InnerException;
                 level++;
             }
-        }*/
+        }
     }
 }
