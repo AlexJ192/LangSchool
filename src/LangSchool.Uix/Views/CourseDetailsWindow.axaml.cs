@@ -65,7 +65,7 @@ public partial class CourseDetailsWindow : Window
                 var enrollment = _enrollmentService.GetEnrollment(student.Id, _course.Id);
                 if (enrollment.Status == CourseEnrollmentStatus.Deleted ||
                     enrollment.Status == CourseEnrollmentStatus.Withdrawn) continue;
-                students.Append(new StudentViewModel(student, enrollment));
+                students = students.Append(new StudentViewModel(student, enrollment));
             }
             StudentsDataGrid.ItemsSource = students;
             ClearSelection();
