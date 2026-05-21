@@ -353,13 +353,14 @@ public class CourseEnrollmentDbRepository : BaseRepository, ICourseEnrollmentRep
             "SELECT DISTINCT course_id, student_id, COALESCE(grade, 0) AS grade, status FROM course_enrollments ce " +
             "WHERE ce.student_id = @studentId " +
             "AND ce.course_id = @courseId " +
-            "AND (ce.status = @acceptedStatus OR ce.status = @completedStatus) " +
+            "AND (ce.status = @acceptedStatus OR ce.status = @completedStatus OR ce.status = @pendingStatus) " +
             "AND ce.is_deleted = false;";
 
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@courseId", courseId);
         AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
         AddParameter(command, "@completedStatus", (int)CourseEnrollmentStatus.Completed);
+        AddParameter(command, "@pendingStatus", (int)CourseEnrollmentStatus.Pending);
         
         using IDataReader reader = command.ExecuteReader();
 

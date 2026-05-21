@@ -73,6 +73,23 @@ public partial class CourseDetailsWindow : Window
         catch (Exception e)
         {
             ErrorDialog.ShowError(this, $"Greška pri učitavanju studenata: {e.Message}");
+            
+            Exception? current = e;
+
+            int level = 0;
+
+            while (current != null)
+            {
+                Console.WriteLine("==============");
+                Console.WriteLine($"LEVEL: {level}");
+                Console.WriteLine($"TYPE: {current.GetType().FullName}");
+                Console.WriteLine($"MESSAGE: {current.Message}");
+                Console.WriteLine("STACK TRACE:");
+                Console.WriteLine(current.StackTrace);
+
+                current = current.InnerException;
+                level++;
+            }
         }
     }
 
