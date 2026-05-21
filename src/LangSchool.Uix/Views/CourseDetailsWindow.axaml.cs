@@ -12,6 +12,7 @@ namespace LangSchool.Uix.Views;
 public partial class CourseDetailsWindow : Window
 {
     private readonly CourseEnrollmentService _enrollmentService;
+    private readonly CourseService _courseService;
     private readonly StudentService _studentService;
     private StudentViewModel? _selectedStudent;
     private readonly Course _course;
@@ -23,11 +24,13 @@ public partial class CourseDetailsWindow : Window
         Course course, 
         long teacherId, 
         EmailService? emailService = null, 
-        StudentService? studentService = null)
+        StudentService? studentService = null,
+        CourseService? courseService = null)
     {
         _course = course;
         _enrollmentService = new CourseEnrollmentService();
         _studentService = studentService ?? new StudentService();
+        _courseService = courseService ?? new CourseService();
         _canBeUpdated = _course.CanBeUpdated;
         _emailService = emailService ?? new EmailService();
         _teacherId = teacherId;
@@ -108,7 +111,7 @@ public partial class CourseDetailsWindow : Window
             if (result != null)
             {
                 _emailService.SendDeclinedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
-                _enrollmentService.RejectStudentEnrollment(_selectedStudent.Id);
+                _courseService.RejectStudentFromCourse(_teacherId, _selectedStudent.Id, _course.Id, result);
             }
             LoadStudents();
         }
@@ -126,7 +129,7 @@ public partial class CourseDetailsWindow : Window
                     this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))
             {
                 await _emailService.SendAcceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
-                _enrollmentService.AcceptStudentEnrollment(_selectedStudent.Id);
+                _courseService.AcceptStudentToCourse(_teacherId, _selectedStudent.Id, _course.Id);
             }
             LoadStudents();
         }
