@@ -154,3 +154,25 @@ public partial class InputDialog : Window
         return await dialog.ShowDialog<string?>(owner);
     }
 }
+
+public partial class PopupWindow : Window
+{
+    public static void ShowMessage(Window owner, string title, string message)
+    {
+        var dialog = new Window
+        {
+            Title = title,
+            Width = 360,
+            Height = 180,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false
+        };
+        var panel = new StackPanel { Margin = new Avalonia.Thickness(24), Spacing = 16 };
+        panel.Children.Add(new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 14 });
+        var closeButton = new Button { Content = "U redu", Padding = new Avalonia.Thickness(16, 8) };
+        closeButton.Click += (_, __) => dialog.Close();
+        panel.Children.Add(closeButton);
+        dialog.Content = panel;
+        dialog.ShowDialog(owner);
+    }
+}

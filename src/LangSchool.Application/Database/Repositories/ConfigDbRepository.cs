@@ -78,4 +78,29 @@ public class ConfigDbRepository : BaseRepository, IConfigRepository
 
         return result;
     }
+    public void UpdateStatusAutomatically()
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        
+        command.CommandText = @"
+            UPDATE courses
+            SET status =
+                CASE
+                    WHEN CURRENT_DATE < start_date THEN @scheduledStatus
+                    WHEN CURRENT_DATE >= start_date
+                         AND CURRENT_DATE < start_date + (duration_in_weeks * 7)
+                        THEN @activeStatus
+                    ELSE @closingStatus
+                END
+            WHERE status <> @cancelledStatus;
+        ";
+
+        AddParameter(command, "@scheduledStatus", (int)CourseStatus.Scheduled);
+        AddParameter(command, "@activeStatus", (int)CourseStatus.Active);
+        AddParameter(command, "@closingStatus", (int)CourseStatus.Closing);
+        AddParameter(command, "@cancelledStatus", (int)CourseStatus.Cancelled);
+
+        command.ExecuteNonQuery();
+    }
 }

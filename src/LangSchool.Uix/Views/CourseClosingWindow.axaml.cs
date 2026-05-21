@@ -12,15 +12,12 @@ namespace LangSchool.Uix.Views;
 public partial class CourseClosingWindow : Window
 {
     private readonly CourseOverviewViewModel _viewModel;
-    private readonly bool _isStudent;
     private readonly long _userId;
    
 
     public CourseClosingWindow(long userId, bool isStudent = false)
     {
         InitializeComponent();
-        _isStudent = isStudent;
-        _userId = userId;
         var courseService = new CourseService(new CourseDbRepository());
         var enrollmentRepository = new CourseEnrollmentDbRepository();
         _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent);
@@ -54,6 +51,7 @@ public partial class CourseClosingWindow : Window
 
     private void CloseCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        var courseClosingForm = new CourseClosingForm(_viewModel.SelectedCourse, _userId);
+        courseClosingForm.Show();
     }
 }

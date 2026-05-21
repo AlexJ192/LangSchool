@@ -14,24 +14,19 @@ public partial class CourseClosingForm : Window
     private readonly CourseEnrollmentService _enrollmentService;
     private readonly StudentService _studentService;
     private StudentViewModel? _selectedStudent;
-    private readonly Course _course;
-    private readonly bool _canBeUpdated;
-    private readonly EmailService _emailService;
-    private readonly long _teacherId;
+    private readonly CourseService _courseService;
+    private readonly CourseViewModel _course;
 
     public CourseClosingForm(
-        Course course, 
-        long teacherId, 
-        EmailService? emailService = null, 
-        StudentService? studentService = null)
+        CourseViewModel course, 
+        long teacherId,
+        StudentService? studentService = null,
+        CourseService? courseService = null)
     {
         _course = course;
         _enrollmentService = new CourseEnrollmentService();
         _studentService = studentService ?? new StudentService();
-        _canBeUpdated = _course.CanBeUpdated;
-        _emailService = emailService ?? new EmailService();
-        _teacherId = teacherId;
-        _studentService = studentService ?? new StudentService();
+        _courseService = courseService ?? new CourseService();
         InitializeComponent();
     }
 
@@ -39,9 +34,9 @@ public partial class CourseClosingForm : Window
     {
         LanguageBlock.Text = _course.Language;
         LanguageLevelBlock.Text = _course.LanguageLevel.ToString();
-        StartDateBlock.Text = _course.StartDate.ToString();
+        StartDateBlock.Text = _course.StartDateDisplay;
         DurationBlock.Text = _course.DurationInWeeks.ToString();
-        WayOfTeachingBlock.Text = _course.IsOnline ? "Online" : "Uzivo";
+        WayOfTeachingBlock.Text = _course.OnlineDisplay;
         LoadStudents();
         GradeStudentButton.IsEnabled = false;
     }
@@ -51,9 +46,19 @@ public partial class CourseClosingForm : Window
         try
         {
             var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
-            StudentsDataGrid.ItemsSource = allStudents.Select(s => 
-                new StudentViewModel(s, _enrollmentService.GetEnrollmentStatus(s.Id, _course.Id)));
+            IEnumerable<StudentViewModel> students = Enumerable.Empty<StudentViewModel>();
+            bool allGraded = true;
+            foreach (var student in allStudents)
+            {
+                var enrollment = _enrollmentService.GetEnrollment(student.Id, _course.Id);
+                if (enrollment.Grade == 0) allGraded = false;
+                if (enrollment.Status == CourseEnrollmentStatus.Deleted ||
+                    enrollment.Status == CourseEnrollmentStatus.Withdrawn) continue;
+                students.Append(new StudentViewModel(student, enrollment));
+            }
+            StudentsDataGrid.ItemsSource = students;
             ClearSelection();
+            
         }
         catch (Exception e)
         {
@@ -67,13 +72,26 @@ public partial class CourseClosingForm : Window
         GradeStudentButton.IsEnabled = true;
     }
 
-    private void GradeStudentButton_Click(object? sender, RoutedEventArgs e)
+    private async void GradeStudentButton_Click(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        var gradingForm = new GradingForm();
+
+        int grade = await gradingForm.ShowDialog<int>(this);
+
+        _enrollmentService.GradeStudent(_selectedStudent.Id, _course.Id, grade);
+
+        LoadStudents();
     }
     private void ClearSelection()
     {
         StudentsDataGrid.SelectedItem = null;
         GradeStudentButton.IsEnabled = false;
+    }
+
+    private void FinishCourseClosingButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _courseService.FinishCourse(_course.Id);
+        PopupWindow.ShowMessage(this, "Uspesno zatvaranje", "Kurs je uspesno zatvoren.");
+        this.Close();
     }
 }

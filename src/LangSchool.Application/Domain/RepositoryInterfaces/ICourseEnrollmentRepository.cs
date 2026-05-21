@@ -32,6 +32,8 @@ public interface ICourseEnrollmentRepository
     List<Course> GetCompletedCourseEnrollments(long studentId);
     List<StudentPerformance> GetStudentPerformanceForCourse(long courseId);
     List<Course> GetFinishedCourses();
+    Domain.CourseEnrollment GetCourseEnrollmentForStudent(long studentId, long courseId);
+    public void GradeStudent(long studentId, long courseId, int grade);
 }
 
 public class CourseEnrollment

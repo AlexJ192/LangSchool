@@ -151,15 +151,15 @@ public class CourseService
         return true;
     }
 
-    public void UpdateStatusAutomatically()
-    {
-        _courseRepository.UpdateStatusAutomatically();
-    }
-
     public List<Course> GetClosingCourses(long userId)
     {
         List<Course> courses = GetAllCourses()
             .Where(c => c.Status == CourseStatus.Closing).ToList();
         return courses;
+    }
+
+    public void FinishCourse(long courseId)
+    {
+        _courseRepository.FinishCourse(courseId);
     }
 }

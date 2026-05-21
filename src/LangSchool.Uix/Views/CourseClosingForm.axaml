@@ -26,7 +26,7 @@
                     <TextBlock Grid.Row="0" Grid.Column="5" x:Name="StartDateBlock"/>
                     <TextBlock Grid.Row="2" Grid.Column="4" Text="Trajanje (nedelje):" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     <TextBlock Grid.Row="2" Grid.Column="5" x:Name="DurationBlock" />
-                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Tip:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Jel online:" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     <TextBlock Grid.Row="2" Grid.Column="3" x:Name="WayOfTeachingBlock"/>
                     <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2"
                                 Orientation="Horizontal" Spacing="8"
@@ -40,14 +40,15 @@
                        Foreground="Red"/>
             <StackPanel Grid.Row="6" Spacing="8">
                 <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
-                    <Grid ColumnDefinitions="*,*,2*,2*,*,*,3*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,*,2*,2*,*,*,*,3*" ColumnSpacing="12">
                         <TextBlock Grid.Column="0" Text="Ime" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="1" Text="Prezime" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="2" Text="Datum rodjenja" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="3" Text="Email" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="4" Text="Penalni poeni" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="5" Text="Status" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="6" Text="Kursevi" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="6" Text="Ocene" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="7" Text="Kursevi" FontWeight="SemiBold"/>
                     </Grid>
                 </Border>
                 <DataGrid x:Name="StudentsDataGrid"
@@ -68,6 +69,7 @@
                         <DataGridTextColumn Binding="{Binding EmailAddressDisplay}" Width="2*"/>
                         <DataGridTextColumn Binding="{Binding PenaltyPointsDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding DisplayDisplay}" Width="*"/>
                         <DataGridTemplateColumn Width="3*">
 
             <DataGridTemplateColumn.CellTemplate>
@@ -120,6 +122,11 @@
                         Padding="16,8"
                         IsEnabled="True"
                         Click="GradeStudentButton_Click"/>
+                <Button x:Name="FinishCourseClosingButton"
+                        Content="Oceni ucenika"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="FinishCourseClosingButton_Click"/>
             </StackPanel>
         </Grid>
     </Border>

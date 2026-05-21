@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="LangSchool.Uix.Views.GradingForm">
+    <StackPanel Margin="20"
+                Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="8">
+
+        <Button Content="1" Width="40" Click="RatingButton_Click" Tag="1"/>
+        <Button Content="2" Width="40" Click="RatingButton_Click" Tag="2"/>
+        <Button Content="3" Width="40" Click="RatingButton_Click" Tag="3"/>
+        <Button Content="4" Width="40" Click="RatingButton_Click" Tag="4"/>
+        <Button Content="5" Width="40" Click="RatingButton_Click" Tag="5"/>
+        <Button Content="6" Width="40" Click="RatingButton_Click" Tag="6"/>
+        <Button Content="7" Width="40" Click="RatingButton_Click" Tag="7"/>
+        <Button Content="8" Width="40" Click="RatingButton_Click" Tag="8"/>
+        <Button Content="9" Width="40" Click="RatingButton_Click" Tag="9"/>
+        <Button Content="10" Width="50" Click="RatingButton_Click" Tag="10"/>
+
+    </StackPanel>
+</UserControl>

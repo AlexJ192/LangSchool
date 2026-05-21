@@ -56,8 +56,15 @@ public partial class CourseDetailsWindow : Window
         try
         {
             var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
-            StudentsDataGrid.ItemsSource = allStudents.Select(s => 
-                new StudentViewModel(s, _enrollmentService.GetEnrollmentStatus(s.Id, _course.Id)));
+            IEnumerable<StudentViewModel> students = Enumerable.Empty<StudentViewModel>();
+            foreach (var student in allStudents)
+            {
+                var enrollment = _enrollmentService.GetEnrollment(student.Id, _course.Id);
+                if (enrollment.Status == CourseEnrollmentStatus.Deleted ||
+                    enrollment.Status == CourseEnrollmentStatus.Withdrawn) continue;
+                students.Append(new StudentViewModel(student, enrollment));
+            }
+            StudentsDataGrid.ItemsSource = students;
             ClearSelection();
         }
         catch (Exception e)

@@ -342,4 +342,46 @@ public class CourseEnrollmentDbRepository : BaseRepository, ICourseEnrollmentRep
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
     }
+
+    public Domain.CourseEnrollment GetCourseEnrollmentForStudent(long studentId, long courseId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText =
+            "SELECT DISTINCT course_id, student_id, NVL(grade, 0), status FROM course_enrollments ce " +
+            "WHERE ce.student_id = @studentId " +
+            "AND ce.course_id = @courseId " +
+            "AND (ce.status = @acceptedStatus OR ce.status = @completedStatus) " +
+            "AND ce.is_deleted = false";
+
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@courseId", courseId);
+        AddParameter(command, "@acceptedStatus", (int)CourseEnrollmentStatus.Accepted);
+        AddParameter(command, "@completedStatus", (int)CourseEnrollmentStatus.Completed);
+        
+        using IDataReader reader = command.ExecuteReader();
+        
+        Domain.CourseEnrollment course = new Domain.CourseEnrollment(
+            Convert.ToInt64(reader["student_id"]),
+            Convert.ToInt64(reader["course_id"]),
+            (CourseEnrollmentStatus)reader["status"], 
+            Convert.ToInt32(reader["grade"]));
+
+        return course;
+    }
+
+    public void GradeStudent(long studentId, long courseId, int grade)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = @"UPDATE course_enrollments " +
+                              "SET grade = @grade " +
+                              "WHERE student_id = @studentId AND course_id = @courseId";
+        AddParameter(command, "@studentId", studentId);
+        AddParameter(command, "@courseId", courseId);
+        AddParameter(command, "@grade", grade);
+        command.ExecuteNonQuery();
+    }
 }
