@@ -32,7 +32,7 @@ public class CourseService
     public List<Course> GetAllCourses()=> _courseRepository.GetAllCourses();
     
 
-    private Course GetExistingCourse(long courseId)=>_courseRepository.GetById(courseId) ?? throw new CourseValidator.CourseValidationException("Kurs nije pronađen");
+    public Course GetExistingCourse(long courseId)=>_courseRepository.GetById(courseId) ?? throw new CourseValidator.CourseValidationException("Kurs nije pronađen");
     
     public Course? GetCourseById(long id) => _courseRepository.GetById(id);
 
@@ -154,7 +154,8 @@ public class CourseService
     public List<Course> GetClosingCourses(long userId)
     {
         List<Course> courses = GetAllCourses()
-            .Where(c => c.Status == CourseStatus.Closing).ToList();
+            .Where(c => c.Status == CourseStatus.Closing &&
+                        c.TeacherId == userId).ToList();
         return courses;
     }
 

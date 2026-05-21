@@ -1,133 +1,48 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:LangSchool.Uix.Views"
-        xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="LangSchool.Uix.Views.CourseClosingForm"
-        Title="Moji kursevi"
-        Height="700" MinHeight="400" Width="1500"
-        WindowStartupLocation="CenterScreen" Opened="OnWindowOpened">
-    <Border Background="#ECF0F1" Padding="20">
-        <Grid RowDefinitions="Auto,16,Auto,12,Auto,12,*,16,Auto">
-            <TextBlock Grid.Row="0"
-                       Text="Upravljanje kursevima"
-                       FontSize="24"
-                       FontWeight="Bold"
-                       Foreground="#2C3E50"/>
-            <Border Grid.Row="2" Background="#DDE3E9" Padding="12" CornerRadius="6">
-                <Grid RowDefinitions="Auto,10,Auto" ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,Auto" ColumnSpacing="8">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Strani jezik:" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LanguageBlock" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Nivo:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    <TextBlock Grid.Row="0" Grid.Column="3" x:Name="LanguageLevelBlock" />
-                    <TextBlock Grid.Row="0" Grid.Column="4" Text="Datum početka:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    <TextBlock Grid.Row="0" Grid.Column="5" x:Name="StartDateBlock"/>
-                    <TextBlock Grid.Row="2" Grid.Column="4" Text="Trajanje (nedelje):" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    <TextBlock Grid.Row="2" Grid.Column="5" x:Name="DurationBlock" />
-                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Jel online:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    <TextBlock Grid.Row="2" Grid.Column="3" x:Name="WayOfTeachingBlock"/>
-                    <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2"
-                                Orientation="Horizontal" Spacing="8"
-                                HorizontalAlignment="Right" VerticalAlignment="Center">
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <TextBlock Grid.Row="4"
-                       x:Name="MessageTextBlock"
-                       IsVisible="False"
-                       Foreground="Red"/>
-            <StackPanel Grid.Row="6" Spacing="8">
-                <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
-                    <Grid ColumnDefinitions="*,*,2*,2*,*,*,*,3*" ColumnSpacing="12">
-                        <TextBlock Grid.Column="0" Text="Ime" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="1" Text="Prezime" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="2" Text="Datum rodjenja" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="3" Text="Email" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="4" Text="Penalni poeni" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="5" Text="Status" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="6" Text="Ocene" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="7" Text="Kursevi" FontWeight="SemiBold"/>
-                    </Grid>
-                </Border>
-                <DataGrid x:Name="StudentsDataGrid"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          SelectionMode="Single"
-                          SelectionChanged="HandleStudentSelection"
-                          GridLinesVisibility="Horizontal"
-                          BorderThickness="0"
-                          HeadersVisibility="None"
-                          Background="Transparent"
-                          RowBackground="White"
-                          HorizontalScrollBarVisibility="Disabled">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding NameDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding SurnameDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding DateOfBirthDisplay}" Width="2*"/>
-                        <DataGridTextColumn Binding="{Binding EmailAddressDisplay}" Width="2*"/>
-                        <DataGridTextColumn Binding="{Binding PenaltyPointsDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding DisplayDisplay}" Width="*"/>
-                        <DataGridTemplateColumn Width="3*">
+        Width="500"
+        Height="250"
+        WindowStartupLocation="CenterOwner"
+        Title="Zatvaranje kursa">
 
-            <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate>
-                    <Expander
-                        HorizontalAlignment="Stretch"
-                        Background="Transparent">
-                        <!-- Header -->
-                        <Expander.Header>
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="6">
-                                <TextBlock
-                                    Text="{Binding StudentsCoursesDisplay}"
-                                    VerticalAlignment="Center"/>
-                                <TextBlock
-                                    Text="▼"
-                                    FontSize="10"
-                                    VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Expander.Header>
-                        <!-- Expanded content -->
-                        <Border Margin="0,8,0,0"
-                                Padding="8"
-                                Background="#F4F6F8"
-                                CornerRadius="6">
-                            <ItemsControl ItemsSource="{Binding StudentsCourses}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Margin="0,2"
-                                                Padding="6"
-                                                Background="White"
-                                                CornerRadius="4">
-                                            <TextBlock Text="{Binding}"
-                                                       FontSize="13"/>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Border>
-                    </Expander>
-                </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid> 
+    <Border Padding="20" Background="#ECF0F1">
+
+        <StackPanel Spacing="20">
+
+            <TextBlock Text="Odaberite datum završavanja kursa"
+                       FontSize="18"
+                       FontWeight="Bold"/>
+
+            <DatePicker x:Name="ClosingDatePicker"/>
+
+            <TextBlock Text="Novi kurs:"
+                       FontWeight="SemiBold"/>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Spacing="12">
+
+                <Button x:Name="SameLevelButton"
+                        Content="Kreiraj isti nivo"
+                        Width="180"
+                        Height="40"
+                        Background="#3498DB"
+                        Foreground="White"
+                        Click="SameLevelButton_Click"/>
+
+                <Button x:Name="NextLevelButton"
+                        Content="Kreiraj sledeći nivo"
+                        Width="180"
+                        Height="40"
+                        Background="#27AE60"
+                        Foreground="White"
+                        Click="NextLevelButton_Click"/>
+
             </StackPanel>
-            <StackPanel Grid.Row="8" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
-                <Button x:Name="GradeStudentButton"
-                        Content="Oceni ucenika"
-                        Padding="16,8"
-                        IsEnabled="True"
-                        Click="GradeStudentButton_Click"/>
-                <Button x:Name="FinishCourseClosingButton"
-                        Content="Oceni ucenika"
-                        Padding="16,8"
-                        IsEnabled="False"
-                        Click="FinishCourseClosingButton_Click"/>
-            </StackPanel>
-        </Grid>
+
+        </StackPanel>
+
     </Border>
+
 </Window>

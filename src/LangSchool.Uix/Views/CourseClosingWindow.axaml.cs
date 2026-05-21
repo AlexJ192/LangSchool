@@ -51,7 +51,7 @@ public partial class CourseClosingWindow : Window
 
     private void CloseCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var courseClosingForm = new CourseClosingForm(_viewModel.SelectedCourse, _userId);
+        var courseClosingForm = new GradingStudentsWindow(_viewModel.SelectedCourse, _userId);
         courseClosingForm.Show();
     }
 }

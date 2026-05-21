@@ -45,10 +45,12 @@ public class CourseEnrollmentService
         return status ?? CourseEnrollmentStatus.Deleted;
     }
     
-    public CourseEnrollment GetEnrollment(long studentId, long courseId)
+    public CourseEnrollment? GetEnrollment(long studentId, long courseId)
     {
         var courseEnrollment = _enrollmentRepository.GetCourseEnrollmentForStudent(studentId, courseId);
-        return (courseEnrollment.Status == CourseEnrollmentStatus.Deleted)?null:courseEnrollment;
+        return (courseEnrollment.Status == CourseEnrollmentStatus.Deleted ||
+                courseEnrollment.Status == CourseEnrollmentStatus.Withdrawn)
+                ?null:courseEnrollment;
     }
 
     public void GradeStudent(long studentId, long courseId, int grade)

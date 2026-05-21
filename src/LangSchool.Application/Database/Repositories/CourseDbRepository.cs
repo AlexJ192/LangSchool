@@ -167,7 +167,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
                               "WHERE id = @courseId;";
         
         AddParameter(command, "@courseId", courseId);
-        AddParameter(command, "@grade", (int)CourseStatus.Finished);
+        AddParameter(command, "@status", (int)CourseStatus.Finished);
         command.ExecuteNonQuery();
     }
 }

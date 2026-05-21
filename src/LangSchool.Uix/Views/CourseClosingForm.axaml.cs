@@ -2,96 +2,127 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
-using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
 public partial class CourseClosingForm : Window
 {
-    private readonly CourseEnrollmentService _enrollmentService;
-    private readonly StudentService _studentService;
-    private StudentViewModel? _selectedStudent;
+    private readonly long _courseId;
     private readonly CourseService _courseService;
-    private readonly CourseViewModel _course;
-
-    public CourseClosingForm(
-        CourseViewModel course, 
-        long teacherId,
-        StudentService? studentService = null,
-        CourseService? courseService = null)
+    private Course _course;
+    public CourseClosingForm(long courseId, CourseService? courseService = null)
     {
-        _course = course;
-        _enrollmentService = new CourseEnrollmentService();
-        _studentService = studentService ?? new StudentService();
-        _courseService = courseService ?? new CourseService();
         InitializeComponent();
+        
+        _courseId = courseId;
+        _courseService = courseService ?? new CourseService();
+        _course = _courseService.GetExistingCourse(_courseId);
+        
+        ClosingDatePicker.SelectedDate = DateTime.Today.AddDays(7);
+        
+        if (_course.LanguageLevel == LanguageLevel.C2)
+        {
+            NextLevelButton.IsEnabled = false;
+            NextLevelButton.IsVisible = false;
+        }
     }
 
-    private void OnWindowOpened(object? sender, EventArgs e)
+    private bool IsDateValid()
     {
-        LanguageBlock.Text = _course.Language;
-        LanguageLevelBlock.Text = _course.LanguageLevel.ToString();
-        StartDateBlock.Text = _course.StartDateDisplay;
-        DurationBlock.Text = _course.DurationInWeeks.ToString();
-        WayOfTeachingBlock.Text = _course.OnlineDisplay;
-        LoadStudents();
-        GradeStudentButton.IsEnabled = false;
+        if (ClosingDatePicker.SelectedDate == null)
+            return false;
+
+        var selectedDate =
+            ClosingDatePicker.SelectedDate.Value.Date;
+
+        return selectedDate >= DateTime.Today.AddDays(7);
+    }
+    
+    private void SameLevelButton_Click(object? sender, RoutedEventArgs e)
+    {
+        //try
+        //{
+            InsertIntoDb(_course.LanguageLevel);
+        //}
+        /*catch (Exception exception)
+        {
+            ErrorDialog.ShowError(
+                this,
+                exception.Message);
+        }*/
     }
 
-    private void LoadStudents()
+    private void NextLevelButton_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
-            IEnumerable<StudentViewModel> students = Enumerable.Empty<StudentViewModel>();
-            bool allGraded = true;
-            foreach (var student in allStudents)
-            {
-                var enrollment = _enrollmentService.GetEnrollment(student.Id, _course.Id);
-                if (enrollment.Grade == 0) allGraded = false;
-                if (enrollment.Status == CourseEnrollmentStatus.Deleted ||
-                    enrollment.Status == CourseEnrollmentStatus.Withdrawn) continue;
-                students.Append(new StudentViewModel(student, enrollment));
-            }
-            StudentsDataGrid.ItemsSource = students;
-            ClearSelection();
-            
+            LanguageLevel level = (LanguageLevel)((int)_course.LanguageLevel + 1);
+
+            InsertIntoDb(level);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            ErrorDialog.ShowError(this, $"Greška pri učitavanju studenata: {e.Message}");
+            ErrorDialog.ShowError(
+                this,
+                exception.Message);
         }
     }
 
-    private void HandleStudentSelection(object? sender, SelectionChangedEventArgs e)
+    private void InsertIntoDb(LanguageLevel langLevel)
     {
-        _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
-        GradeStudentButton.IsEnabled = true;
-    }
+        if (!IsDateValid())
+        {
+            ErrorDialog.ShowError(
+                this,
+                "Datum mora biti najmanje 7 dana u budućnosti.");
 
-    private async void GradeStudentButton_Click(object? sender, RoutedEventArgs e)
-    {
-        var gradingForm = new GradingForm();
+            return;
+        }
 
-        int grade = await gradingForm.ShowDialog<int>(this);
+        //try
+        //{
+            DateOnly startDate =
+                DateOnly.FromDateTime(
+                    ClosingDatePicker.SelectedDate!.Value.DateTime);
 
-        _enrollmentService.GradeStudent(_selectedStudent.Id, _course.Id, grade);
+            _courseService.CreateCourse(
+                _course.TeacherId, 
+                _course.Language,
+                langLevel,
+                _course.DurationInWeeks,
+                _course.ClassDays,
+                startDate,
+                _course.IsOnline,
+                _course.MaxStudents);
+            
+            PopupWindow.ShowMessage(this, "Uspesno zatvaranje",
+                "Kurs je uspesno zatvoren i novi kurs je uspesno dodat.");
+            this.Close(true);
+        //}
+        /*catch (Exception exception)
+        {
+            ErrorDialog.ShowError(
+                this,
+                exception.Message);
+            
+            Exception? current = exception;
 
-        LoadStudents();
-    }
-    private void ClearSelection()
-    {
-        StudentsDataGrid.SelectedItem = null;
-        GradeStudentButton.IsEnabled = false;
-    }
+            int level = 0;
 
-    private void FinishCourseClosingButton_Click(object? sender, RoutedEventArgs e)
-    {
-        _courseService.FinishCourse(_course.Id);
-        PopupWindow.ShowMessage(this, "Uspesno zatvaranje", "Kurs je uspesno zatvoren.");
-        this.Close();
+            while (current != null)
+            {
+                Console.WriteLine("==============");
+                Console.WriteLine($"LEVEL: {level}");
+                Console.WriteLine($"TYPE: {current.GetType().FullName}");
+                Console.WriteLine($"MESSAGE: {current.Message}");
+                Console.WriteLine("STACK TRACE:");
+                Console.WriteLine(current.StackTrace);
+
+                current = current.InnerException;
+                level++;
+            }
+        }*/
     }
 }

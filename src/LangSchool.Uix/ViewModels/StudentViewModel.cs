@@ -44,7 +44,7 @@ public class StudentViewModel: BaseViewModel
 
     public string GradeDisplay => 
         (_courseEnrollment.Grade == 0) ? 
-        _courseEnrollment.Grade.ToString():"Neocenjen";
+            "Neocenjen":_courseEnrollment.Grade.ToString();
     
     public string FinishedCoursesDisplay => $"{_courses.Count} completed";
 

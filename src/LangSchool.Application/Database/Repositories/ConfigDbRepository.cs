@@ -87,6 +87,7 @@ public class ConfigDbRepository : BaseRepository, IConfigRepository
             UPDATE courses
             SET status =
                 CASE
+                    WHEN status = @finishedStatus THEN @finishedStatus
                     WHEN CURRENT_DATE < start_date THEN @scheduledStatus
                     WHEN CURRENT_DATE >= start_date
                          AND CURRENT_DATE < start_date + (duration_in_weeks * 7)
@@ -100,6 +101,7 @@ public class ConfigDbRepository : BaseRepository, IConfigRepository
         AddParameter(command, "@activeStatus", (int)CourseStatus.Active);
         AddParameter(command, "@closingStatus", (int)CourseStatus.Closing);
         AddParameter(command, "@cancelledStatus", (int)CourseStatus.Cancelled);
+        AddParameter(command, "@finishedStatus", (int)CourseStatus.Finished);
 
         command.ExecuteNonQuery();
     }
