@@ -19,7 +19,7 @@ public partial class CourseFormWindow : Window
     {
         InitializeComponent();
         _isDirectorMode = isDirectorMode;
-        _viewModel = new CourseFormViewModel(parentViewModel.CourseService, teacherId, existingCourse);
+        _viewModel = new CourseFormViewModel(parentViewModel.CourseService, teacherId, existingCourse, isDirectorMode);
         _teacherService = new TeacherService(new TeacherDbRepository());
         DataContext = _viewModel;
         Title = _viewModel.Title;

@@ -33,8 +33,8 @@ public class CourseViewModel : BaseViewModel
     };
     public int DurationInWeeks => _course.DurationInWeeks;
     public bool CanBeUpdated => _course.CanBeUpdated;
-   
-
+    public string BackgroundColor => HasTeacher ? "White" : "#90EE90";
+    public bool HasTeacher => _course.TeacherId > 0;
     public string StartDateDisplay => _course.StartDate.ToString(DateFormat);
     public string DaysDisplay => FormatClassDays(_course.ClassDays);
     public string OnlineDisplay => _course.IsOnline ? "Da" : "Ne";

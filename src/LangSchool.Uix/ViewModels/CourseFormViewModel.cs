@@ -8,6 +8,7 @@ public class CourseFormViewModel : BaseViewModel
     private readonly CourseService _courseService;
     private long _teacherId;
     private readonly Course? _existingCourse;
+    private readonly bool _isDirectorMode;
     public long TeacherId 
     {
         get => _teacherId;
@@ -29,11 +30,12 @@ public class CourseFormViewModel : BaseViewModel
     public string ErrorMessage { get; private set; } = string.Empty;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
    
-    public CourseFormViewModel(CourseService courseService, long teacherId, Course? existingCourse = null)
+    public CourseFormViewModel(CourseService courseService, long teacherId, Course? existingCourse = null, bool isDirectorMode = false)
     {
         _courseService = courseService;
         _teacherId = teacherId;
         _existingCourse = existingCourse;
+        _isDirectorMode = isDirectorMode;
         
         if (existingCourse != null)
         {
@@ -79,7 +81,7 @@ public class CourseFormViewModel : BaseViewModel
             {
                 _courseService.CreateCourse(
                     _teacherId, Language, SelectedLevel, DurationInWeeks,
-                    SelectedDays, startDate, IsOnline, MaxStudents);
+                    SelectedDays, startDate, IsOnline, MaxStudents, _isDirectorMode);
             }
             else
             {

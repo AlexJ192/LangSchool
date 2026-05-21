@@ -72,16 +72,33 @@ public class TeacherDbRepository : BaseRepository, ITeacherRepository
     public int Delete(Teacher teacher)
     {
         int rowsAffected = 0;
-        using IDbConnection connection =CreateConnection();
+        using IDbConnection connection = CreateConnection();
+        
+        using IDbCommand updateDirectorCoursesCommand = connection.CreateCommand();
+        updateDirectorCoursesCommand.CommandText = @"UPDATE courses SET teacher_id = NULL WHERE teacher_id = @teacherId AND director_created = TRUE";
+        AddParameter(updateDirectorCoursesCommand, "@teacherId", teacher.Id);
+        rowsAffected += updateDirectorCoursesCommand.ExecuteNonQuery();
+        
+        using IDbCommand deleteRegularCoursesCommand = connection.CreateCommand();
+        deleteRegularCoursesCommand.CommandText = @"DELETE FROM courses WHERE teacher_id = @teacherId AND director_created = FALSE";
+        AddParameter(deleteRegularCoursesCommand, "@teacherId", teacher.Id);
+        rowsAffected += deleteRegularCoursesCommand.ExecuteNonQuery();
+        
+        using IDbCommand deleteExamsCommand = connection.CreateCommand();
+        deleteExamsCommand.CommandText = "DELETE FROM exam_sessions WHERE teacher_id = @teacherId";
+        AddParameter(deleteExamsCommand, "@teacherId", teacher.Id);
+        rowsAffected += deleteExamsCommand.ExecuteNonQuery();
+        
         using IDbCommand teacherCommand = connection.CreateCommand();
         teacherCommand.CommandText = "DELETE FROM teachers WHERE id = @id";
         AddParameter(teacherCommand, "@id", teacher.Id);
-        rowsAffected+=teacherCommand.ExecuteNonQuery();
+        rowsAffected += teacherCommand.ExecuteNonQuery();
 
-        IDbCommand userCommand = connection.CreateCommand();
+        using IDbCommand userCommand = connection.CreateCommand();
         userCommand.CommandText = "UPDATE users SET is_deleted = true WHERE id = @id";
         AddParameter(userCommand, "@id", teacher.Id);
-        rowsAffected+=userCommand.ExecuteNonQuery();
+        rowsAffected += userCommand.ExecuteNonQuery();
+        
         return rowsAffected;
     }
 

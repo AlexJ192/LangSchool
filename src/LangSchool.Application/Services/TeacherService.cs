@@ -86,7 +86,7 @@ public class TeacherService : UserService
     public bool HasActiveCourse(Teacher teacher)
     {
         var teacherCourses = _courseRepository.GetByTeacherId(teacher.Id);
-        return teacherCourses.Any(c => c.Status == CourseStatus.Scheduled || c.Status == CourseStatus.Active);
+        return teacherCourses.Any(c => c.Status == CourseStatus.Active);
     }
     public bool HasFutureExam(Teacher teacher)
     {
@@ -114,7 +114,7 @@ public class TeacherService : UserService
         }
     
         return filteredTeachers
-            .OrderBy(t => GetTeacherLevelForLanguage(t, language))
+            .OrderByDescending(t => GetTeacherLevelForLanguage(t, language))
             .ThenByDescending(t => GetTeacherAverageRating(t.Id))
             .ToList();
     }
@@ -173,7 +173,7 @@ public class TeacherService : UserService
         };
     }
 
-    private double GetTeacherAverageRating(long teacherId)
+    public double GetTeacherAverageRating(long teacherId)
     {
         return _teacherRatingRepository.GetAverageRatingForTeacher(teacherId);
     }

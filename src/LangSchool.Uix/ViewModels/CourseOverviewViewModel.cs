@@ -25,6 +25,7 @@ public class CourseOverviewViewModel:BaseViewModel
     public bool IsStudentMode => _isStudent;
     public bool IsTeacherMode => _isTeacher; 
     public bool IsDirectorMode => _isDirector;
+    public bool IsNotDirectorMode => !_isDirector;
     public CourseViewModel? SelectedCourse { get; set; }
     
     public CourseService CourseService => _courseService;
