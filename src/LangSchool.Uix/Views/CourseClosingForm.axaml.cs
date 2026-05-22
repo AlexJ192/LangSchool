@@ -19,6 +19,11 @@ public partial class CourseClosingForm : Window
         _courseId = courseId;
         _courseService = courseService ?? new CourseService();
         _course = _courseService.GetExistingCourse(_courseId);
+        if (_course == null)
+        {
+            ErrorDialog.ShowError(this, "_course je null");
+            return;
+        }
         
         ClosingDatePicker.SelectedDate = DateTime.Today.AddDays(7);
         
@@ -85,8 +90,10 @@ public partial class CourseClosingForm : Window
         {
             DateOnly startDate =
                 DateOnly.FromDateTime(
-                    ClosingDatePicker.SelectedDate!.Value.DateTime);
+                    ClosingDatePicker.SelectedDate.Value.DateTime);
 
+            Console.WriteLine(startDate);
+            
             _courseService.CreateCourse(
                 _course.TeacherId, 
                 _course.Language,
@@ -105,7 +112,7 @@ public partial class CourseClosingForm : Window
         {
             ErrorDialog.ShowError(
                 this,
-                exception.Message);
+                exception.ToString());
             
             Exception? current = exception;
 
