@@ -9,7 +9,6 @@ public class ExamSessionService
     private readonly CourseService _courseService;
     private readonly CourseValidator _validator;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
-    private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
     public ExamSessionService(
         ExamSessionDbRepository? examSessionRepository = null,
@@ -21,10 +20,20 @@ public class ExamSessionService
 
     public List<ExamSession> GetAvailableSessions()
     {
-        var allSessions = _sessionRepository.GetAllSessions();
-        var oneMonthFromNow=DateTime.Now.AddMonths(1);
-        return allSessions.Where(session => session.Status == ExamSessionStatus.Scheduled && session.ExamDateTime >= oneMonthFromNow && _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
+        var oneMonthFromNow = DateTime.Now.AddMonths(1);
+        return GetAll().Where(session =>
+            session.Status == ExamSessionStatus.Scheduled &&
+            session.ExamDateTime >= oneMonthFromNow &&
+            _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
     }
+
+    public List<ExamSession> GetAll(long? teacherId = null)
+    {
+        return teacherId.HasValue
+            ? _sessionRepository.GetByTeacherId(teacherId.Value)
+            : _sessionRepository.GetAllSessions();
+    }
+
     public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
     {
         var session = new ExamSession(
@@ -62,6 +71,47 @@ public class ExamSessionService
         ValidateSessionIsNotCanceled(existingSession);
 
         return UpdateInternal(id, status: ExamSessionStatus.Cancelled);
+    }
+
+    public ExamSession Confirm(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        existingSession.Confirm();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
+    public ExamSession Start(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsConfirmed(existingSession);
+        ValidateSessionStartTime(existingSession);
+        existingSession.Start();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
+    public ExamSession Finish(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsActive(existingSession);
+        ValidateSessionFinishTime(existingSession);
+        existingSession.Finish();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
+    public ExamSession Grade(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        ValidateSessionIsFinished(existingSession);
+        existingSession.Grade();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
     }
 
     public void Delete(long id)
@@ -115,10 +165,50 @@ public class ExamSessionService
         }
     }
 
+    private static void ValidateSessionIsConfirmed(ExamSession existingSession)
+    {
+        if (!existingSession.IsConfirmed())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti potvrđen pre pokretanja.");
+        }
+    }
+
+    private static void ValidateSessionIsActive(ExamSession existingSession)
+    {
+        if (!existingSession.IsActive())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti aktivan pre završetka.");
+        }
+    }
+
+    private static void ValidateSessionIsFinished(ExamSession existingSession)
+    {
+        if (!existingSession.IsFinished())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
+        }
+    }
+
+    private static void ValidateSessionStartTime(ExamSession existingSession)
+    {
+        if (DateTime.Now < existingSession.ExamDateTime)
+        {
+            throw new InvalidOperationException("Ispitni termin ne može da se pokrene pre zakazanog vremena.");
+        }
+    }
+
+    private static void ValidateSessionFinishTime(ExamSession existingSession)
+    {
+        if (DateTime.Now < existingSession.ExamDateTime + ExamSession.DURATION)
+        {
+            throw new InvalidOperationException("Ispitni termin ne može da se završi pre isteka trajanja ispita.");
+        }
+    }
+
     private void ValidateSessionOverlap(ExamSession session, long? excludeSessionId = null)
     {
         var start = session.ExamDateTime;
-        var end = session.ExamDateTime + EXAM_DURATION;
+        var end = session.ExamDateTime + ExamSession.DURATION;
         if (_sessionRepository.HasOverlappingSessions(start, end, excludeSessionId))
         {
             throw new InvalidOperationException("Ispitni termin se preklapa sa postojećim terminom.");
@@ -154,10 +244,10 @@ public class ExamSessionService
         DayOfWeek.Sunday => ClassDays.Sunday,
         _ => ClassDays.None
     };
-    
+
     public List<ExamSession> GetByTeacherId(long teacherId)
     {
-        return _sessionRepository.GetByTeacherId(teacherId);
+        return GetAll(teacherId);
     }
 
     public ExamSession GetById(long id)

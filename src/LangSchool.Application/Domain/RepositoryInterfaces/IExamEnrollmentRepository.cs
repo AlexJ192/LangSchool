@@ -4,6 +4,8 @@ namespace LangSchool.Application.Database.Repositories;
 
 public interface IExamEnrollmentRepository
 {
+    List<ExamEnrollment> GetExamEnrollments(long examId);
+    List<Student> GetStudentsEnrolledInExam(long examId);
     bool IsStudentEnrolledInExam(long studentId, long examId);
     bool HasStudentPassedLanguageLevel(long studentId, string language, LanguageLevel level);
     int GetEnrolledCountForExam(long examId);
@@ -17,4 +19,5 @@ public interface IExamEnrollmentRepository
     bool HasStudentFailedThisExam(long studentId, long examId);
     int GetGradeForExam(long studentId, long examId);
     void DeleteStudentExamEnrollments(long studentId);
+    void UpdateExamEnrollment(ExamEnrollment enrollment);
 }

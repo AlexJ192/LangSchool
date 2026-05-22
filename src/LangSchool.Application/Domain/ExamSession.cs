@@ -5,11 +5,15 @@ public enum ExamSessionStatus
     Scheduled = 0,
     Active = 1,
     Finished = 2,
-    Cancelled = 3
+    Graded = 3,
+    Cancelled = 4,
+    Confirmed = 5
 }
 
 public class ExamSession
 {
+    public static readonly TimeSpan DURATION = TimeSpan.FromHours(4);
+
     public long Id { get; private set; }
     public long TeacherId { get; private set; }
     public string Language { get; private set; }
@@ -38,4 +42,49 @@ public class ExamSession
     }
 
     public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
+    public bool IsScheduled() => Status == ExamSessionStatus.Scheduled;
+    public bool IsConfirmed() => Status == ExamSessionStatus.Confirmed;
+    public bool IsActive() => Status == ExamSessionStatus.Active;
+    public bool IsFinished() => Status == ExamSessionStatus.Finished;
+    public bool IsGraded() => Status == ExamSessionStatus.Graded;
+
+    public void Confirm()
+    {
+        if (!IsScheduled())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti zakazan pre potvrde.");
+        }
+
+        Status = ExamSessionStatus.Confirmed;
+    }
+
+    public void Start()
+    {
+        if (!IsConfirmed())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti potvrđen pre pokretanja.");
+        }
+
+        Status = ExamSessionStatus.Active;
+    }
+
+    public void Finish()
+    {
+        if (!IsActive())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti aktivan pre završetka.");
+        }
+
+        Status = ExamSessionStatus.Finished;
+    }
+
+    public void Grade()
+    {
+        if (!IsFinished())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
+        }
+
+        Status = ExamSessionStatus.Graded;
+    }
 }
