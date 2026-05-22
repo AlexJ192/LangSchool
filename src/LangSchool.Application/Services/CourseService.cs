@@ -163,4 +163,41 @@ public class CourseService
     {
         _courseRepository.FinishCourse(courseId);
     }
+    
+    public long RescheduleFinishedCourse(Course course)
+    {
+        try
+        {
+            var endDate = course.StartDate.AddDays(course.DurationInWeeks * 7);
+            _validator.ValidateTeacherScheduleConflict(course.TeacherId, course.StartDate, endDate, course.ClassDays);
+            _validator.ValidateTeacherExamSessionConflict(course.TeacherId, course.StartDate, endDate,
+                course.ClassDays);
+            if (!course.IsOnline) _validator.ValidateClassroomAvailability(course.StartDate, endDate, course.ClassDays);
+
+            long newId = _courseRepository.Insert(course);
+            course.SetId(newId);
+            return newId;
+        }
+        catch (Exception e)
+        {
+            Exception? current = e;
+
+            int level = 0;
+
+            while (current != null)
+            {
+                Console.WriteLine("==============");
+                Console.WriteLine($"LEVEL: {level}");
+                Console.WriteLine($"TYPE: {current.GetType().FullName}");
+                Console.WriteLine($"MESSAGE: {current.Message}");
+                Console.WriteLine("STACK TRACE:");
+                Console.WriteLine(current.StackTrace);
+
+                current = current.InnerException;
+                level++;
+            }
+        }
+
+        return -1;
+    }
 }

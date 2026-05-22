@@ -11,7 +11,7 @@ public partial class CourseClosingForm : Window
 {
     private readonly long _courseId;
     private readonly CourseService _courseService;
-    private Course _course;
+    public Course _course;
     public CourseClosingForm(long courseId, CourseService? courseService = null)
     {
         InitializeComponent();
@@ -19,11 +19,6 @@ public partial class CourseClosingForm : Window
         _courseId = courseId;
         _courseService = courseService ?? new CourseService();
         _course = _courseService.GetExistingCourse(_courseId);
-        if (_course == null)
-        {
-            ErrorDialog.ShowError(this, "_course je null");
-            return;
-        }
         
         ClosingDatePicker.SelectedDate = DateTime.Today.AddDays(7);
         
@@ -92,9 +87,10 @@ public partial class CourseClosingForm : Window
                 DateOnly.FromDateTime(
                     ClosingDatePicker.SelectedDate.Value.DateTime);
 
-            Console.WriteLine(startDate);
+            Console.WriteLine(startDate.GetType());
             
-            _courseService.CreateCourse(
+            Course course = Course.LoadFromDatabase(
+                _courseId,
                 _course.TeacherId, 
                 _course.Language,
                 langLevel,
@@ -102,7 +98,10 @@ public partial class CourseClosingForm : Window
                 _course.ClassDays,
                 startDate,
                 _course.IsOnline,
-                _course.MaxStudents);
+                _course.MaxStudents,
+                CourseStatus.Scheduled);
+
+            _courseService.RescheduleFinishedCourse(course);
             
             PopupWindow.ShowMessage(this, "Uspesno zatvaranje",
                 "Kurs je uspesno zatvoren i novi kurs je uspesno dodat.");
@@ -114,7 +113,7 @@ public partial class CourseClosingForm : Window
                 this,
                 exception.ToString());
             
-            Exception? current = exception;
+            /*Exception? current = exception;
 
             int level = 0;
 
@@ -129,7 +128,7 @@ public partial class CourseClosingForm : Window
 
                 current = current.InnerException;
                 level++;
-            }
+            }*/
         }
     }
 }
