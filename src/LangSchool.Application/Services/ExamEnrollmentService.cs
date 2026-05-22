@@ -47,7 +47,7 @@ public class ExamEnrollmentService
         if (_repository.IsStudentEnrolledInExam(studentId, examId)) throw new Exception("Već ste prijavljeni na ovaj ispit.");
 
         var completedCourses = _courseEnrollmentRepository.GetCompletedCourseEnrollments(studentId);
-        bool hasCompletedCourse = completedCourses.Any(c => c.Language == exam.Language && c.LanguageLevel == exam.LanguageLevel);
+        bool hasCompletedCourse = completedCourses.Any(c => c.Language == exam.Language && c.LanguageLevel >= exam.LanguageLevel);
 
         if (!hasCompletedCourse) throw new Exception($"Nemate završen kurs za {exam.Language} {exam.LanguageLevel}. Morate prvo završiti kurs.");
 

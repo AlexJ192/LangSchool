@@ -5,16 +5,6 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentRepository
 {
-    public bool IsStudentEnrolledInCourse(long studentId, long courseId)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM course_enrollments WHERE student_id = @studentId AND course_id = @courseId";
-        AddParameter(command, "@studentId", studentId);
-        AddParameter(command, "@courseId", courseId);
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
-    }
-
     public bool IsStudentEnrolledInExam(long studentId, long examId)
     {
         using IDbConnection connection = CreateConnection();
@@ -58,7 +48,7 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         command.CommandText = @"SELECT es.* FROM exam_sessions es
                                 LEFT JOIN exam_enrollments ee ON es.id = ee.exam_id AND ee.status = @acceptedStatus
                                 WHERE es.language = @language
-                                  AND es.language_level = @level
+                                  AND es.language_level <= @level
                                   AND es.exam_datetime > NOW()
                                   AND es.status = @scheduledStatus
                                 GROUP BY es.id

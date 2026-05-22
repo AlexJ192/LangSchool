@@ -42,6 +42,7 @@ public class ExamSession
     }
 
     public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
+    public bool IsScheduled() => Status == ExamSessionStatus.Scheduled;
     public bool IsConfirmed() => Status == ExamSessionStatus.Confirmed;
     public bool IsActive() => Status == ExamSessionStatus.Active;
     public bool IsFinished() => Status == ExamSessionStatus.Finished;
@@ -49,21 +50,41 @@ public class ExamSession
 
     public void Confirm()
     {
+        if (!IsScheduled())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti zakazan pre potvrde.");
+        }
+
         Status = ExamSessionStatus.Confirmed;
     }
 
     public void Start()
     {
+        if (!IsConfirmed())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti potvrđen pre pokretanja.");
+        }
+
         Status = ExamSessionStatus.Active;
     }
 
     public void Finish()
     {
+        if (!IsActive())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti aktivan pre završetka.");
+        }
+
         Status = ExamSessionStatus.Finished;
     }
 
     public void Grade()
     {
+        if (!IsFinished())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
+        }
+
         Status = ExamSessionStatus.Graded;
     }
 }

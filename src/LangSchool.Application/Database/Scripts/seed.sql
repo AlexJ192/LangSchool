@@ -38,6 +38,9 @@ INSERT INTO teachers (id, language, language_level, date_added) VALUES
 
 -- Seed data for exam_sessions table
 INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, max_students, status) VALUES
+(2, 'Engleski', 'A2', '2026-05-10 10:00:00', 25, 2),
+(4, 'Nemački', 'B1', '2026-05-17 12:00:00', 20, 2),
+(7, 'Španski', 'A1', '2026-05-24 09:30:00', 18, 0),
 (2, 'Engleski', 'A2', '2026-06-10 10:00:00', 25, 0),
 (4, 'Nemački', 'B1', '2026-06-17 12:00:00', 20, 0),
 (7, 'Španski', 'A1', '2026-06-24 09:30:00', 18, 0),
@@ -47,6 +50,8 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 3),
 (10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 2),
 (2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 4),
+(4, 'Engleski', 'B2', '2026-05-18 16:00:00', 22, 3),
+(7, 'Španski', 'A1', '2026-06-21 10:00:00', 24, 0),
 (10, 'Francuski', 'B2', '2026-06-20 10:00:00', 20, 0),
 (10, 'Francuski', 'B2', '2026-06-21 10:00:00', 1, 0),
 (2, 'Kineski', 'A1', '2026-07-03 15:00:00', 10, 0);

@@ -85,21 +85,13 @@ public class StudentService : UserService
 
     private bool IsStudentEnrolledInCourse(long studentId, long courseId)
     {
-        return _examEnrollmentRepository.IsStudentEnrolledInCourse(studentId, courseId);
+        return _courseEnrollmentRepository.IsStudentEnrolledInCourse(studentId, courseId);
     }
 
     private bool IsStudentEnrolledInExam(long studentId, long examId)
     {
         return _examEnrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
 
-    }
-    public void HasThreeOrMorePenaltyPoints(long studentId)
-    {
-        var hasThreeOrMorePenaltyPoints = _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
-        if (hasThreeOrMorePenaltyPoints)
-        {
-            _studentRepository.BlockStudent(studentId);
-        }
     }
 
     public List<Student> GetAllStudents()
@@ -108,7 +100,7 @@ public class StudentService : UserService
     }
 
     public void ReducePenaltyPointsMonthly()
-    { 
+    {
         _studentRepository.ReducePenaltyPointsMonthly();
     }
 
@@ -119,6 +111,11 @@ public class StudentService : UserService
 
     public Student? GetById(long studentId)
     {
+        var hasThreeOrMorePenaltyPoints = _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
+        if (hasThreeOrMorePenaltyPoints)
+        {
+            _studentRepository.BlockStudent(studentId);
+        }
         return _studentRepository.GetById(studentId);
     }
 }

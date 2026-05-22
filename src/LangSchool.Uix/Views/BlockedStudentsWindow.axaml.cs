@@ -1,7 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Controls;
-using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
@@ -55,5 +53,5 @@ public partial class BlockedStudentsWindow : Window
         }
     }
 
-    private void CloseButton_Click(object? sender, RoutedEventArgs e)=>Close();
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => Close();
 }

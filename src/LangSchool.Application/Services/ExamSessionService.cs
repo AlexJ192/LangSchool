@@ -181,6 +181,14 @@ public class ExamSessionService
         }
     }
 
+    private static void ValidateSessionIsFinished(ExamSession existingSession)
+    {
+        if (!existingSession.IsFinished())
+        {
+            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
+        }
+    }
+
     private static void ValidateSessionStartTime(ExamSession existingSession)
     {
         if (DateTime.Now < existingSession.ExamDateTime)
@@ -194,14 +202,6 @@ public class ExamSessionService
         if (DateTime.Now < existingSession.ExamDateTime + ExamSession.DURATION)
         {
             throw new InvalidOperationException("Ispitni termin ne može da se završi pre isteka trajanja ispita.");
-        }
-    }
-
-    private static void ValidateSessionIsFinished(ExamSession existingSession)
-    {
-        if (!existingSession.IsFinished())
-        {
-            throw new InvalidOperationException("Ispitni termin mora biti završen pre ocenjivanja.");
         }
     }
 

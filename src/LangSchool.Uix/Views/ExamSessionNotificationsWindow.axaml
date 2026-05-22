@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.ExamSessionNotificationsWindow"
+        Title="Obaveštenja o ispitima"
+        Width="900"
+        Height="650"
+        WindowStartupLocation="CenterOwner">
+    <Border Background="#ECF0F1" Padding="20">
+        <StackPanel Spacing="12">
+            <TextBlock Text="Slanje obaveštenja studentima nakon ispita"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"/>
+
+            <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
+                <Grid ColumnDefinitions="2*,*,2*,*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0" Text="Jezik" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="1" Text="Nivo" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="2" Text="Datum i vreme" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="3" Text="Status" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="4" Text="Akcija" FontWeight="SemiBold"/>
+                </Grid>
+            </Border>
+
+            <ScrollViewer MaxHeight="450">
+                <ItemsControl x:Name="SessionsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#D0D7DE" BorderThickness="1" Padding="10" Margin="0,0,0,8" CornerRadius="6" Background="White">
+                                <Grid ColumnDefinitions="2*,*,2*,*,Auto" ColumnSpacing="12">
+                                    <TextBlock Grid.Column="0" Text="{Binding Language}" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding LanguageLevel}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding ExamDateTime}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding StatusDisplay}"/>
+                                    <Button Grid.Column="4"
+                                            Content="Posalji obavjestenje"
+                                            IsEnabled="{Binding CanSendNotification}"
+                                            Click="SendNotificationButton_Click"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <TextBlock x:Name="StatusMessage"
+                       IsVisible="False"
+                       TextWrapping="Wrap"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Zatvori"
+                        Padding="16,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"
+                        Click="CloseButton_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

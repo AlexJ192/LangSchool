@@ -8,7 +8,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
+        
         <StackPanel Grid.Row="1" Margin="10" Spacing="15">
             <TextBlock Text="Blokirani studenti" FontSize="18" FontWeight="Bold"/>
             <DataGrid x:Name="BlockedStudentsGrid" AutoGenerateColumns="False" Height="250">
@@ -21,9 +21,9 @@
                 </DataGrid.Columns>
             </DataGrid>
         </StackPanel>
-
+        
         <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Grid.Row="1"/>
-
+        
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Grid.Row="1">
             <Button x:Name="UnblockStudentButton" Content="Odblokiraj učenika" Click="UnblockStudentButton_Click" Width="200"></Button>
             <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>

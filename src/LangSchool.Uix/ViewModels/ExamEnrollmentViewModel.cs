@@ -93,7 +93,6 @@ public class ExamEnrollmentViewModel : BaseViewModel
         {
             return false;
         }
-
         return parsed >= 0 && parsed <= max;
     }
 }
