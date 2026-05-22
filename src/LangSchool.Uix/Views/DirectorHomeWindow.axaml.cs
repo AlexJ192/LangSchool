@@ -5,9 +5,12 @@ namespace LangSchool.Uix.Views;
 
 public partial class DirectorHomeWindow : HomeWindow
 {
+    private long _userId;
+    
     public DirectorHomeWindow(long userId) : base(userId)
     {
         InitializeComponent();
+        _userId = userId;
     }
 
     private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e)
@@ -51,6 +54,7 @@ public partial class DirectorHomeWindow : HomeWindow
         var window = new BlockedStudentsWindow();
         await window.ShowDialog(this);
     }
+    
     private async void TopStudentNotificationButton_Click(object? sender, RoutedEventArgs e)
     {
         var window = new TopStudentsNotificationWindow();

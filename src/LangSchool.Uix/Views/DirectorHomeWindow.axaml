@@ -65,7 +65,9 @@
                         Foreground="White"
                         CornerRadius="6"
                         Click="SearchTeachersButton_Click"/>
-                <Button Content="Upravljanje učionicama" Padding="16,8" 
+                <Button Content="Upravljanje učionicama" Padding="15,8" 
+                        Width="200"
+                        Height="40"
                         Background="#06402B"
                         Foreground="White"
                         CornerRadius="6"
@@ -88,6 +90,16 @@
                         Click="BlockedStudentsButton_Click"/>
                 <Button Content="Pošalji zahvalnice"
                         Click="TopStudentNotificationButton_Click"
+                        Width="200"
+                        Height="40"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"/>
+                <Button Content="Kreiraj kurs"
+                        Click="CreateCourseButton_Click"
+                        Width="200"
+                        Height="40"
                         Padding="15,8"
                         Background="#06402B"
                         Foreground="White"

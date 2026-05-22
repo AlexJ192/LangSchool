@@ -104,7 +104,7 @@ public class StudentDbRepository : BaseRepository, IStudentRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "UPDATE students SET is_blocked = false, penalty_points = penalty_points - 1 WHERE id = @studentId AND penalty_points > 0";
+        command.CommandText = "UPDATE students SET is_blocked = false, penalty_points = 2 WHERE id = @studentId AND penalty_points > 0";
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
     }
