@@ -4,6 +4,9 @@ public class ExamSessionViewModel : BaseViewModel
 {
     private readonly ExamSession _session;
     private bool _showActions;
+    public int AvailableSpots { get; set; }
+    public int Grade { get; set; }
+    public string ExamStatus { get; set; }
 
     public ExamSessionViewModel(ExamSession session,bool showActions = true)
     {

@@ -117,7 +117,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         command.ExecuteNonQuery();
     }
     
-    private static Student MapDbRowToStudent(IDataRecord reader)
+    public static Student MapDbRowToStudent(IDataRecord reader)
     {
         return new Student(
             id: Convert.ToInt64(reader["id"]),
