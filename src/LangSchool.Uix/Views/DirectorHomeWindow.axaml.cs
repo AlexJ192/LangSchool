@@ -60,10 +60,10 @@ public partial class DirectorHomeWindow : HomeWindow
         var window = new TopStudentsNotificationWindow();
         await window.ShowDialog(this);
     }
-    
-    private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
+
+    private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_userId, false, true);
+        var window = new ExamSessionNotifier();
         await window.ShowDialog(this);
     }
 }

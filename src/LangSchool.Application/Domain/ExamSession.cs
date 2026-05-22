@@ -5,11 +5,15 @@ public enum ExamSessionStatus
     Scheduled = 0,
     Active = 1,
     Finished = 2,
-    Cancelled = 3
+    Graded = 3,
+    Cancelled = 4,
+    Confirmed = 5
 }
 
 public class ExamSession
 {
+    public static readonly TimeSpan DURATION = TimeSpan.FromHours(4);
+
     public long Id { get; private set; }
     public long TeacherId { get; private set; }
     public string Language { get; private set; }
@@ -38,4 +42,28 @@ public class ExamSession
     }
 
     public bool IsCancelled() => Status == ExamSessionStatus.Cancelled;
+    public bool IsConfirmed() => Status == ExamSessionStatus.Confirmed;
+    public bool IsActive() => Status == ExamSessionStatus.Active;
+    public bool IsFinished() => Status == ExamSessionStatus.Finished;
+    public bool IsGraded() => Status == ExamSessionStatus.Graded;
+
+    public void Confirm()
+    {
+        Status = ExamSessionStatus.Confirmed;
+    }
+
+    public void Start()
+    {
+        Status = ExamSessionStatus.Active;
+    }
+
+    public void Finish()
+    {
+        Status = ExamSessionStatus.Finished;
+    }
+
+    public void Grade()
+    {
+        Status = ExamSessionStatus.Graded;
+    }
 }

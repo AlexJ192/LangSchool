@@ -4,7 +4,7 @@ using LangSchool.Application.Observer;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class StudentDbRepository : BaseRepository,IStudentRepository
+public class StudentDbRepository : BaseRepository, IStudentRepository
 {
     private readonly UserDbRepository _userRepository = new();
     public long Insert(Student student)
@@ -34,8 +34,8 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         AddParameter(command, "@id", student.Id);
         return command.ExecuteNonQuery() + userRowsAffected;
     }
-    public int Delete(long studentId)=> _userRepository.Delete(studentId);
-    
+    public int Delete(long studentId) => _userRepository.Delete(studentId);
+
     public Student? GetById(long id)
     {
         using IDbConnection connection = CreateConnection(); ;
@@ -116,7 +116,7 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
         command.CommandText = "UPDATE students SET penalty_points = penalty_points - 1 WHERE is_blocked = false AND penalty_points > 0";
         command.ExecuteNonQuery();
     }
-    
+
     public static Student MapDbRowToStudent(IDataRecord reader)
     {
         return new Student(
@@ -133,5 +133,5 @@ public class StudentDbRepository : BaseRepository,IStudentRepository
             isBlocked: Convert.ToBoolean(reader["is_blocked"]),
             isDeleted: Convert.ToBoolean(reader["is_deleted"]));
     }
-    
+
 }
