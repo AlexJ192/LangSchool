@@ -1,7 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Controls;
-using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
@@ -13,7 +11,7 @@ public partial class BlockedStudentsWindow : Window
 {
     private readonly StudentService _studentService;
     private readonly StudentViewModel _viewModel;
-    
+
     public BlockedStudentsWindow()
     {
         InitializeComponent();
@@ -21,17 +19,17 @@ public partial class BlockedStudentsWindow : Window
         _studentService = new StudentService(new StudentDbRepository());
         _viewModel = new StudentViewModel(_studentService);
         DataContext = _viewModel;
-        BlockedStudentsGrid.ItemsSource = _viewModel.Students;
         _viewModel.LoadBlockedStudents();
+        BlockedStudentsGrid.ItemsSource = _viewModel.Students;
         BlockedStudentsGrid.SelectionChanged += BlockedStudentsGrid_SelectionChanged;
     }
-    
+
     private void BlockedStudentsGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         _viewModel.SelectedStudent = BlockedStudentsGrid.SelectedItem as Student;
         UnblockStudentButton.IsEnabled = _viewModel.SelectedStudent != null;
     }
-    
+
     private void UnblockStudentButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.SelectedStudent == null)
@@ -55,5 +53,5 @@ public partial class BlockedStudentsWindow : Window
         }
     }
 
-    private void CloseButton_Click(object? sender, RoutedEventArgs e)=>Close();
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => Close();
 }

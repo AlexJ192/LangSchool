@@ -10,5 +10,4 @@ public interface ITeacherRepository
     int Update(Teacher teacher);
     int Delete(Teacher teacher);
     List<Teacher> GetAllTeachers();
-   
 }

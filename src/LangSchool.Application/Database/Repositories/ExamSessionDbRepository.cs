@@ -137,7 +137,7 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         return Convert.ToInt32(result) > 0;
     }
 
-    private static ExamSession MapExamSession(IDataRecord row)
+    public static ExamSession MapExamSession(IDataRecord row)
     {
         return new ExamSession(
             id: Convert.ToInt64(row["id"]),
@@ -148,5 +148,4 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
             maxStudents: Convert.ToInt32(row["max_students"]),
             status: (ExamSessionStatus)Convert.ToInt32(row["status"]));
     }
-    
 }

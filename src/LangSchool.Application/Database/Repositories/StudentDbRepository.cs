@@ -104,7 +104,7 @@ public class StudentDbRepository : BaseRepository, IStudentRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "UPDATE students SET is_blocked = false, penalty_points = penalty_points - 1 WHERE id = @studentId AND penalty_points > 0";
+        command.CommandText = "UPDATE students SET is_blocked = false, penalty_points = 2 WHERE id = @studentId AND penalty_points > 0";
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
     }
@@ -116,7 +116,6 @@ public class StudentDbRepository : BaseRepository, IStudentRepository
         command.CommandText = "UPDATE students SET penalty_points = penalty_points - 1 WHERE is_blocked = false AND penalty_points > 0";
         command.ExecuteNonQuery();
     }
-
     public static Student MapDbRowToStudent(IDataRecord reader)
     {
         return new Student(

@@ -41,4 +41,11 @@ public class ExamEnrollment
         ListeningExamPoints = listeningExamPoints;
         OralExamPoints = oralExamPoints;
     }
+ 
+    public void Accept()
+    {
+        Status = ExamEnrollmentStatus.Accepted;
+    }
+
+    public bool IsPending() => Status == ExamEnrollmentStatus.Pending;
 }

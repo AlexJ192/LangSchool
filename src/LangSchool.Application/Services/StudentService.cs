@@ -52,6 +52,8 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
+        var examEnrollmentRepository = new ExamEnrollmentDbRepository();
+        examEnrollmentRepository.DeleteStudentExamEnrollments(studentId);
         _courseEnrollmentRepository.DeleteStudentCourseEnrollments(studentId);
         return _studentRepository.Delete(studentId);
 
@@ -106,12 +108,13 @@ public class StudentService : UserService
         _studentRepository.UnblockStudent(studentId);
     }
 
-    public void HasThreeOrMorePenaltyPoints(long studentId)
+    public Student? GetById(long studentId)
     {
         var hasThreeOrMorePenaltyPoints = _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
         if (hasThreeOrMorePenaltyPoints)
         {
             _studentRepository.BlockStudent(studentId);
         }
+        return _studentRepository.GetById(studentId);
     }
 }
