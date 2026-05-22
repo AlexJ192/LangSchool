@@ -2,16 +2,33 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="LangSchool.Uix.Views.CourseFormWindow"
         Title="Kurs"
-        Height="900" MinHeight="700" Width="600"
+        Height="800" Width="600"
         WindowStartupLocation="CenterOwner"
         CanResize="True">
-
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="30">
-        <StackPanel Spacing="14">
-            <TextBlock Text="Strani jezik:" FontSize="14"/>
-            <TextBox x:Name="LanguageTextBox" FontSize="14" Padding="6"/>
-            <TextBlock Text="Nivo stranog jezika:" FontSize="14"/>
-            <ComboBox x:Name="LanguageLevelComboBox" FontSize="14" HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="Strani jezik:" FontSize="14" Margin="30,20,30,5"/>
+            <TextBox Grid.Row="1" x:Name="LanguageTextBox" FontSize="14" Padding="6" Margin="30,0,30,0"/>
+            <TextBlock Grid.Row="2" Text="Nivo stranog jezika:" FontSize="14" Margin="30,20,30,5"/>
+            <ComboBox Grid.Row="3" x:Name="LanguageLevelComboBox" FontSize="14" HorizontalAlignment="Stretch" Margin="30,0,30,0">
                 <ComboBoxItem Content="A1"/>
                 <ComboBoxItem Content="A2"/>
                 <ComboBoxItem Content="B1"/>
@@ -19,15 +36,16 @@
                 <ComboBoxItem Content="C1"/>
                 <ComboBoxItem Content="C2"/>
             </ComboBox>
-            <TextBlock Text="Trajanje u nedeljama:" FontSize="14"/>
-            <NumericUpDown x:Name="DurationInWeeksInput"
+            <TextBlock Grid.Row="4" Text="Trajanje u nedeljama:" FontSize="14" Margin="30,20,30,5"/>
+            <NumericUpDown Grid.Row="5" x:Name="DurationInWeeksInput"
                            Minimum="1" Maximum="52"
                            Value="4"
-                           FontSize="14"/>
-            <TextBlock Text="Datum početka kursa:" FontSize="14"/>
-            <DatePicker x:Name="StartDatePicker" FontSize="14" HorizontalAlignment="Stretch"/>
-            <TextBlock Text="Dani održavanja kursa:" FontSize="14"/>
-            <StackPanel Spacing="6">
+                           FontSize="14" Margin="30,0,30,0"/>
+            <TextBlock Grid.Row="6" Text="Datum početka kursa:" FontSize="14" Margin="30,20,30,5"/>
+            <DatePicker Grid.Row="7" x:Name="StartDatePicker" FontSize="14" HorizontalAlignment="Stretch" Margin="30,0,30,0"/>
+            <TextBlock Grid.Row="8" Text="Dani održavanja kursa:" FontSize="14" Margin="30,20,30,5"/>
+            <Border Grid.Row="9" Margin="30,0,30,0" Padding="0" >
+                    <StackPanel Spacing="6">
                 <CheckBox x:Name="MondayCheckBox"    Content="Ponedeljak"/>
                 <CheckBox x:Name="TuesdayCheckBox"   Content="Utorak"/>
                 <CheckBox x:Name="WednesdayCheckBox" Content="Sreda"/>
@@ -35,10 +53,11 @@
                 <CheckBox x:Name="FridayCheckBox"    Content="Petak"/>
                 <CheckBox x:Name="SaturdayCheckBox"  Content="Subota"/>
                 <CheckBox x:Name="SundayCheckBox"    Content="Nedelja"/>
-            </StackPanel>
+                    </StackPanel>
+            </Border>
 
-            <TextBlock Text="Način održavanja:" FontSize="14"/>
-            <StackPanel Orientation="Horizontal" Spacing="20">
+            <TextBlock Grid.Row="10" Text="Način održavanja:" FontSize="14" Margin="30,20,30,5"/>
+            <StackPanel Grid.Row="11" Orientation="Horizontal" Spacing="20" Margin="30,0,30,0">
                 <RadioButton x:Name="OnlineRadioButton"
                              Content="Online"
                              IsChecked="True"
@@ -47,19 +66,19 @@
                              Content="Uživo"
                              Click="UpdateMaxStudentsPanelVisibility"/>
             </StackPanel>
-            <StackPanel x:Name="MaxStudentsPanel" IsVisible="False" Spacing="6">
+            <StackPanel Grid.Row="12" x:Name="MaxStudentsPanel" IsVisible="False" Spacing="6" Margin="30,20,30,0">
                 <TextBlock Text="Maksimalan broj učenika:" FontSize="14"/>
                 <NumericUpDown x:Name="MaxStudentsInput"
                                Minimum="1" Maximum="500"
                                Value="20"
                                FontSize="14"/>
             </StackPanel>
-            <TextBlock x:Name="ErrorTextBlock"
+            <TextBlock Grid.Row="13" x:Name="ErrorTextBlock"
                        Foreground="Red"
                        FontSize="12"
                        TextWrapping="Wrap"
-                       IsVisible="False"/>
-            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
+                       IsVisible="False" Margin="30,20,30,5"/>
+            <StackPanel Grid.Row="14" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12"  Margin="0,25,0,30">
                 <Button x:Name="SaveButton"
                         Content="Sačuvaj"
                         Padding="16,8"
@@ -68,7 +87,7 @@
                         Padding="16,8"
                         Click="CancelButton_Click"/>
             </StackPanel>
-
-        </StackPanel>
-    </ScrollViewer>
+            
+    </Grid>
+        </ScrollViewer>
 </Window>

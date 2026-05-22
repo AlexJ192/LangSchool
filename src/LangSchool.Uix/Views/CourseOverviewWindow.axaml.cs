@@ -13,17 +13,19 @@ public partial class CourseOverviewWindow : Window
 {
     private readonly CourseOverviewViewModel _viewModel;
     private readonly bool _isStudent;
+    private readonly bool _isDirector;
     private readonly long _userId;
    
 
-    public CourseOverviewWindow(long userId, bool isStudent = false)
+    public CourseOverviewWindow(long userId, bool isStudent = false, bool isDirector = false)
     {
         InitializeComponent();
         _isStudent = isStudent;
+        _isDirector = isDirector;
         _userId = userId;
         var courseService = new CourseService(new CourseDbRepository());
         var enrollmentRepository = new CourseEnrollmentDbRepository();
-        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent);
+        _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent, _isDirector);
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
 
@@ -81,11 +83,15 @@ public partial class CourseOverviewWindow : Window
         CancelCourseButton.IsEnabled = canUpdate;
         DeleteCourseButton.IsEnabled = _viewModel.SelectedCourse != null;
         CourseDetailsButton.IsEnabled = true;
+        if (_isDirector && _viewModel.SelectedCourse != null)
+        {
+            AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
+        }
     }
 
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: null);
+        var dialog = new CourseFormWindow(_viewModel,_userId, existingCourse: null, isDirectorMode: _isDirector);
         await dialog.ShowDialog(this);
         await LoadCourses();
     }
@@ -199,5 +205,28 @@ public partial class CourseOverviewWindow : Window
         this.Close();
         var courseDetailsWindow = new CourseDetailsWindow(course, _userId);
         courseDetailsWindow.Show();
+    }
+    
+    private async void AssignTeacherButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SelectedCourse == null) return;
+        if (_viewModel.SelectedCourse.HasTeacher) return;
+        
+        var course = _viewModel.CourseService.GetCourseById(_viewModel.SelectedCourse.Id);
+        if (course == null) return;
+    
+        var teacherService = new TeacherService(new TeacherDbRepository());
+        var bestTeacher = teacherService.GetTeachersByLanguageAndLevel(course.Language, course.LanguageLevel, course.ClassDays,course.StartDate, course.DurationInWeeks).FirstOrDefault();
+    
+        if (bestTeacher != null)
+        {
+            _viewModel.CourseService.ReplaceTeacher(course.Id, bestTeacher.Id);
+            await LoadCourses();
+            UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen kursu.", isError: false);
+        }
+        else
+        {
+            UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true);
+        }
     }
 }

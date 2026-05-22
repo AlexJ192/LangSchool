@@ -11,6 +11,8 @@ public class CourseOverviewViewModel:BaseViewModel
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly long  _userId;
     private readonly bool _isStudent;
+    private readonly bool _isDirector;
+    private readonly bool _isTeacher;
     
     public ObservableCollection<CourseViewModel> Courses { get; } = new();
    
@@ -21,7 +23,9 @@ public class CourseOverviewViewModel:BaseViewModel
     public int? DurationFilter { get; set; }
     public bool? IsOnlineFilter { get; set; }
     public bool IsStudentMode => _isStudent;
-    public bool IsTeacherMode => !_isStudent;
+    public bool IsTeacherMode => _isTeacher; 
+    public bool IsDirectorMode => _isDirector;
+    public bool IsNotDirectorMode => !_isDirector;
     public CourseViewModel? SelectedCourse { get; set; }
     
     public CourseService CourseService => _courseService;
@@ -35,12 +39,14 @@ public class CourseOverviewViewModel:BaseViewModel
     
     public event Action? CoursesChanged;
     
-    public CourseOverviewViewModel(CourseService courseService, ICourseEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false)
+    public CourseOverviewViewModel(CourseService courseService, ICourseEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false, bool isDirector = false)
     {
         _courseService = courseService;
         _enrollmentRepository = enrollmentRepository;
         _userId = userId;
         _isStudent = isStudent;
+        _isDirector = isDirector;
+        _isTeacher = !isStudent && !isDirector;
     }
     
     public CourseOverviewViewModel(
@@ -66,6 +72,7 @@ public class CourseOverviewViewModel:BaseViewModel
         {
             var model=new CourseViewModel(course);
             model.IsStudentMode = _isStudent;
+            model.IsDirectorMode = _isDirector;
             if (_isStudent)
             {
                 model.EnrollmentStatus = _enrollmentRepository.GetCourseEnrollmentStatus(_userId, course.Id);
@@ -78,8 +85,11 @@ public class CourseOverviewViewModel:BaseViewModel
     
     private List<Course> GetCoursesByRole()
     {
+        if (_isDirector)
+        {
+            return _courseService.GetAllCourses();
+        }
         return _isStudent ? _courseService.GetAvailableCourses() : _courseService.GetCoursesByTeacher(_userId);
-        
     }
     
     private List<Course> FilterCourses(List<Course> courses)

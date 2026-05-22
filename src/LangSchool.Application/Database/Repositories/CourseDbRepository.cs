@@ -51,7 +51,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "INSERT INTO courses(teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES (@teacherId,@language,@languageLevel,@durationInWeeks,@classDays,@startDate,@isOnline,@maxStudents,@status) RETURNING id";
+        command.CommandText = "INSERT INTO courses(teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status,director_created) VALUES (@teacherId,@language,@languageLevel,@durationInWeeks,@classDays,@startDate,@isOnline,@maxStudents,@status,@directorCreated) RETURNING id";
         AddParameter(command, "@teacherId", course.TeacherId);
         AddParameter(command, "@language", course.Language);
         AddParameter(command, "@languageLevel", course.LanguageLevel.ToString());
@@ -61,6 +61,7 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         AddParameter(command, "@isOnline", course.IsOnline);
         AddParameter(command, "@maxStudents", (object?)course.MaxStudents ?? DBNull.Value);
         AddParameter(command, "@status", (int)course.Status);
+        AddParameter(command, "@directorCreated", course.DirectorCreated);
 
         return Convert.ToInt64(command.ExecuteScalar());
     }
@@ -153,8 +154,9 @@ public class CourseDbRepository : BaseRepository,ICourseRepository
         }
 
         int? maxStudents = reader["max_students"] == DBNull.Value ? null : Convert.ToInt32(reader["max_students"]);
+        long teacherId = reader["teacher_id"] == DBNull.Value ? 0 : Convert.ToInt64(reader["teacher_id"]);
 
-        return Course.LoadFromDatabase(id: Convert.ToInt64(reader["id"]), teacherId: Convert.ToInt64(reader["teacher_id"]), language: reader["language"].ToString()!, languageLevel: languageLevel, durationInWeeks: Convert.ToInt32(reader["duration_in_weeks"]), classDays: classDays, startDate: startDate, isOnline: Convert.ToBoolean(reader["is_online"]), maxStudents: maxStudents, status: status);
+        return Course.LoadFromDatabase(id: Convert.ToInt64(reader["id"]), teacherId: teacherId, language: reader["language"].ToString()!, languageLevel: languageLevel, durationInWeeks: Convert.ToInt32(reader["duration_in_weeks"]), classDays: classDays, startDate: startDate, isOnline: Convert.ToBoolean(reader["is_online"]), maxStudents: maxStudents, status: status);
     }
 
     public void FinishCourse(long courseId)

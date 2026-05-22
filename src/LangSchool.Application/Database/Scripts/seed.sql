@@ -19,7 +19,7 @@ INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
     (5, 4, 1, FALSE),
     (6, 3, 1, FALSE),
     (8, 2, 0, FALSE),
-    (9, 1, 0, FALSE);
+    (9, 1, 3, TRUE);
 
 -- Seed data for teachers table (role = 1)
 INSERT INTO teachers (id, language, language_level, date_added) VALUES 
@@ -44,17 +44,18 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (2, 'Kineski', 'A1', '2026-07-03 15:00:00', 10, 0);
 
 -- Seed data for courses table
-INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status) VALUES
-(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0),
-(4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0),
-(7,'Španski','A1',4,2|32,'2026-03-05',false,30,2),
-(10,'Francuski','B2',6,1|8,'2026-03-20',false,20,2),
-(2,'Italijanski','A2',4,4|16,'2026-06-01',true,null,0),
-(4,'Engleski','C1',8,2|32,'2026-07-01',true,null,0),
-(7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0),
-(10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0),
-(2,'Kineski','A1',8,2|16,'2026-08-01',false,12,0),
-(2,'Kineski','A1',8,2|16,'2026-01-01',false,12,2);
+INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status,director_created) VALUES
+(2,'Engleski','A2',6,1|4,'2026-04-16',false,25,0, false),
+(4,'Nemački','B1',8,2|8|16,'2026-05-02',false,15,0, false),
+(7,'Španski','A1',4,2|32,'2026-03-05',false,30,2, false),
+(10,'Francuski','B2',6,1|8,'2026-03-20',false,20,2, false),
+(2,'Italijanski','A2',4,4|16,'2026-06-01',true,null,0, false),
+(4,'Engleski','C1',8,2|32,'2026-07-01',true,null,0, false),
+(7,'Nemački','A1',6,1|4,'2026-07-10',false,18,0, false),
+(10,'Ruski','B1',4,8|16,'2026-07-15',true,null,0, false),
+(null,'Kineski','A1',8,2|16,'2026-08-01',false,12,0, true),
+(null,'Engleski','A2',8,2|16,'2026-10-01',false,12,0, true),
+(2,'Kineski','A1',8,2|16,'2026-01-01',false,12,2, false);
 
 -- Seed data for course_enrollments table
 -- status: 0-Pending, 1-Accepted, 2-Completed, 3-Rejected, 4-Withdrawn, 5-Deleted

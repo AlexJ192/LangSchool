@@ -44,7 +44,7 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT es.* FROM exam_sessions es
         LEFT JOIN exam_enrollments ee ON es.id = ee.exam_id AND ee.status = @acceptedStatus
-        WHERE es.language = @language AND es.language_level = @level AND es.exam_datetime > NOW() AND es.status = @scheduledStatus
+        WHERE es.language = @language AND es.language_level <= @level AND es.exam_datetime > NOW() AND es.status = @scheduledStatus
         GROUP BY es.id HAVING COUNT(ee.student_id) < es.max_students ORDER BY es.exam_datetime";
         AddParameter(command, "@language", language);
         AddParameter(command, "@level", level);

@@ -13,13 +13,14 @@ public class Course
     public bool IsOnline { get; private set; }
     public int? MaxStudents { get; private set; } //null means unlimited for online classes
     public CourseStatus Status { get; private set; }
+    public bool DirectorCreated { get; private set; }
 
     public bool CanBeUpdated => StartDate.ToDateTime(TimeOnly.MinValue) > DateTime.Today.AddDays(7);
     public DateOnly EndDate => StartDate.AddDays(DurationInWeeks * 7);
 
     private Course(
         long id, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays,
-        DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status)
+        DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status, bool directorCreated)
     {
         Id = id;
         TeacherId = teacherId;
@@ -31,13 +32,14 @@ public class Course
         IsOnline = isOnline;
         MaxStudents = maxStudents;
         Status = status;
+        DirectorCreated = directorCreated;
     }
 
     public static Course LoadFromDatabase(long id, long teacherId, string language, LanguageLevel languageLevel,
         int durationInWeeks, ClassDays classDays,
-        DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status)
+        DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status, bool directorCreated = false)
     {
-        return new Course(id, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, status);
+        return new Course(id, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, status, directorCreated);
     }
 
     public void SetId(long id)
@@ -57,8 +59,8 @@ public class Course
 
     public static Course CreateNew(long teacherId, string language, LanguageLevel languageLevel,
         int durationInWeeks, ClassDays classDays,
-        DateOnly startDate, bool isOnline, int? maxStudents)
+        DateOnly startDate, bool isOnline, int? maxStudents, bool directorCreated = false)
     {
-        return new Course(0, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, CourseStatus.Scheduled);
+        return new Course(0, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, CourseStatus.Scheduled, directorCreated);
     }
 }
