@@ -21,8 +21,8 @@ public partial class BlockedStudentsWindow : Window
         _studentService = new StudentService(new StudentDbRepository());
         _viewModel = new StudentViewModel(_studentService);
         DataContext = _viewModel;
-        BlockedStudentsGrid.ItemsSource = _viewModel.Students;
         _viewModel.LoadBlockedStudents();
+        BlockedStudentsGrid.ItemsSource = _viewModel.Students;
         BlockedStudentsGrid.SelectionChanged += BlockedStudentsGrid_SelectionChanged;
     }
 

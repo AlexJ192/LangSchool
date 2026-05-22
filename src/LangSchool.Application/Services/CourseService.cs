@@ -36,7 +36,7 @@ public class CourseService
     
     public Course? GetCourseById(long id) => _courseRepository.GetById(id);
 
-    public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents)
+    public long CreateCourse(long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents, bool directorCreated = false)
     {
         _validator.ValidateNewCourse(teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents);
         var endDate = startDate.AddDays(durationInWeeks * 7);
@@ -44,7 +44,7 @@ public class CourseService
         _validator.ValidateTeacherExamSessionConflict(teacherId, startDate, endDate, classDays);
         if (!isOnline) _validator.ValidateClassroomAvailability(startDate, endDate, classDays);
         
-        var course = Course.CreateNew(teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents);
+        var course = Course.CreateNew(teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, directorCreated);
         long newId = _courseRepository.Insert(course);
         course.SetId(newId);
         return newId;

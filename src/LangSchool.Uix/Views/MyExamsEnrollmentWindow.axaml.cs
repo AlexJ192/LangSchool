@@ -74,13 +74,13 @@ public partial class MyExamsEnrollmentWindow : Window
             
             if (_exams.Count == 0)
             {
-                ShowStatusMessage("Trenutno nemate prijavljenih ispita.", false);
+                UserViewModel.ShowStatusMessage(StatusMessage,"Trenutno nemate prijavljenih ispita.", false);
                 CancelButton.IsEnabled = false;
             }
         }
         catch (Exception ex)
         {
-            ShowStatusMessage(ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
         }
     }
     
@@ -88,29 +88,22 @@ public partial class MyExamsEnrollmentWindow : Window
     {
         if (_selectedExam == null)
         {
-            ShowStatusMessage("Izaberite ispit koji želite da otkažete!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage,"Izaberite ispit koji želite da otkažete!", true);
             return;
         }
 
         try 
         { 
             _examEnrollmentService.CancelExamEnrollment(_studentId, _selectedExam.Id); 
-            ShowStatusMessage("Uspešno ste otkazali prijavu na ispit.", false); 
+            UserViewModel.ShowStatusMessage(StatusMessage,"Uspešno ste otkazali prijavu na ispit.", false); 
             LoadData();
             _selectedExam = null;
             CancelButton.IsEnabled = false;
         }
         catch (Exception ex) 
         { 
-            ShowStatusMessage(ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
         }
-    }
-    
-    private void ShowStatusMessage(string message, bool isError)
-    {
-        StatusMessage.Text = message;
-        StatusMessage.Foreground = isError ? Avalonia.Media.Brushes.Red : Avalonia.Media.Brushes.Green;
-        StatusMessage.IsVisible = true;
     }
     
     private void CloseButton_Click(object? sender, RoutedEventArgs e)

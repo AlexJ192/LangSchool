@@ -59,12 +59,12 @@ public partial class ExamEnrollmentWindow : Window
         
             if (_exams.Count == 0)
             {
-                ShowStatusMessage("Trenutno nema dostupnih ispita.", false);
+                UserViewModel.ShowStatusMessage(StatusMessage,"Trenutno nema dostupnih ispita.", false);
             }
         }
         catch (Exception ex)
         {
-            ShowStatusMessage(ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
         }
     }
     
@@ -72,7 +72,7 @@ public partial class ExamEnrollmentWindow : Window
     {
         if (_selectedExam == null)
         {
-            ShowStatusMessage("Izaberite ispit iz tabele!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage,"Izaberite ispit iz tabele!", true);
             return;
         }
 
@@ -80,14 +80,14 @@ public partial class ExamEnrollmentWindow : Window
             _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
         if (passedExam)
         {
-            ShowStatusMessage("Već ste položili ispit za ovaj jezik i nivo. Ne možete ga opet polagati!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage,"Već ste položili ispit za ovaj jezik i nivo. Ne možete ga opet polagati!", true);
             return;
         }
         
         bool hasFailedThisExam = _examEnrollmentService.HasStudentFailedThisExam(_studentId, _selectedExam.Id);
         if (hasFailedThisExam)
         {
-            ShowStatusMessage("Već ste pali na ovom ispitu i već ste ga ponovo prijavili!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage,"Već ste pali na ovom ispitu i već ste ga ponovo prijavili!", true);
             return;
         }
 
@@ -95,28 +95,21 @@ public partial class ExamEnrollmentWindow : Window
             _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
         if (alreadyEnrolled)
         {
-            ShowStatusMessage("Već ste prijavili ispit za ovaj jezik i nivo!", true);
+            UserViewModel.ShowStatusMessage(StatusMessage,"Već ste prijavili ispit za ovaj jezik i nivo!", true);
             return;
         }
         
         try
         {
             _examEnrollmentService.EnrollStudentToExam(_studentId, _selectedExam.Id);
-            ShowStatusMessage("Uspešno ste prijavili ispit!", false);
+            UserViewModel.ShowStatusMessage(StatusMessage,"Uspešno ste prijavili ispit!", false);
             LoadData();
             _selectedExam = null;
         }
         catch (Exception ex)
         {
-            ShowStatusMessage(ex.Message, true);
+            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
         }
-    }
-    
-    private void ShowStatusMessage(string message, bool isError)
-    {
-        StatusMessage.Text = message;
-        StatusMessage.Foreground = isError ? Avalonia.Media.Brushes.Red : Avalonia.Media.Brushes.Green;
-        StatusMessage.IsVisible = true;
     }
     
     private void CloseButton_Click(object? sender, RoutedEventArgs e)

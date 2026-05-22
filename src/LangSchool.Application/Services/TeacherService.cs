@@ -10,11 +10,13 @@ public class TeacherService : UserService
     private readonly ITeacherRepository _teacherRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
+    private readonly ITeacherRatingRepository _teacherRatingRepository;
     public TeacherService(ITeacherRepository teacherRepository, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
     {
         _teacherRepository = teacherRepository;
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
+        _teacherRatingRepository = new TeacherRatingDbRepository();
     }
 
     public void ValidateTeacher(Teacher teacher)
@@ -84,7 +86,7 @@ public class TeacherService : UserService
     public bool HasActiveCourse(Teacher teacher)
     {
         var teacherCourses = _courseRepository.GetByTeacherId(teacher.Id);
-        return teacherCourses.Any(c => c.Status == CourseStatus.Scheduled || c.Status == CourseStatus.Active);
+        return teacherCourses.Any(c => c.Status == CourseStatus.Active);
     }
     public bool HasFutureExam(Teacher teacher)
     {
@@ -92,4 +94,87 @@ public class TeacherService : UserService
         return teacherExams.Any(e => e.ExamDateTime > DateTime.Now && e.Status != ExamSessionStatus.Cancelled);
     }
     
+    public List<Teacher> GetTeachersByLanguageAndLevel(string language, LanguageLevel level, ClassDays days, DateOnly startDate, int durationInWeeks)
+    {
+        var allTeachers = _teacherRepository.GetAllTeachers();
+        var filteredTeachers = new List<Teacher>();
+        var validator = new CourseValidator(_courseRepository);
+        var endDate = startDate.AddDays(durationInWeeks * 7);
+    
+        foreach (var teacher in allTeachers)
+        {
+            if (IsTeacherQualified(teacher, language, level))
+            {
+                bool hasConflict = validator.HasScheduleConflict(teacher.Id, startDate, endDate, days);
+                if (!hasConflict) 
+                {
+                    filteredTeachers.Add(teacher);
+                }
+            }
+        }
+    
+        return filteredTeachers
+            .OrderByDescending(t => GetTeacherLevelForLanguage(t, language))
+            .ThenByDescending(t => GetTeacherAverageRating(t.Id))
+            .ToList();
+    }
+
+    private bool IsTeacherQualified(Teacher teacher, string targetLanguage, LanguageLevel targetLevel)
+    {
+        var languages = teacher.Language?.Split(',').Select(l => l.Trim()).ToList() ?? new List<string>();
+        var levels = teacher.LanguageLevel?.Split(',').Select(l => l.Trim().ToUpper()).ToList() ?? new List<string>();
+        
+        for (int i = 0; i < languages.Count; i++)
+        {
+            if (i >= levels.Count) break;
+            if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                if (IsLevelSufficient(levels[i], targetLevel.ToString()))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private int GetTeacherLevelForLanguage(Teacher teacher, string targetLanguage)
+    {
+        var languages = teacher.Language?.Split(',').Select(l => l.Trim()).ToList() ?? new List<string>();
+        var levels = teacher.LanguageLevel?.Split(',').Select(l => l.Trim().ToUpper()).ToList() ?? new List<string>();
+        
+        for (int i = 0; i < languages.Count; i++)
+        {
+            if (i >= levels.Count) break;
+            if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                return GetLevelValue(levels[i]);
+            }
+        }
+        return 0;
+    }
+
+    private bool IsLevelSufficient(string teacherLevel, string requiredLevel)
+    {
+        return GetLevelValue(teacherLevel) >= GetLevelValue(requiredLevel);
+    }
+
+    private int GetLevelValue(string level)
+    {
+        return level.ToUpper() switch
+        {
+            "A1" => 1,
+            "A2" => 2,
+            "B1" => 3,
+            "B2" => 4,
+            "C1" => 5,
+            "C2" => 6,
+            _ => 0
+        };
+    }
+
+    public double GetTeacherAverageRating(long teacherId)
+    {
+        return _teacherRatingRepository.GetAverageRatingForTeacher(teacherId);
+    }
 }
