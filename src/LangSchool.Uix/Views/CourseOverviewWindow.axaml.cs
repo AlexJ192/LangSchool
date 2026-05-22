@@ -28,6 +28,7 @@ public partial class CourseOverviewWindow : Window
         _viewModel = new CourseOverviewViewModel(courseService, enrollmentRepository, userId, isStudent, _isDirector);
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
+
     }
 
     private async void OnWindowOpened(object? sender, EventArgs e)
@@ -71,6 +72,7 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsEnabled = false;
         CancelCourseButton.IsEnabled = false;
         DeleteCourseButton.IsEnabled = false;
+        CourseDetailsButton.IsEnabled = false;
     }
 
     private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e)
@@ -80,6 +82,7 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
         DeleteCourseButton.IsEnabled = _viewModel.SelectedCourse != null;
+        CourseDetailsButton.IsEnabled = true;
         if (_isDirector && _viewModel.SelectedCourse != null)
         {
             AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
@@ -179,6 +182,7 @@ public partial class CourseOverviewWindow : Window
         UpdateCourseButton.IsVisible = false;
         DeleteCourseButton.IsVisible = false;
         CancelCourseButton.IsVisible = false;
+        CourseDetailsButton.IsVisible = false;
     }
     private async void ViewWithdrawalRequestsButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -190,6 +194,17 @@ public partial class CourseOverviewWindow : Window
             var dialog = new CourseWithdrawalRequestsWindow(withdrawalService, _userId, courseId, $"{course.Language} {course.LanguageLevel}");
             await dialog.ShowDialog(this);
         }
+    }
+
+    private void CourseDetailsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SelectedCourse == null) return;
+        CourseService courseService = new CourseService();
+        var course = courseService.GetCourseById(_viewModel.SelectedCourse.Id);
+        if (course == null) return;
+        this.Close();
+        var courseDetailsWindow = new CourseDetailsWindow(course, _userId);
+        courseDetailsWindow.Show();
     }
     
     private async void AssignTeacherButton_Click(object? sender, RoutedEventArgs e)

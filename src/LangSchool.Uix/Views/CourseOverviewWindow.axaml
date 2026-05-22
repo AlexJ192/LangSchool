@@ -92,7 +92,6 @@
                         <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding TeacherInfo}" Width="3*" IsVisible="{Binding IsDirectorMode}"/>
                         <DataGridTemplateColumn Width="180" IsVisible="{Binding IsStudentMode}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -164,6 +163,11 @@
                         IsEnabled="False"
                         IsVisible="{Binding IsNotDirectorMode}"
                         Click="DeleteCourseButton_Click"/>
+                <Button x:Name="CourseDetailsButton"
+                        Content="Detalji kursa"
+                        Padding="16,8"
+                        IsEnabled="False"
+                        Click="CourseDetailsButton_Click"/>
                 <Button x:Name="AssignTeacherButton"
                         Content="Dodeli predavača"
                         Padding="16,8"

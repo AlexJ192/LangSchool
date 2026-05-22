@@ -132,4 +132,15 @@ public class StudentDbRepository : BaseRepository, IStudentRepository
             isDeleted: Convert.ToBoolean(reader["is_deleted"]));
     }
 
+    public void IncrementPenaltyPoints(long studentId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE students SET penalty_points = penalty_points + 1" 
+                              + " WHERE id = @studentId;";
+
+        AddParameter(command, "@studentId", studentId);
+        
+        command.ExecuteNonQuery();
+    }
 }

@@ -175,6 +175,12 @@ public partial class TeacherHomeWindow : Window
         this.Close();
     }
 
+    private void ClosingCoursesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var closingCoursesWindow = new CourseClosingWindow(_userId);
+        closingCoursesWindow.Show();
+    }
+    
     private void UpdateActiveSessionsHeaderVisibility()
     {
         if (DataContext is not TeacherHomeWindowViewModel viewModel)

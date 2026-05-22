@@ -14,4 +14,5 @@ public interface ICourseRepository
     void ReplaceTeacher(long courseId, long teacherId);
     int UpdateClassroomCount(int classroomNumber);
     int GetEnrollmentCount(long courseId);
+    void FinishCourse(long courseId);
 }

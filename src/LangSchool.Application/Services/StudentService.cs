@@ -118,4 +118,11 @@ public class StudentService : UserService
         }
         return _studentRepository.GetById(studentId);
     }
+
+    public void PenalizeStudent(long studentId)
+    {
+        _studentRepository.IncrementPenaltyPoints(studentId);
+        HasThreeOrMorePenaltyPoints(studentId);
+    }
+    
 }

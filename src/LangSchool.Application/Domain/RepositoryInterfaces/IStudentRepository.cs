@@ -15,4 +15,5 @@ public interface IStudentRepository
     void BlockStudent(long studentId);
     void UnblockStudent(long studentId);
     void ReducePenaltyPointsMonthly();
+    void IncrementPenaltyPoints(long studentId);
 }

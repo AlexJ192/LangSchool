@@ -120,4 +120,27 @@ INSERT INTO exam_enrollments (
 (3, 10, 4, 16, 18, 12, 14),
 (3, 4, 4, 19, 20, 15, 13);
 
+
 INSERT INTO config(classroom_count, monthly_penalty_last_run) VALUES (2, '2026-04-01');
+
+INSERT INTO course_enrollments(student_id, course_id, status) VALUES
+(1, 1, 0),
+(1, 8, 0),
+(1, 6, 0),
+(3, 5, 0),
+(3, 1, 0),
+(3, 6, 0),
+(5, 9, 0),
+(5, 2, 0),
+(6, 2, 0),
+(6, 4, 0),
+(6, 3, 0),
+(8, 9, 0),
+(8, 4, 0),
+(9, 1, 0),
+(9, 2, 0),
+(9, 6, 0);
+
+UPDATE course_enrollments
+SET status = 1
+WHERE course_id IN (1, 2);

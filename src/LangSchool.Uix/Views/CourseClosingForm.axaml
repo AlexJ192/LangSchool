@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LangSchool.Uix.Views.CourseClosingForm"
+        Width="500"
+        Height="250"
+        WindowStartupLocation="CenterOwner"
+        Title="Zatvaranje kursa">
+
+    <Border Padding="20" Background="#ECF0F1">
+
+        <StackPanel Spacing="20">
+
+            <TextBlock Text="Odaberite datum završavanja kursa"
+                       FontSize="18"
+                       FontWeight="Bold"/>
+
+            <DatePicker x:Name="ClosingDatePicker"/>
+
+            <TextBlock Text="Novi kurs:"
+                       FontWeight="SemiBold"/>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Spacing="12">
+
+                <Button x:Name="SameLevelButton"
+                        Content="Kreiraj isti nivo"
+                        Width="180"
+                        Height="40"
+                        Background="#3498DB"
+                        Foreground="White"
+                        Click="SameLevelButton_Click"/>
+
+                <Button x:Name="NextLevelButton"
+                        Content="Kreiraj sledeći nivo"
+                        Width="180"
+                        Height="40"
+                        Background="#27AE60"
+                        Foreground="White"
+                        Click="NextLevelButton_Click"/>
+
+            </StackPanel>
+
+        </StackPanel>
+
+    </Border>
+
+</Window>

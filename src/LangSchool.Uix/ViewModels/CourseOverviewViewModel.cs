@@ -49,6 +49,18 @@ public class CourseOverviewViewModel:BaseViewModel
         _isTeacher = !isStudent && !isDirector;
     }
     
+    public CourseOverviewViewModel(
+        long userId, 
+        bool isStudent = false,
+        CourseService? courseService = null, 
+        ICourseEnrollmentRepository? enrollmentRepository = null)
+    {
+        _courseService = courseService ?? new CourseService();
+        _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
+        _userId = userId;
+        _isStudent = isStudent;
+    }
+    
     public async Task LoadCourses()
     {
         Courses.Clear();
@@ -215,6 +227,28 @@ public class CourseOverviewViewModel:BaseViewModel
         IsError = isError;
     }
     
-    
+    public async Task LoadClosingCourses()
+    {
+        var closingCourses = _courseService.GetClosingCourses(_userId);
+        MapCoursesToGrid(closingCourses);
+    }
+
+    private async Task MapCoursesToGrid(List<Course> courses)
+    {
+        Courses.Clear();
+        
+        foreach (var course in courses)
+        {
+            var model=new CourseViewModel(course);
+            model.IsStudentMode = _isStudent;
+            if (_isStudent)
+            {
+                model.EnrollmentStatus = _enrollmentRepository.GetCourseEnrollmentStatus(_userId, course.Id);
+            }
+            Courses.Add(model);
+        }
+        ClearMessage();
+        CoursesChanged?.Invoke();
+    }
 
 }

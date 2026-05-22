@@ -6,7 +6,14 @@ public interface ICourseEnrollmentRepository
 {
     bool IsStudentEnrolledInCourse(long studentId, long courseId);
     bool IsStudentEnrolledInExam(long studentId, long examId);
-
+    
+    List<long> GetCourseEnrollmentIds(long courseId);
+    List<Student?> GetCourseEnrollmentStudents(long courseId);
+    List<Course?> GetStudentCourses(long studentId);
+    List<long> GetStudentCoursesIds(long studentId);
+    void RejectStudentCourseEnrollment(long studentId);
+    void AcceptStudentCourseEnrollment(long studentId);
+    
     void RequestCourseEnrollment(long studentId, long courseId);
     void CancelCourseEnrollmentRequest(long studentId, long courseId);
 
@@ -25,6 +32,8 @@ public interface ICourseEnrollmentRepository
     List<Course> GetCompletedCourseEnrollments(long studentId);
     List<StudentPerformance> GetStudentPerformanceForCourse(long courseId);
     List<Course> GetFinishedCourses();
+    Domain.CourseEnrollment GetCourseEnrollmentForStudent(long studentId, long courseId);
+    public void GradeStudent(long studentId, long courseId, int grade);
 }
 
 public class CourseEnrollment

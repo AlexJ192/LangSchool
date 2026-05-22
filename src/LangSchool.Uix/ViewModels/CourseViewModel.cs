@@ -47,6 +47,7 @@ public class CourseViewModel : BaseViewModel
         CourseStatus.Active => "Aktivno",
         CourseStatus.Finished => "Završeno",
         CourseStatus.Cancelled => "Otkazano",
+        CourseStatus.Closing => "Zavrsavanje",
         _ => "Neodređeno"
     };
     

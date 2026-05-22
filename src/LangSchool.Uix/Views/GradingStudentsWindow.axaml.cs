@@ -1,0 +1,105 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Markup.Xaml;
+using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+using LangSchool.Uix.ViewModels;
+
+namespace LangSchool.Uix.Views;
+
+public partial class GradingStudentsWindow : Window
+{
+    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly StudentService _studentService;
+    private StudentViewModel? _selectedStudent;
+    private readonly CourseService _courseService;
+    private readonly CourseViewModel _course;
+
+    public GradingStudentsWindow(
+        CourseViewModel course, 
+        long teacherId,
+        StudentService? studentService = null,
+        CourseService? courseService = null)
+    {
+        _course = course;
+        _enrollmentService = new CourseEnrollmentService();
+        _studentService = studentService ?? new StudentService();
+        _courseService = courseService ?? new CourseService();
+        InitializeComponent();
+    }
+
+    private void OnWindowOpened(object? sender, EventArgs e)
+    {
+        LanguageBlock.Text = _course.Language;
+        LanguageLevelBlock.Text = _course.LanguageLevel.ToString();
+        StartDateBlock.Text = _course.StartDateDisplay;
+        DurationBlock.Text = _course.DurationInWeeks.ToString();
+        WayOfTeachingBlock.Text = _course.OnlineDisplay;
+        LoadStudents();
+        GradeStudentButton.IsEnabled = false;
+    }
+
+    private void LoadStudents()
+    {
+        try
+        {
+            var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
+            IEnumerable<StudentViewModel> students = Enumerable.Empty<StudentViewModel>();
+            bool allGraded = true;
+            foreach (var student in allStudents)
+            {
+                var enrollment = _enrollmentService.GetEnrollment(student.Id, _course.Id);
+                if (enrollment == null) continue;
+                if (enrollment.Grade == 0) allGraded = false;
+                students = students.Append(new StudentViewModel(student, enrollment));
+            }
+            StudentsDataGrid.ItemsSource = students;
+            ClearSelection();
+            FinishCourseClosingButton.IsEnabled = allGraded;
+        }
+        catch (Exception e)
+        {
+            ErrorDialog.ShowError(this, $"Greška pri učitavanju studenata: {e.Message}");
+        }
+    }
+
+    private void HandleStudentSelection(object? sender, SelectionChangedEventArgs e)
+    {
+        _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
+        GradeStudentButton.IsEnabled = true;
+    }
+
+    private async void GradeStudentButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var gradingForm = new GradingForm();
+
+        int grade = await gradingForm.ShowDialog<int>(this);
+
+        _enrollmentService.GradeStudent(_selectedStudent.Id, _course.Id, grade);
+
+        LoadStudents();
+    }
+    private void ClearSelection()
+    {
+        _selectedStudent = null;
+        StudentsDataGrid.SelectedItem = null;
+        GradeStudentButton.IsEnabled = false;
+    }
+
+    private async void FinishCourseClosingButton_Click(object? sender, RoutedEventArgs e)
+    {
+        CourseClosingForm closingForm =
+            new CourseClosingForm(_course.Id);
+
+        bool result = await closingForm.ShowDialog<bool>(this);
+
+        if (!result)
+            return;
+
+        _courseService.FinishCourse(_course.Id);
+
+        Close();
+    }
+}

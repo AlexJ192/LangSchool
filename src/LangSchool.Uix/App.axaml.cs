@@ -15,6 +15,7 @@ public partial class App : Avalonia.Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var backgroundService = new BackgroundService();
         ReduceMonthlyPenaltyPointsIfNeeded();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

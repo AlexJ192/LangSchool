@@ -11,9 +11,9 @@ public class CourseService
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseValidator _validator;
 
-    public CourseService(ICourseRepository courseRepository, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null)
+    public CourseService(ICourseRepository? courseRepository = null, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null)
     {
-        _courseRepository = courseRepository;
+        _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRepository = teacherRepository ?? new TeacherDbRepository();
         _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
@@ -32,7 +32,7 @@ public class CourseService
     public List<Course> GetAllCourses()=> _courseRepository.GetAllCourses();
     
 
-    private Course GetExistingCourse(long courseId)=>_courseRepository.GetById(courseId) ?? throw new CourseValidator.CourseValidationException("Kurs nije pronađen");
+    public Course GetExistingCourse(long courseId)=>_courseRepository.GetById(courseId) ?? throw new CourseValidator.CourseValidationException("Kurs nije pronađen");
     
     public Course? GetCourseById(long id) => _courseRepository.GetById(id);
 
@@ -150,7 +150,54 @@ public class CourseService
         if (course.MaxStudents.HasValue && currentEnrollments >= course.MaxStudents.Value) return false;
         return true;
     }
-    
 
+    public List<Course> GetClosingCourses(long userId)
+    {
+        List<Course> courses = GetAllCourses()
+            .Where(c => c.Status == CourseStatus.Closing &&
+                        c.TeacherId == userId).ToList();
+        return courses;
+    }
+
+    public void FinishCourse(long courseId)
+    {
+        _courseRepository.FinishCourse(courseId);
+    }
     
+    public long RescheduleFinishedCourse(Course course)
+    {
+        try
+        {
+            var endDate = course.StartDate.AddDays(course.DurationInWeeks * 7);
+            _validator.ValidateTeacherScheduleConflict(course.TeacherId, course.StartDate, endDate, course.ClassDays);
+            _validator.ValidateTeacherExamSessionConflict(course.TeacherId, course.StartDate, endDate,
+                course.ClassDays);
+            if (!course.IsOnline) _validator.ValidateClassroomAvailability(course.StartDate, endDate, course.ClassDays);
+
+            long newId = _courseRepository.Insert(course);
+            course.SetId(newId);
+            return newId;
+        }
+        catch (Exception e)
+        {
+            Exception? current = e;
+
+            int level = 0;
+
+            while (current != null)
+            {
+                Console.WriteLine("==============");
+                Console.WriteLine($"LEVEL: {level}");
+                Console.WriteLine($"TYPE: {current.GetType().FullName}");
+                Console.WriteLine($"MESSAGE: {current.Message}");
+                Console.WriteLine("STACK TRACE:");
+                Console.WriteLine(current.StackTrace);
+
+                current = current.InnerException;
+                level++;
+            }
+        }
+
+        return -1;
+    }
 }
