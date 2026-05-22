@@ -56,7 +56,6 @@ public class StudentDbRepository : BaseRepository, IStudentRepository
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapDbRowToStudent(reader) : null;
     }
-
     public List<Student> GetAll()
     {
         using IDbConnection connection = CreateConnection();

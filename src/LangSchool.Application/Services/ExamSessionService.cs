@@ -9,7 +9,6 @@ public class ExamSessionService
     private readonly CourseService _courseService;
     private readonly CourseValidator _validator;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
-    private static readonly TimeSpan EXAM_DURATION = TimeSpan.FromHours(4);
 
     public ExamSessionService(
         ExamSessionDbRepository? examSessionRepository = null,
@@ -74,11 +73,20 @@ public class ExamSessionService
         return UpdateInternal(id, status: ExamSessionStatus.Cancelled);
     }
 
+    public ExamSession Confirm(long id)
+    {
+        var existingSession = _sessionRepository.GetById(id);
+        ValidateSessionIsNotCanceled(existingSession);
+        existingSession.Confirm();
+        _sessionRepository.Update(existingSession);
+        return _sessionRepository.GetById(id);
+    }
+
     public ExamSession Start(long id)
     {
         var existingSession = _sessionRepository.GetById(id);
         ValidateSessionIsNotCanceled(existingSession);
-        ValidateSessionIsScheduled(existingSession);
+        ValidateSessionIsConfirmed(existingSession);
         ValidateSessionStartTime(existingSession);
         existingSession.Start();
         _sessionRepository.Update(existingSession);
@@ -157,11 +165,11 @@ public class ExamSessionService
         }
     }
 
-    private static void ValidateSessionIsScheduled(ExamSession existingSession)
+    private static void ValidateSessionIsConfirmed(ExamSession existingSession)
     {
-        if (!existingSession.IsScheduled())
+        if (!existingSession.IsConfirmed())
         {
-            throw new InvalidOperationException("Ispitni termin mora biti zakazan pre pokretanja.");
+            throw new InvalidOperationException("Ispitni termin mora biti potvrđen pre pokretanja.");
         }
     }
 
@@ -191,7 +199,7 @@ public class ExamSessionService
 
     private static void ValidateSessionFinishTime(ExamSession existingSession)
     {
-        if (DateTime.Now < existingSession.ExamDateTime + EXAM_DURATION)
+        if (DateTime.Now < existingSession.ExamDateTime + ExamSession.DURATION)
         {
             throw new InvalidOperationException("Ispitni termin ne može da se završi pre isteka trajanja ispita.");
         }
@@ -200,7 +208,7 @@ public class ExamSessionService
     private void ValidateSessionOverlap(ExamSession session, long? excludeSessionId = null)
     {
         var start = session.ExamDateTime;
-        var end = session.ExamDateTime + EXAM_DURATION;
+        var end = session.ExamDateTime + ExamSession.DURATION;
         if (_sessionRepository.HasOverlappingSessions(start, end, excludeSessionId))
         {
             throw new InvalidOperationException("Ispitni termin se preklapa sa postojećim terminom.");

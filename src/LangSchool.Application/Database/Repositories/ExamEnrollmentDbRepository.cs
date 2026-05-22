@@ -5,56 +5,6 @@ namespace LangSchool.Application.Database.Repositories;
 
 public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentRepository
 {
-    public List<ExamEnrollment> GetExamEnrollments(long examId)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"SELECT student_id, exam_id, status,
-                                       reading_exam_points, writing_exam_points,
-                                       listening_exam_points, oral_exam_points
-                                FROM exam_enrollments
-                                WHERE exam_id = @examId";
-        AddParameter(command, "@examId", examId);
- 
-        using IDataReader reader = command.ExecuteReader();
-        List<ExamEnrollment> enrollments = new();
-        while (reader.Read())
-        {
-            enrollments.Add(new ExamEnrollment(
-                studentId: Convert.ToInt64(reader["student_id"]),
-                examId: Convert.ToInt64(reader["exam_id"]),
-                status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]),
-                readingExamPoints: reader["reading_exam_points"] is DBNull ? null : Convert.ToInt32(reader["reading_exam_points"]),
-                writingExamPoints: reader["writing_exam_points"] is DBNull ? null : Convert.ToInt32(reader["writing_exam_points"]),
-                listeningExamPoints: reader["listening_exam_points"] is DBNull ? null : Convert.ToInt32(reader["listening_exam_points"]),
-                oralExamPoints: reader["oral_exam_points"] is DBNull ? null : Convert.ToInt32(reader["oral_exam_points"])));
-        }
-
-        return enrollments;
-    }
-    
-    public List<Student> GetStudentsEnrolledInExam(long examId)
-    {
-        using IDbConnection connection = CreateConnection();
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"SELECT users.*, students.education_level, students.penalty_points, students.is_blocked
-                                FROM users
-                                INNER JOIN students ON users.id = students.id
-                                INNER JOIN exam_enrollments ON users.id = exam_enrollments.student_id
-                                WHERE exam_enrollments.exam_id = @examId
-                                AND users.is_deleted = false";
-        AddParameter(command, "@examId", examId);
-
-        using IDataReader reader = command.ExecuteReader();
-        List<Student> enrolledStudents = new();
-        while (reader.Read())
-        {
-            enrolledStudents.Add(StudentDbRepository.MapDbRowToStudent(reader));
-        }
-
-        return enrolledStudents;
-    }
-
     public bool IsStudentEnrolledInExam(long studentId, long examId)
     {
         using IDbConnection connection = CreateConnection();
@@ -70,7 +20,10 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id
-        WHERE ee.student_id = @studentId AND es.language = @language AND es.language_level >= @level AND ee.status = @acceptedStatus";
+                                WHERE ee.student_id = @studentId
+                                  AND es.language = @language
+                                  AND es.language_level >= @level
+                                  AND ee.status = @acceptedStatus";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@language", language);
         AddParameter(command, "@level", level.ToString());
@@ -93,9 +46,14 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT es.* FROM exam_sessions es
-        LEFT JOIN exam_enrollments ee ON es.id = ee.exam_id AND ee.status = @acceptedStatus
-        WHERE es.language = @language AND es.language_level <= @level AND es.exam_datetime > NOW() AND es.status = @scheduledStatus
-        GROUP BY es.id HAVING COUNT(ee.student_id) < es.max_students ORDER BY es.exam_datetime";
+                                LEFT JOIN exam_enrollments ee ON es.id = ee.exam_id AND ee.status = @acceptedStatus
+                                WHERE es.language = @language
+                                  AND es.language_level <= @level
+                                  AND es.exam_datetime > NOW()
+                                  AND es.status = @scheduledStatus
+                                GROUP BY es.id
+                                HAVING COUNT(ee.student_id) < es.max_students
+                                ORDER BY es.exam_datetime";
         AddParameter(command, "@language", language);
         AddParameter(command, "@level", level);
         AddParameter(command, "@acceptedStatus", (int)ExamEnrollmentStatus.Accepted);
@@ -114,7 +72,8 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"INSERT INTO exam_enrollments (student_id, exam_id, status) VALUES (@studentId, @examId, @status)";
+        command.CommandText = @"INSERT INTO exam_enrollments (student_id, exam_id, status)
+                                VALUES (@studentId, @examId, @status)";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@examId", examId);
         AddParameter(command, "@status", (int)ExamEnrollmentStatus.Accepted);
@@ -130,9 +89,10 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         AddParameter(command, "@status", (int)ExamEnrollmentStatus.Accepted);
         int enrolledCount = Convert.ToInt32(command.ExecuteScalar());
 
-        command.CommandText = "SELECT max_students FROM exam_sessions WHERE id = @examId";
-        AddParameter(command, "@examId", examId);
-        int maxStudents = Convert.ToInt32(command.ExecuteScalar());
+        using IDbCommand maxCommand = connection.CreateCommand();
+        maxCommand.CommandText = "SELECT max_students FROM exam_sessions WHERE id = @examId";
+        AddParameter(maxCommand, "@examId", examId);
+        int maxStudents = Convert.ToInt32(maxCommand.ExecuteScalar());
         return enrolledCount >= maxStudents;
     }
 
@@ -140,16 +100,22 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText =
-            @"SELECT es.exam_datetime FROM exam_sessions es JOIN exam_enrollments ee ON es.id = ee.exam_id
-            WHERE ee.student_id = @studentId AND ee.exam_id = @examId and ee.status = @acceptedStatus";
+        command.CommandText = @"SELECT es.exam_datetime
+                                FROM exam_sessions es
+                                JOIN exam_enrollments ee ON es.id = ee.exam_id
+                                WHERE ee.student_id = @studentId
+                                  AND ee.exam_id = @examId
+                                  AND ee.status = @acceptedStatus";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@examId", examId);
         AddParameter(command, "@acceptedStatus", (int)ExamEnrollmentStatus.Accepted);
 
         object? result = command.ExecuteScalar();
         if (result == null || result == DBNull.Value)
+        {
             return false;
+        }
+
         DateTime examDateTime = Convert.ToDateTime(result);
         return examDateTime.AddDays(-2) > DateTime.Now;
     }
@@ -171,21 +137,15 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         command.CommandText = @"SELECT student_id, exam_id, status,
                                        reading_exam_points, writing_exam_points,
                                        listening_exam_points, oral_exam_points
-                                FROM exam_enrollments WHERE student_id = @studentId";
+                                FROM exam_enrollments
+                                WHERE student_id = @studentId";
         AddParameter(command, "@studentId", studentId);
 
         using IDataReader reader = command.ExecuteReader();
         List<ExamEnrollment> enrollments = new();
         while (reader.Read())
         {
-            enrollments.Add(new ExamEnrollment(
-                studentId: Convert.ToInt64(reader["student_id"]),
-                examId: Convert.ToInt64(reader["exam_id"]),
-                status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]),
-                readingExamPoints: reader["reading_exam_points"] is DBNull ? null : Convert.ToInt32(reader["reading_exam_points"]),
-                writingExamPoints: reader["writing_exam_points"] is DBNull ? null : Convert.ToInt32(reader["writing_exam_points"]),
-                listeningExamPoints: reader["listening_exam_points"] is DBNull ? null : Convert.ToInt32(reader["listening_exam_points"]),
-                oralExamPoints: reader["oral_exam_points"] is DBNull ? null : Convert.ToInt32(reader["oral_exam_points"])));
+            enrollments.Add(MapExamEnrollment(reader));
         }
         return enrollments;
     }
@@ -195,36 +155,55 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"SELECT COUNT(*) FROM exam_enrollments ee JOIN exam_sessions es ON ee.exam_id = es.id
-        WHERE ee.student_id = @studentId AND es.language = @language AND es.language_level = @level AND ee.status = @passedStatus";
+                                WHERE ee.student_id = @studentId
+                                  AND es.language = @language
+                                  AND es.language_level = @level
+                                  AND ee.status = @passedStatus";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@language", language);
         AddParameter(command, "@level", level.ToString());
         AddParameter(command, "@passedStatus", (int)ExamEnrollmentStatus.Passed);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
-    
+
     public bool HasStudentFailedThisExam(long studentId, long examId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM exam_enrollments WHERE student_id = @studentId AND exam_id = @examId AND status = @failedStatus";
+        command.CommandText = @"SELECT COUNT(*) FROM exam_enrollments
+                                WHERE student_id = @studentId
+                                  AND exam_id = @examId
+                                  AND status = @failedStatus";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@examId", examId);
         AddParameter(command, "@failedStatus", (int)ExamEnrollmentStatus.Failed);
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
-    
+
     public int GetGradeForExam(long studentId, long examId)
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT grade FROM exam_enrollments WHERE student_id = @studentId AND exam_id = @examId";
+        command.CommandText = @"SELECT reading_exam_points, writing_exam_points, listening_exam_points, oral_exam_points
+                                FROM exam_enrollments
+                                WHERE student_id = @studentId
+                                  AND exam_id = @examId";
         AddParameter(command, "@studentId", studentId);
         AddParameter(command, "@examId", examId);
-        object? result = command.ExecuteScalar();
-        return result != null ? Convert.ToInt32(result) : 0;
+
+        using IDataReader reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return 0;
+        }
+
+        int reading = reader["reading_exam_points"] is DBNull ? 0 : Convert.ToInt32(reader["reading_exam_points"]);
+        int writing = reader["writing_exam_points"] is DBNull ? 0 : Convert.ToInt32(reader["writing_exam_points"]);
+        int listening = reader["listening_exam_points"] is DBNull ? 0 : Convert.ToInt32(reader["listening_exam_points"]);
+        int oral = reader["oral_exam_points"] is DBNull ? 0 : Convert.ToInt32(reader["oral_exam_points"]);
+        return reading + writing + listening + oral;
     }
-    
+
     public void DeleteStudentExamEnrollments(long studentId)
     {
         using IDbConnection connection = CreateConnection();
@@ -232,5 +211,83 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         command.CommandText = "DELETE FROM exam_enrollments WHERE student_id = @studentId";
         AddParameter(command, "@studentId", studentId);
         command.ExecuteNonQuery();
+    }
+
+    public List<Student> GetStudentsEnrolledInExam(long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT users.*, students.education_level, students.penalty_points, students.is_blocked
+                                FROM users
+                                INNER JOIN students ON users.id = students.id
+                                INNER JOIN exam_enrollments ON users.id = exam_enrollments.student_id
+                                WHERE exam_enrollments.exam_id = @examId
+                                  AND users.is_deleted = false";
+        AddParameter(command, "@examId", examId);
+
+        using IDataReader reader = command.ExecuteReader();
+        List<Student> enrolledStudents = new();
+        while (reader.Read())
+        {
+            enrolledStudents.Add(StudentDbRepository.MapDbRowToStudent(reader));
+        }
+        return enrolledStudents;
+    }
+
+    public List<ExamEnrollment> GetExamEnrollments(long examId)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT ee.student_id, ee.exam_id, ee.status,
+                                       ee.reading_exam_points, ee.writing_exam_points,
+                                       ee.listening_exam_points, ee.oral_exam_points
+                                FROM exam_enrollments ee
+                                INNER JOIN users u ON u.id = ee.student_id
+                                WHERE ee.exam_id = @examId
+                                  AND u.is_deleted = false";
+        AddParameter(command, "@examId", examId);
+
+        using IDataReader reader = command.ExecuteReader();
+        List<ExamEnrollment> enrollments = new();
+        while (reader.Read())
+        {
+            enrollments.Add(MapExamEnrollment(reader));
+        }
+
+        return enrollments;
+    }
+
+    public void UpdateExamEnrollment(ExamEnrollment enrollment)
+    {
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"UPDATE exam_enrollments
+                                SET status = @status,
+                                    reading_exam_points = @readingExamPoints,
+                                    writing_exam_points = @writingExamPoints,
+                                    listening_exam_points = @listeningExamPoints,
+                                    oral_exam_points = @oralExamPoints
+                                WHERE student_id = @studentId
+                                  AND exam_id = @examId";
+        AddParameter(command, "@status", (int)enrollment.Status);
+        AddParameter(command, "@readingExamPoints", enrollment.ReadingExamPoints);
+        AddParameter(command, "@writingExamPoints", enrollment.WritingExamPoints);
+        AddParameter(command, "@listeningExamPoints", enrollment.ListeningExamPoints);
+        AddParameter(command, "@oralExamPoints", enrollment.OralExamPoints);
+        AddParameter(command, "@studentId", enrollment.StudentId);
+        AddParameter(command, "@examId", enrollment.ExamId);
+        command.ExecuteNonQuery();
+    }
+
+    private static ExamEnrollment MapExamEnrollment(IDataRecord reader)
+    {
+        return new ExamEnrollment(
+            studentId: Convert.ToInt64(reader["student_id"]),
+            examId: Convert.ToInt64(reader["exam_id"]),
+            status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]),
+            readingExamPoints: reader["reading_exam_points"] is DBNull ? null : Convert.ToInt32(reader["reading_exam_points"]),
+            writingExamPoints: reader["writing_exam_points"] is DBNull ? null : Convert.ToInt32(reader["writing_exam_points"]),
+            listeningExamPoints: reader["listening_exam_points"] is DBNull ? null : Convert.ToInt32(reader["listening_exam_points"]),
+            oralExamPoints: reader["oral_exam_points"] is DBNull ? null : Convert.ToInt32(reader["oral_exam_points"]));
     }
 }

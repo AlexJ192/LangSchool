@@ -72,6 +72,14 @@
                         Foreground="White"
                         CornerRadius="6"
                         Click="ClassroomCountConfig_Click"/>
+                <Button Content="Obaveštenje o ispitima"
+                        Width="200"
+                        Height="40"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"
+                        Click="ExamSessionNotifierButton_Click"/>
                 <Button Content="Prikaži blokirane učenike"
                         Width="200"
                         Height="40"

@@ -8,13 +8,15 @@ public class StudentService : UserService
     private readonly IStudentRepository _studentRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionDbRepository;
+    private readonly IExamEnrollmentRepository _examEnrollmentRepository;
     private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
 
-    public StudentService(IStudentRepository? studentRepository = null, ICourseRepository? courseRepository = null, IExamSessionDbRepository? examSessionDbRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null)
+    public StudentService(IStudentRepository? studentRepository = null, ICourseRepository? courseRepository = null, IExamSessionDbRepository? examSessionDbRepository = null, IExamEnrollmentRepository? examEnrollmentRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null)
     {
         _studentRepository = studentRepository ?? new StudentDbRepository();
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionDbRepository = examSessionDbRepository ?? new ExamSessionDbRepository();
+        _examEnrollmentRepository = examEnrollmentRepository ?? new ExamEnrollmentDbRepository();
         _courseEnrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
     }
     public long RegisterStudent(Student student)
@@ -52,8 +54,7 @@ public class StudentService : UserService
     public int DeleteStudent(long studentId)
     {
         GetStudentById(studentId);
-        var examEnrollmentRepository = new ExamEnrollmentDbRepository();
-        examEnrollmentRepository.DeleteStudentExamEnrollments(studentId);
+        _examEnrollmentRepository.DeleteStudentExamEnrollments(studentId);
         _courseEnrollmentRepository.DeleteStudentCourseEnrollments(studentId);
         return _studentRepository.Delete(studentId);
 
@@ -89,7 +90,7 @@ public class StudentService : UserService
 
     private bool IsStudentEnrolledInExam(long studentId, long examId)
     {
-        return _courseEnrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
+        return _examEnrollmentRepository.IsStudentEnrolledInExam(studentId, examId);
 
     }
 

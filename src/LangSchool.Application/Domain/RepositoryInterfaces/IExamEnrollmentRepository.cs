@@ -19,4 +19,5 @@ public interface IExamEnrollmentRepository
     bool HasStudentFailedThisExam(long studentId, long examId);
     int GetGradeForExam(long studentId, long examId);
     void DeleteStudentExamEnrollments(long studentId);
+    void UpdateExamEnrollment(ExamEnrollment enrollment);
 }

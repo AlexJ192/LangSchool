@@ -10,7 +10,11 @@ INSERT INTO users (name, surname, gender, birthday, phone_number, email, passwor
 ('Ivana', 'Ivanović', 1, '2001-09-05', '+381-60-1234574', 'ivana@example.com', 'ivana123', 0,false),
 ('Student', 'Test', 0, '2000-01-01', '+381-60-1234576', 'student@example.com', 'student123', 0,false),
 ('Teacher', 'Test', 1, '1995-01-01', '+381-60-1234577', 'teacher@example.com', 'teacher123', 1,false),
-('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2,false);
+('Director', 'Test', 0, '1990-01-01', '+381-60-1234578', 'director@example.com', 'director123', 2,false),
+('Lazar', 'Lazić', 0, '2002-02-12', '+381-60-1234579', 'lazar@example.com', 'lazar123', 0, false),
+('Sara', 'Sarić', 1, '2003-07-19', '+381-60-1234580', 'sara@example.com', 'sara123', 0, false),
+('Filip', 'Filipović', 0, '2001-12-04', '+381-60-1234581', 'filip@example.com', 'filip123', 0, false),
+('Teodora', 'Teodorović', 1, '2002-09-28', '+381-60-1234582', 'teodora@example.com', 'teodora123', 0, false);
 
 -- Seed data for students table (role = 0)
 INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
@@ -19,13 +23,17 @@ INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
     (5, 4, 1, FALSE),
     (6, 3, 1, FALSE),
     (8, 2, 0, FALSE),
-    (9, 1, 3, TRUE);
+    (9, 1, 0, FALSE),
+    (12, 2, 0, FALSE),
+    (13, 3, 0, FALSE),
+    (14, 1, 0, FALSE),
+    (15, 4, 1, FALSE);
 
 -- Seed data for teachers table (role = 1)
-INSERT INTO teachers (id, language, language_level, date_added) VALUES 
-(2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'), 
-(4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'), 
-(7, 'Španski, Nemački', 'A1, A1', '2026-01-01'), 
+INSERT INTO teachers (id, language, language_level, date_added) VALUES
+(2, 'Engleski, Italijanski, Kineski', 'A2, A2, A1', '2026-03-03'),
+(4, 'Nemački, Engleski', 'B1, C1', '2026-02-02'),
+(7, 'Španski, Nemački', 'A1, A1', '2026-01-01'),
 (10, 'Francuski, Ruski', 'B2, B1', '2025-12-12');
 
 -- Seed data for exam_sessions table
@@ -38,8 +46,8 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (7, 'Španski', 'A1', '2026-06-24 09:30:00', 18, 0),
 (10, 'Francuski', 'B2', '2026-06-07 11:00:00', 16, 0),
 (2, 'Italijanski', 'A2', '2026-06-14 14:00:00', 15, 0),
-(4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 2),
-(7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 2),
+(4, 'Engleski', 'C1', '2026-04-01 13:00:00', 12, 3),
+(7, 'Nemački', 'A1', '2026-03-15 08:30:00', 20, 3),
 (10, 'Ruski', 'B1', '2026-04-20 10:30:00', 14, 2),
 (2, 'Kineski', 'A1', '2026-05-03 15:00:00', 10, 4),
 (4, 'Engleski', 'B2', '2026-05-18 16:00:00', 22, 3),
@@ -65,7 +73,7 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 -- Seed data for course_enrollments table
 -- status: 0-Pending, 1-Accepted, 2-Completed, 3-Rejected, 4-Withdrawn, 5-Deleted
 INSERT INTO course_enrollments (student_id, course_id, status, request_date, rejection_reason, is_deleted, grade) VALUES
-(3, 1, 1, '2026-03-01 10:00:00', NULL, FALSE, Null),
+(3, 1, 1, '2026-03-01 10:00:00', NULL, FALSE, NULL),
 (3, 2, 1, '2026-03-01 10:00:00', NULL, FALSE, NULL),
 (3, 3, 4, '2026-03-15 11:00:00', NULL, FALSE, 7),
 (3, 4, 4, '2026-03-15 11:00:00', NULL, FALSE, 6),
@@ -73,16 +81,6 @@ INSERT INTO course_enrollments (student_id, course_id, status, request_date, rej
 (1, 3, 4, '2026-03-15 11:00:00', NULL, FALSE, 8),
 (1, 4, 4, '2026-03-15 11:00:00', NULL, FALSE, 9),
 (1, 10, 4, '2026-03-15 11:00:00', NULL, FALSE, 10);
-
-INSERT INTO exam_enrollments (student_id, exam_id, status, grade) VALUES
-                                                                      (1, 3, 3, 8),
-                                                               (1, 9, 4, 2),
-                                                                      (1, 10, 3, 7),
-                                                               (1, 12, 2, NULL),
-                                                               (3, 3, 3, 10),
-                                                               (3, 10, 4, 1),
-(3, 4, 4, 2);
-
 
 -- Seed data for exam_enrollments table
 INSERT INTO exam_enrollments (
@@ -102,9 +100,24 @@ INSERT INTO exam_enrollments (
 (9, 2, 0, NULL, NULL, NULL, NULL),
 (1, 4, 0, NULL, NULL, NULL, NULL),
 (3, 5, 0, NULL, NULL, NULL, NULL),
-(5, 10, 3, 42, 40, 28, 35),
-(6, 10, 3, 36, 34, 24, 30),
+(5, 10, 0, NULL, NULL, NULL, NULL),
+(6, 10, 2, NULL, NULL, NULL, NULL),
 (8, 10, 1, NULL, NULL, NULL, NULL),
-(9, 10, 4, 18, 22, 14, 17);
+(9, 10, 4, 18, 22, 14, 17),
+(12, 4, 0, NULL, NULL, NULL, NULL),
+(13, 4, 0, NULL, NULL, NULL, NULL),
+(14, 4, 0, NULL, NULL, NULL, NULL),
+(15, 4, 0, NULL, NULL, NULL, NULL),
+(12, 8, 0, NULL, NULL, NULL, NULL),
+(13, 8, 0, NULL, NULL, NULL, NULL),
+(14, 8, 0, NULL, NULL, NULL, NULL),
+(15, 8, 0, NULL, NULL, NULL, NULL),
+(3, 8, 0, NULL, NULL, NULL, NULL),
+(1, 3, 3, 38, 40, 28, 33),
+(1, 9, 4, 12, 16, 10, 11),
+(1, 12, 2, NULL, NULL, NULL, NULL),
+(3, 3, 3, 45, 44, 30, 38),
+(3, 10, 4, 16, 18, 12, 14),
+(3, 4, 4, 19, 20, 15, 13);
 
 INSERT INTO config(classroom_count, monthly_penalty_last_run) VALUES (2, '2026-04-01');

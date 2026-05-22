@@ -19,7 +19,9 @@ public class ExamSessionViewModel : BaseViewModel
     public string Language => _session.Language;
     public string LanguageLevel => _session.LanguageLevel.ToString();
     public string ExamDateTime => _session.ExamDateTime.ToString(DateTimeFormat);
+    public DateTime ExamDateTimeValue => _session.ExamDateTime;
     public int MaxStudents => _session.MaxStudents;
+    public ExamSessionStatus Status => _session.Status;
     public string StatusDisplay => _session.Status switch
     {
         ExamSessionStatus.Scheduled => "Zakazano",
@@ -27,7 +29,18 @@ public class ExamSessionViewModel : BaseViewModel
         ExamSessionStatus.Finished => "Završeno",
         ExamSessionStatus.Graded => "Ocenjeno",
         ExamSessionStatus.Cancelled => "Otkazano",
+        ExamSessionStatus.Confirmed => "Potvrđeno",
         _ => "Neodređeno"
+    };
+    public string StatusColor => _session.Status switch
+    {
+        ExamSessionStatus.Scheduled => "#1E88E5",
+        ExamSessionStatus.Confirmed => "#2E7D32",
+        ExamSessionStatus.Active => "#D81B60",
+        ExamSessionStatus.Finished => "#6D4C41",
+        ExamSessionStatus.Graded => "#455A64",
+        ExamSessionStatus.Cancelled => "#C62828",
+        _ => "#2C3E50"
     };
     public bool ShowActions => _showActions;
     public bool CanSendNotification => _session.Status == ExamSessionStatus.Graded;
