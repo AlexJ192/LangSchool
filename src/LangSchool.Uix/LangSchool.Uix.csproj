@@ -67,6 +67,14 @@
       <DependentUpon>MyExamsEnrollmentWindow.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\ExamSessionOverview.axaml.cs">
+      <DependentUpon>ExamSessionOverview.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\TeacherHomeWindow.axaml.cs">
+      <DependentUpon>TeacherHomeWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>

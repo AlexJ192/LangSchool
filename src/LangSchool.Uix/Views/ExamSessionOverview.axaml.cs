@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -5,9 +6,6 @@ using Avalonia.Layout;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
-using System.Collections.ObjectModel;
-using System.Globalization;
-using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
