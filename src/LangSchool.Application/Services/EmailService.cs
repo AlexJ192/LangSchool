@@ -7,7 +7,7 @@ namespace LangSchool.Application.Services;
 public class EmailService
 {
     private const string SmtpHost = "localhost";
-    private const int SmtpPort = 1025;
+    private const int SmtpPort = 25;
 
     public async Task SendEmailAsync(
         string fromEmail,

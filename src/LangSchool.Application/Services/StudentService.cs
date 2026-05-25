@@ -122,7 +122,7 @@ public class StudentService : UserService
     public void PenalizeStudent(long studentId)
     {
         _studentRepository.IncrementPenaltyPoints(studentId);
-        HasThreeOrMorePenaltyPoints(studentId);
+       _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
     }
     
 }
