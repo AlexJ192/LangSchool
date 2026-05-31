@@ -17,6 +17,7 @@ public partial class LogInForm : Window
     private readonly StudentService _studentService;           
     private readonly CourseEnrollmentService _enrollmentService; 
     private readonly EmailService _emailService;
+    private readonly TopStudentsNotificationService _topStudentsService;
 
     public LogInForm()
     {
@@ -31,6 +32,7 @@ public partial class LogInForm : Window
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
+        _topStudentsService = new TopStudentsNotificationService(new CourseEnrollmentDbRepository(), new CourseDbRepository());
     }
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -51,7 +53,7 @@ public partial class LogInForm : Window
         {
             Role.Student => new StudentHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
             Role.Teacher => new TeacherHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
-            Role.Director => new DirectorHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
+            Role.Director => new DirectorHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository,_topStudentsService),
             _ => throw new InvalidOperationException($"Unknown role: {role}")
         };
         homeWindow.Show();

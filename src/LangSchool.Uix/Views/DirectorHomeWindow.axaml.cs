@@ -16,8 +16,9 @@ public partial class DirectorHomeWindow : HomeWindow
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseEnrollmentService _enrollmentService;
     private readonly EmailService _emailService;
+    private readonly TopStudentsNotificationService _topStudentsService;
     
-    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository) : base(userId)
+    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository,TopStudentsNotificationService topStudentsService) : base(userId)
     {
         InitializeComponent();
         _userId = userId;
@@ -27,6 +28,7 @@ public partial class DirectorHomeWindow : HomeWindow
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
+        _topStudentsService = topStudentsService;
     }
     private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -55,7 +57,8 @@ public partial class DirectorHomeWindow : HomeWindow
     }
     private async void ClassroomCountConfig_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new ClassroomConfigWindow();
+        var viewModel = new ClassroomConfigViewModel(_courseService);
+        var window = new ClassroomConfigWindow(viewModel);
         await window.ShowDialog(this);
     }
     private async void BlockedStudentsButton_Click(object? sender, RoutedEventArgs e)
@@ -65,7 +68,8 @@ public partial class DirectorHomeWindow : HomeWindow
     }
     private async void TopStudentNotificationButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new TopStudentsNotificationWindow();
+        var viewModel = new TopStudentsNotificationViewModel(_topStudentsService);
+        var window = new TopStudentsNotificationWindow(viewModel);
         await window.ShowDialog(this);
     }
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)

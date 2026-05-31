@@ -7,7 +7,7 @@ public class WithdrawalOverviewViewModel : BaseViewModel
 {
     private readonly WithdrawalService _withdrawalService;
     private readonly StudentDbRepository _studentRepository;
-    private readonly CourseDbRepository _courseRepository;
+    private readonly ICourseRepository _courseRepository;
     private readonly long _teacherId;
     
     public WithdrawalOverviewViewModel(WithdrawalService withdrawalService, long teacherId)
