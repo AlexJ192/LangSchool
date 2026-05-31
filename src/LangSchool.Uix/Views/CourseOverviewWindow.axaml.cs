@@ -13,13 +13,14 @@ namespace LangSchool.Uix.Views;
 public partial class CourseOverviewWindow : Window
 {
     private readonly CourseOverviewViewModel _viewModel;
-    private readonly bool _isStudent;
-    private readonly bool _isDirector;
-    private readonly long _userId;
-    private readonly ICourseService _courseService;
-    private readonly ITeacherService _teacherService;
-    private readonly ICourseEnrollmentRepository _enrollmentRepository;
-   public CourseOverviewWindow(long userId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository, bool isStudent = false, bool isDirector = false)
+    public CourseOverviewWindow(CourseOverviewViewModel viewModel)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = _viewModel;
+        this.Opened += async (_, _) => await LoadCourses();
+    }
+   /*public CourseOverviewWindow(long userId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository, bool isStudent = false, bool isDirector = false)
     {
         InitializeComponent();
         _isStudent = isStudent;
@@ -32,17 +33,14 @@ public partial class CourseOverviewWindow : Window
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
 
-    }
-    private async void OnWindowOpened(object? sender, EventArgs e)
-    {
-        await LoadCourses();
-    }
-
+    }*/
+    private async void OnWindowOpened(object? sender, EventArgs e)=>await LoadCourses();
+    
     private async Task LoadCourses()
     {
         await _viewModel.LoadCourses();
         ClearSelection();
-        if (_isStudent) DisableButtons();
+        if (_viewModel.IsStudentMode) DisableButtons();
     }
     private void ClearSelection()
     {
@@ -58,22 +56,24 @@ public partial class CourseOverviewWindow : Window
         bool canUpdate = _viewModel.SelectedCourse?.CanBeUpdated ?? false;
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
-        DeleteCourseButton.IsEnabled = _viewModel.SelectedCourse != null;
+        DeleteCourseButton.IsEnabled = true; //_viewModel.SelectedCourse != null;
         CourseDetailsButton.IsEnabled = true;
-        if (_isDirector && _viewModel.SelectedCourse != null) AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
+        if (_viewModel.IsDirectorMode && _viewModel.SelectedCourse != null) AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
     }
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = new CourseFormWindow(_courseService,_teacherService,_userId, existingCourse: null, isDirectorMode: _isDirector);
+        var formViewModel = new CourseFormViewModel(_viewModel.GetCourseService(), _viewModel.GetTeacherService(), _viewModel.GetUserId(), null, _viewModel.IsDirectorMode);
+        var dialog = new CourseFormWindow(formViewModel);
         await dialog.ShowDialog(this);
         await LoadCourses();
     }
     private async void UpdateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.SelectedCourse == null) return;
-        var courseDto = _courseService.GetCourseById(_viewModel.SelectedCourse.Id);
+        var courseDto = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
         if (courseDto == null) return;
-        var dialog = new CourseFormWindow(_courseService,_teacherService,_userId, existingCourse: courseDto);
+        var formViewModel = new CourseFormViewModel(_viewModel.GetCourseService(), _viewModel.GetTeacherService(), _viewModel.GetUserId(), courseDto, false);
+        var dialog = new CourseFormWindow(formViewModel);
         await dialog.ShowDialog(this);
         await LoadCourses();
     }
@@ -151,29 +151,30 @@ public partial class CourseOverviewWindow : Window
             var course = _viewModel.Courses.FirstOrDefault(c => c.Id == courseId);
             if (course == null) return;
             var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentDbRepository());
-            var dialog = new CourseWithdrawalRequestsWindow(withdrawalService, _userId, courseId, $"{course.Language} {course.LanguageLevel}");
+            var dialog = new CourseWithdrawalRequestsWindow(withdrawalService, _viewModel.GetUserId(), courseId, $"{course.Language} {course.LanguageLevel}");
             await dialog.ShowDialog(this);
         }
     }
     private void CourseDetailsButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.SelectedCourse == null) return;
-        var courseDto = _courseService.GetCourseById(_viewModel.SelectedCourse.Id);
+        var courseDto = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
         if (courseDto == null) return;
-        this.Close();
-        var courseDetailsWindow = new CourseDetailsWindow(courseDto, _userId);
+        var detailsViewModel = new CourseDetailsViewModel(_viewModel.GetCourseService(), _viewModel.GetStudentService(), _viewModel.GetEnrollmentService(), _viewModel.GetEmailService(), courseDto, _viewModel.GetUserId());
+        var courseDetailsWindow = new CourseDetailsWindow(detailsViewModel);
         courseDetailsWindow.Show();
+        this.Close();
     }
     private async void AssignTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.SelectedCourse == null) return;
         if (_viewModel.SelectedCourse.HasTeacher) return;
-        var course = _courseService.GetCourseById(_viewModel.SelectedCourse.Id);
+        var course = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
         if (course == null) return;
-        var bestTeacher = _teacherService.GetTeachersByLanguageAndLevel(course.Language, course.LanguageLevel, course.ClassDays,course.StartDate, course.DurationInWeeks).FirstOrDefault();
+        var bestTeacher = _viewModel.GetTeacherService().GetTeachersByLanguageAndLevel(course.Language, course.LanguageLevel, course.ClassDays,course.StartDate, course.DurationInWeeks).FirstOrDefault();
         if (bestTeacher != null)
         {
-            _courseService.ReplaceTeacher(course.Id, bestTeacher.Id);
+            _viewModel.GetCourseService().ReplaceTeacher(course.Id, bestTeacher.Id);
             await LoadCourses();
             UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen kursu.", isError: false);
         }

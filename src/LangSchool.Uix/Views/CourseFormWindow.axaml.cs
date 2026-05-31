@@ -14,10 +14,27 @@ namespace LangSchool.Uix.Views;
 public partial class CourseFormWindow : Window
 {
     private readonly CourseFormViewModel _viewModel;
-    private readonly bool _isDirectorMode;
-    private readonly ITeacherService _teacherService;
-    private readonly ICourseService _courseService;
-    public CourseFormWindow(ICourseService courseService,ITeacherService teacherService,long teacherId, CourseDisplayDto? existingCourse=null, bool isDirectorMode = false)
+  
+    public CourseFormWindow(CourseFormViewModel viewModel)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = _viewModel;
+        Title = _viewModel.Title;
+        MaxStudentsPanel.IsVisible = !_viewModel.IsOnline;
+        if (_viewModel.IsEditMode)
+        {
+            LanguageTextBox.Text = _viewModel.Language;
+            LanguageLevelComboBox.SelectedIndex = (int)_viewModel.SelectedLevel;
+            DurationInWeeksInput.Value = _viewModel.DurationInWeeks;
+            StartDatePicker.SelectedDate = _viewModel.StartDate;
+            SetClassDaysCheckBoxes(_viewModel.SelectedDays);
+            if (_viewModel.IsOnline) OnlineRadioButton.IsChecked = true;
+            else InPersonRadioButton.IsChecked = true;
+            if (_viewModel.MaxStudents.HasValue) MaxStudentsInput.Value = _viewModel.MaxStudents.Value;
+        }
+    }
+    /*public CourseFormWindow(ICourseService courseService,ITeacherService teacherService,long teacherId, CourseDisplayDto? existingCourse=null, bool isDirectorMode = false)
     {
         InitializeComponent();
         _isDirectorMode = isDirectorMode;
@@ -38,7 +55,7 @@ public partial class CourseFormWindow : Window
             else InPersonRadioButton.IsChecked = true;
             if (_viewModel.MaxStudents.HasValue) MaxStudentsInput.Value = _viewModel.MaxStudents.Value;
         }
-    }
+    }*/
     private void SetClassDaysCheckBoxes(ClassDays days)
     {
         MondayCheckBox.IsChecked = days.HasFlag(ClassDays.Monday);
@@ -76,9 +93,9 @@ public partial class CourseFormWindow : Window
             _viewModel.MaxStudents = (int)(MaxStudentsInput.Value ?? 0);
            
         }
-        if (_isDirectorMode)
+        if (_viewModel.IsDirectorMode)
         {
-            var qualifiedTeachers = _teacherService.GetTeachersByLanguageAndLevel(_viewModel.Language, _viewModel.SelectedLevel, _viewModel.SelectedDays, DateOnly.FromDateTime(_viewModel.StartDate!.Value),  _viewModel.DurationInWeeks);
+            var qualifiedTeachers = _viewModel.TeacherService.GetTeachersByLanguageAndLevel(_viewModel.Language, _viewModel.SelectedLevel, _viewModel.SelectedDays, DateOnly.FromDateTime(_viewModel.StartDate!.Value),  _viewModel.DurationInWeeks);
             if (qualifiedTeachers.Any())
             {
                 var bestTeacher = qualifiedTeachers.First();

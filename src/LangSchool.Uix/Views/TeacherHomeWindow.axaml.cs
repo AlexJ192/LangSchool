@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
@@ -13,12 +14,18 @@ public partial class TeacherHomeWindow : Window
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
-    public TeacherHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository)
+    private readonly StudentService _studentService;
+    private readonly EmailService _emailService;
+    private readonly CourseEnrollmentService _enrollmentService;
+    public TeacherHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository)
     {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
         _teacherService = teacherService;
+        _studentService = studentService;
+        _enrollmentService = enrollmentService;
+        _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
         DataContext = new TeacherHomeWindowViewModel(_userId);
         UpdateActiveSessionsHeaderVisibility();
@@ -30,7 +37,8 @@ public partial class TeacherHomeWindow : Window
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_userId,_courseService, _teacherService, _enrollmentRepository, isStudent: false, isDirector: false);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _userId, false, false);
+        var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }
     private async void ConfirmExamButton_Click(object? sender, RoutedEventArgs e)
@@ -119,7 +127,8 @@ public partial class TeacherHomeWindow : Window
     }
     private void ClosingCoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var closingCoursesWindow = new CourseClosingWindow(_userId,_courseService, _teacherService, _enrollmentRepository);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _userId, false, false);
+        var closingCoursesWindow = new CourseClosingWindow(viewModel);
         closingCoursesWindow.Show();
     }
     private void UpdateActiveSessionsHeaderVisibility()

@@ -14,6 +14,9 @@ public partial class LogInForm : Window
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
+    private readonly StudentService _studentService;           
+    private readonly CourseEnrollmentService _enrollmentService; 
+    private readonly EmailService _emailService;
 
     public LogInForm()
     {
@@ -21,6 +24,9 @@ public partial class LogInForm : Window
         _enrollmentRepository = new CourseEnrollmentDbRepository();
         _courseService = new CourseService();
         _teacherService = new TeacherService(new TeacherDbRepository());
+        _studentService = new StudentService();                   
+        _enrollmentService = new CourseEnrollmentService();        
+        _emailService = new EmailService();  
         _viewModel = new LoginViewModel(new UserDbRepository());
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
@@ -43,9 +49,9 @@ public partial class LogInForm : Window
         }
         Window homeWindow = role switch
         {
-            Role.Student => new StudentHomeWindow(userId,_courseService, _teacherService,_enrollmentRepository),
-            Role.Teacher => new TeacherHomeWindow(userId,_courseService, _teacherService,_enrollmentRepository),
-            Role.Director => new DirectorHomeWindow(userId,_courseService, _teacherService,_enrollmentRepository),
+            Role.Student => new StudentHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
+            Role.Teacher => new TeacherHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
+            Role.Director => new DirectorHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
             _ => throw new InvalidOperationException($"Unknown role: {role}")
         };
         homeWindow.Show();

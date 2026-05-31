@@ -13,6 +13,9 @@ public partial class ProfileWindow : Window
     private readonly ProfileViewModel _viewModel;
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
+    private readonly StudentService _studentService;
+    private readonly EmailService _emailService;
+    private readonly CourseEnrollmentService _enrollmentService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
 
     public ProfileWindow(long studentId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository, StudentService? studentService = null)
@@ -74,7 +77,7 @@ public partial class ProfileWindow : Window
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)
     {
-        new StudentHomeWindow(_viewModel.StudentId, _courseService, _teacherService, _enrollmentRepository).Show();
+        new StudentHomeWindow(_viewModel.StudentId, _courseService, _teacherService,_studentService,_enrollmentService,_emailService, _enrollmentRepository).Show();
         Close();
     }
     private void LogoutButton_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
@@ -85,7 +88,8 @@ public partial class ProfileWindow : Window
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_viewModel.StudentId, _courseService, _teacherService, _enrollmentRepository, isStudent: true, isDirector: false);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _viewModel.StudentId, true, false);
+        var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }
     private async void ExamButton_Click(object? sender, RoutedEventArgs e)

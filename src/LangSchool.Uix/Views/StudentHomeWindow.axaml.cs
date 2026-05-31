@@ -18,17 +18,27 @@ public partial class StudentHomeWindow : Window
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
     private readonly TeacherRatingService _ratingService;
+    private readonly EmailService _emailService;
+    private readonly CourseEnrollmentService  _enrollmentService;
+    private readonly StudentService _studentService;
     private readonly CourseRecommendationService _recommendationService;
     private ObservableCollection<CourseViewModel> _completedCourses;
-    public StudentHomeWindow(long userId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository)
+    public StudentHomeWindow( long userId,
+        ICourseService courseService,
+        ITeacherService teacherService,
+        StudentService studentService,
+        CourseEnrollmentService enrollmentService,
+        EmailService emailService,
+        ICourseEnrollmentRepository enrollmentRepository)
     {
         InitializeComponent();
         _userId = userId;
+        _courseService = courseService;
         _teacherService = teacherService;
-        _enrollmentRepository = new CourseEnrollmentDbRepository();
-        _courseService = new CourseService(new CourseDbRepository());
-        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentDbRepository());
-        _recommendationService = new CourseRecommendationService(new CourseDbRepository());
+        _studentService = studentService;
+        _enrollmentService = enrollmentService;
+        _emailService = emailService;
+        _enrollmentRepository = enrollmentRepository;
         LoadCourses();
     }
     private void LoadCourses()
@@ -93,7 +103,8 @@ public partial class StudentHomeWindow : Window
     }
     private void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_userId, _courseService, _teacherService, _enrollmentRepository, isStudent: true, isDirector: false);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _userId, true, false);
+        var window = new CourseOverviewWindow(viewModel);
         window.Show();
     }
     private async void ExamButton_Click(object? sender, RoutedEventArgs e)
@@ -103,7 +114,7 @@ public partial class StudentHomeWindow : Window
     }
     private void ProfileButton_Click(object? sender, RoutedEventArgs e)
     {
-        var profileWindow = new ProfileWindow(_userId,_courseService, _teacherService, _enrollmentRepository);
+        var profileWindow = new ProfileWindow(_userId, _courseService, _teacherService, _enrollmentRepository);
         profileWindow.Show();
     }
     private void LogoutButton_Click(object? sender, RoutedEventArgs e)

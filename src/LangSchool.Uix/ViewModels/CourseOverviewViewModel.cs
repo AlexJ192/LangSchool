@@ -12,6 +12,9 @@ public class CourseOverviewViewModel:BaseViewModel
     private readonly ICourseService _courseService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly ITeacherService _teacherService;
+    private readonly StudentService _studentService;
+    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly EmailService _emailService;
     private readonly long  _userId;
     private readonly bool _isStudent;
     private readonly bool _isDirector;
@@ -31,11 +34,22 @@ public class CourseOverviewViewModel:BaseViewModel
     public string Message { get; private set; } = string.Empty;
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public bool IsError { get; private set; }
+    public ICourseService GetCourseService() => _courseService;
+    public ITeacherService GetTeacherService() => _teacherService;
+    public long GetUserId() => _userId;
+    public CourseDisplayDto? GetCourseById(long id) => _courseService.GetCourseById(id);
     public event Action? CoursesChanged;
-   public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService,ICourseEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false, bool isDirector = false)
+    public StudentService GetStudentService() => _studentService;  
+    public CourseEnrollmentService GetEnrollmentService() => _enrollmentService;  
+    public EmailService GetEmailService() => _emailService; 
+    public CourseOverviewViewModel(){}
+   public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService,StudentService studentService,CourseEnrollmentService enrollmentService,EmailService emailService,ICourseEnrollmentRepository enrollmentRepository, long userId, bool isStudent = false, bool isDirector = false)
     {
         _courseService = courseService;
         _teacherService = teacherService;
+        _studentService = studentService;
+        _enrollmentService = enrollmentService;
+        _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
         _userId = userId;
         _isStudent = isStudent;

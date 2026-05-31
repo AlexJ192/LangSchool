@@ -25,6 +25,8 @@ public class CourseFormViewModel : BaseViewModel
     public bool IsOnline { get; set; } = true;
     public int? MaxStudents { get; set; }
     public bool IsEditMode => _existingCourse != null;
+    public ITeacherService TeacherService => _teacherService;
+    public bool IsDirectorMode => _isDirectorMode;
     public string Title => IsEditMode ? "Izmena kursa" : "Novi kurs";
     public bool ShowMaxStudents => !IsOnline;
     public string ErrorMessage { get; private set; } = string.Empty;

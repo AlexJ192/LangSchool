@@ -12,43 +12,30 @@ namespace LangSchool.Uix.Views;
 
 public partial class CourseDetailsWindow : Window
 {
-    private readonly CourseEnrollmentService _enrollmentService;
-    private readonly CourseService _courseService;
-    private readonly StudentService _studentService;
-    private StudentViewModel? _selectedStudent;
-    private readonly CourseDisplayDto _course;
-    private readonly bool _canBeUpdated;
-    private readonly EmailService _emailService;
-    private readonly long _teacherId;
-
-    public CourseDetailsWindow(CourseDisplayDto course, long teacherId, EmailService? emailService = null, StudentService? studentService = null, CourseService? courseService = null)
+    private readonly CourseDetailsViewModel _viewModel;
+    public CourseDetailsWindow(CourseDetailsViewModel viewModel)
     {
-        _course = course;
-        _enrollmentService = new CourseEnrollmentService();
-        _studentService = studentService ?? new StudentService();
-        _courseService = courseService ?? new CourseService();
-        _canBeUpdated = _course.CanBeUpdated;
-        _emailService = emailService ?? new EmailService();
-        _teacherId = teacherId;
-        _studentService = studentService ?? new StudentService();
         InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = viewModel;
+        this.Opened += OnWindowOpened;
     }
+
     private void OnWindowOpened(object? sender, EventArgs e)
     {
-        LanguageBlock.Text = _course.Language;
-        LanguageLevelBlock.Text = _course.LanguageLevel.ToString();
-        StartDateBlock.Text = _course.StartDate.ToString();
-        DurationBlock.Text = _course.DurationInWeeks.ToString();
-        WayOfTeachingBlock.Text = _course.IsOnline ? "Online" : "Uzivo";
-        LoadStudents();
-        AceptEnrollmentButton.IsVisible = _canBeUpdated;
-        RejectEnrollmentButton.IsVisible = _canBeUpdated;
-        AceptEnrollmentButton.IsEnabled = !_canBeUpdated;
-        RejectEnrollmentButton.IsEnabled = !_canBeUpdated;
-        PenalizeButton.IsVisible = (_course.Status != CourseStatus.Finished);
-        PenalizeButton.IsEnabled = (_course.Status != CourseStatus.Finished);
+         _viewModel.LoadStudents();
+        LanguageBlock.Text = _viewModel.Course.Language;
+        LanguageLevelBlock.Text = _viewModel.Course.LanguageLevel.ToString();
+        StartDateBlock.Text = _viewModel.Course.StartDate.ToString();
+        DurationBlock.Text = _viewModel.Course.DurationInWeeks.ToString();
+        WayOfTeachingBlock.Text = _viewModel.Course.IsOnline ? "Online" : "Uzivo";
+        AceptEnrollmentButton.IsVisible =_viewModel.CanBeUpdated;
+        RejectEnrollmentButton.IsVisible = _viewModel.CanBeUpdated;
+        AceptEnrollmentButton.IsEnabled = !_viewModel.CanBeUpdated;
+        RejectEnrollmentButton.IsEnabled = !_viewModel.CanBeUpdated;
+        PenalizeButton.IsVisible = _viewModel.CanPenalize;
     }
-    private void LoadStudents()
+    /*private void LoadStudents()
     {
         try
         {
@@ -81,60 +68,29 @@ public partial class CourseDetailsWindow : Window
                 level++;
             }
         }
-    }
+    }*/
     private async void PenalizeButton_Click(object? sender, RoutedEventArgs e)
     {
-        try
-        {
-            var result = await InputDialog.ShowAsync(this, "Dodavanje penalnog boda", "Razlog");
-            if (result != null)
-            {
-                _emailService.SendPenalizedMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
-                _studentService.PenalizeStudent(_selectedStudent.Id);
-            }
-            LoadStudents();
-        }
-        catch (Exception exception)
-        {
-            ErrorDialog.ShowError(this, exception.Message);
-        }
+        if (_viewModel.SelectedStudent == null) return;
+        var result = await InputDialog.ShowAsync(this, "Dodavanje penalnog boda", "Razlog");
+        if (!string.IsNullOrWhiteSpace(result))  _viewModel.PenalizeStudent(_viewModel.SelectedStudent.StudentId, result);
     }
     private async void RejectButton_Click(object? sender, RoutedEventArgs e)
     {
-        try
-        {
-            var result = await InputDialog.ShowAsync(this, "Reject Reservation", "Reason");
-            if (result != null)
-            {
-                _emailService.SendDeclinedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
-                _courseService.RejectStudentFromCourse(_teacherId, _selectedStudent.Id, _course.Id, result);
-            }
-            LoadStudents();
-        }
-        catch (Exception exception)
-        {
-            ErrorDialog.ShowError(this, exception.Message);
-        }
+        if (_viewModel.SelectedStudent == null) return;
+        var result = await InputDialog.ShowAsync(this, "Odbijanje prijave", "Razlog odbijanja");
+        if (!string.IsNullOrWhiteSpace(result))  _viewModel.RejectStudent(_viewModel.SelectedStudent.StudentId, result);
+        
     }
     private async void AceptEnrollmentButton_Click(object? sender, RoutedEventArgs e)
     {
-        try
-        {
-            if (await ConformationDialog.ShowAsync(this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))
-            {
-                await _emailService.SendAcceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
-                _courseService.AcceptStudentToCourse(_teacherId, _selectedStudent.Id, _course.Id);
-            }
-            LoadStudents();
-        }
-        catch (Exception exception)
-        {
-            ErrorDialog.ShowError(this, exception.Message);
-        }
+        if (_viewModel.SelectedStudent == null) return;
+        if (await ConformationDialog.ShowAsync(this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))  _viewModel.AcceptStudent(_viewModel.SelectedStudent.StudentId);
+        //LoadStudents();
     }
     private void HandleStudentSelection(object? sender, SelectionChangedEventArgs e)
     {
-        _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
+        _viewModel.SelectedStudent = StudentsDataGrid.SelectedItem as  CourseEnrollmentViewModel;
         AceptEnrollmentButton.IsEnabled = true;
         RejectEnrollmentButton.IsEnabled = true;
         PenalizeButton.IsEnabled = true;

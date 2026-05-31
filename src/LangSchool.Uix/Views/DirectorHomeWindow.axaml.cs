@@ -1,7 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
@@ -10,13 +12,20 @@ public partial class DirectorHomeWindow : HomeWindow
     private long _userId;
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
+    private readonly StudentService _studentService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
-    public DirectorHomeWindow(long userId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository) : base(userId)
+    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly EmailService _emailService;
+    
+    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository) : base(userId)
     {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
         _teacherService = teacherService;
+        _studentService = studentService;
+        _enrollmentService = enrollmentService;
+        _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
     }
     private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e)
@@ -61,7 +70,8 @@ public partial class DirectorHomeWindow : HomeWindow
     }
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_userId,  _courseService, _teacherService, _enrollmentRepository, isStudent: false, isDirector: true);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _userId, false, true);
+        var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }
     private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e)

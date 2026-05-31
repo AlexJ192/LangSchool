@@ -13,13 +13,12 @@ namespace LangSchool.Uix.Views;
 public partial class CourseClosingWindow : Window
 {
     private readonly CourseOverviewViewModel _viewModel;
-    private readonly long _userId;
-    public CourseClosingWindow(long userId, ICourseService courseService,ITeacherService teacherService,ICourseEnrollmentRepository enrollmentRepository,bool isStudent = false)
+    
+    public CourseClosingWindow(CourseOverviewViewModel viewModel)
     {
         InitializeComponent();
-        _viewModel = new CourseOverviewViewModel(courseService, teacherService,enrollmentRepository, userId, isStudent);
-        DataContext = _viewModel;
-        this.Opened += async (_, _) => await LoadCourses();
+        _viewModel = viewModel;  
+        DataContext = viewModel;
     }
     private async void OnWindowOpened(object? sender, EventArgs e)
     {
@@ -42,7 +41,9 @@ public partial class CourseClosingWindow : Window
     }
     private void CloseCourseButton_Click(object? sender, RoutedEventArgs e)
     {
-        var courseClosingForm = new GradingStudentsWindow(_viewModel.SelectedCourse, _userId);
-        courseClosingForm.Show();
+        if (_viewModel.SelectedCourse == null) return;
+        var closingViewModel = new CourseClosingViewModel(_viewModel.GetCourseService(), _viewModel.SelectedCourse.Id);
+        var closingForm = new CourseClosingForm(closingViewModel);
+        closingForm.Show();
     }
 }
