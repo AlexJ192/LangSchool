@@ -16,6 +16,7 @@ public class ExamSessionService
     {
         _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _courseService = courseService ?? new CourseService(new CourseDbRepository());
+        _validator = new CourseValidator(new CourseDbRepository(), _sessionRepository);
     }
 
     public List<ExamSession> GetAvailableSessions()
