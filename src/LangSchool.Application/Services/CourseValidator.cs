@@ -193,7 +193,7 @@ public class CourseValidator
         return teacherIndex >= requiredIndex;
     }
 
-    private static ClassDays MapDayToClassDay(DayOfWeek dayOfWeek) => dayOfWeek switch
+    internal static ClassDays MapDayToClassDay(DayOfWeek dayOfWeek) => dayOfWeek switch
     {
         DayOfWeek.Monday => ClassDays.Monday,
         DayOfWeek.Tuesday => ClassDays.Tuesday,
