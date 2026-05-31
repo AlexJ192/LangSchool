@@ -20,20 +20,6 @@ public partial class CourseOverviewWindow : Window
         DataContext = _viewModel;
         this.Opened += async (_, _) => await LoadCourses();
     }
-   /*public CourseOverviewWindow(long userId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository, bool isStudent = false, bool isDirector = false)
-    {
-        InitializeComponent();
-        _isStudent = isStudent;
-        _isDirector = isDirector;
-        _userId = userId;
-        _courseService = courseService;
-        _teacherService = teacherService;
-        _enrollmentRepository = enrollmentRepository;
-        _viewModel = new CourseOverviewViewModel(courseService, teacherService, enrollmentRepository, userId, isStudent, isDirector);
-        DataContext = _viewModel;
-        this.Opened += async (_, _) => await LoadCourses();
-
-    }*/
     private async void OnWindowOpened(object? sender, EventArgs e)=>await LoadCourses();
     
     private async Task LoadCourses()
@@ -56,7 +42,7 @@ public partial class CourseOverviewWindow : Window
         bool canUpdate = _viewModel.SelectedCourse?.CanBeUpdated ?? false;
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
-        DeleteCourseButton.IsEnabled = true; //_viewModel.SelectedCourse != null;
+        DeleteCourseButton.IsEnabled = true; 
         CourseDetailsButton.IsEnabled = true;
         if (_viewModel.IsDirectorMode && _viewModel.SelectedCourse != null) AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
     }

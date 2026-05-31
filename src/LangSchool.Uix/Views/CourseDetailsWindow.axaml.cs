@@ -86,7 +86,6 @@ public partial class CourseDetailsWindow : Window
     {
         if (_viewModel.SelectedStudent == null) return;
         if (await ConformationDialog.ShowAsync(this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))  _viewModel.AcceptStudent(_viewModel.SelectedStudent.StudentId);
-        //LoadStudents();
     }
     private void HandleStudentSelection(object? sender, SelectionChangedEventArgs e)
     {
