@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -9,16 +11,21 @@ namespace LangSchool.Uix.Views;
 public partial class LogInForm : Window
 {
     private readonly LoginViewModel _viewModel;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseService _courseService;
+    private readonly ITeacherService _teacherService;
 
     public LogInForm()
     {
         InitializeComponent();
+        _enrollmentRepository = new CourseEnrollmentDbRepository();
+        _courseService = new CourseService();
+        _teacherService = new TeacherService(new TeacherDbRepository());
         _viewModel = new LoginViewModel(new UserDbRepository());
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
     }
-
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
         _viewModel.Email = EmailTextBox.Text ?? "";
@@ -36,9 +43,9 @@ public partial class LogInForm : Window
         }
         Window homeWindow = role switch
         {
-            Role.Student => new StudentHomeWindow(userId),
-            Role.Teacher => new TeacherHomeWindow(userId),
-            Role.Director => new DirectorHomeWindow(userId),
+            Role.Student => new StudentHomeWindow(userId,_courseService, _teacherService,_enrollmentRepository),
+            Role.Teacher => new TeacherHomeWindow(userId,_courseService, _teacherService,_enrollmentRepository),
+            Role.Director => new DirectorHomeWindow(userId,_courseService, _teacherService,_enrollmentRepository),
             _ => throw new InvalidOperationException($"Unknown role: {role}")
         };
         homeWindow.Show();

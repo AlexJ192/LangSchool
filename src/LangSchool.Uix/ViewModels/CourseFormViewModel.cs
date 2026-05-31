@@ -1,20 +1,22 @@
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Uix.ViewModels;
 
 public class CourseFormViewModel : BaseViewModel
 {
-    private readonly CourseService _courseService;
+    private readonly ICourseService _courseService;
+    private readonly ITeacherService _teacherService;
     private long _teacherId;
-    private readonly Course? _existingCourse;
+    private readonly CourseDisplayDto? _existingCourse;
     private readonly bool _isDirectorMode;
     public long TeacherId 
     {
         get => _teacherId;
         set => _teacherId = value;
     }
-    
     public string Language { get; set; } = string.Empty;
     public LanguageLevel SelectedLevel { get; set; } = LanguageLevel.A1;
     public int DurationInWeeks { get; set; } = 4;
@@ -22,27 +24,20 @@ public class CourseFormViewModel : BaseViewModel
     public ClassDays SelectedDays { get; set; } = ClassDays.None;
     public bool IsOnline { get; set; } = true;
     public int? MaxStudents { get; set; }
-    
     public bool IsEditMode => _existingCourse != null;
     public string Title => IsEditMode ? "Izmena kursa" : "Novi kurs";
     public bool ShowMaxStudents => !IsOnline;
-    
     public string ErrorMessage { get; private set; } = string.Empty;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
-   
-    public CourseFormViewModel(CourseService courseService, long teacherId, Course? existingCourse = null, bool isDirectorMode = false)
+    public CourseFormViewModel(ICourseService courseService,ITeacherService teacherService, long teacherId, CourseDisplayDto? existingCourse = null, bool isDirectorMode = false)
     {
         _courseService = courseService;
+        _teacherService = teacherService;
         _teacherId = teacherId;
         _existingCourse = existingCourse;
         _isDirectorMode = isDirectorMode;
-        
-        if (existingCourse != null)
-        {
-            LoadCourseData();
-        }
+        if (existingCourse != null) LoadCourseData();
     }
-    
     private void LoadCourseData()
     {
         Language = _existingCourse!.Language;
@@ -52,8 +47,8 @@ public class CourseFormViewModel : BaseViewModel
         SelectedDays = _existingCourse.ClassDays;
         IsOnline = _existingCourse.IsOnline;
         MaxStudents = _existingCourse.MaxStudents;
+        TeacherId = _existingCourse.TeacherId;
     }
-    
     public bool CanSave()
     {
         if (string.IsNullOrWhiteSpace(Language)) return false;
@@ -62,32 +57,26 @@ public class CourseFormViewModel : BaseViewModel
         if (!IsOnline && (MaxStudents == null || MaxStudents <= 0)) return false;
         return true;
     }
-    
     public bool Save()
     {
         ErrorMessage = string.Empty;
-        
         if (!CanSave())
         {
             ErrorMessage = "Molimo popunite sva obavezna polja.";
             return false;
         }
-        
         try
         {
             var startDate = DateOnly.FromDateTime(StartDate!.Value);
-            
+            long teacherid = TeacherId;
+            var inputDto = new CourseInputDto { TeacherId = teacherid, Language = Language, LanguageLevel = SelectedLevel, DurationInWeeks = DurationInWeeks, ClassDays = SelectedDays, StartDate = startDate, IsOnline = IsOnline, MaxStudents = MaxStudents, CreatedByDirector = _isDirectorMode, Id = _existingCourse?.Id };
             if (_existingCourse == null)
             {
-                _courseService.CreateCourse(
-                    _teacherId, Language, SelectedLevel, DurationInWeeks,
-                    SelectedDays, startDate, IsOnline, MaxStudents, _isDirectorMode);
+               _courseService.CreateCourse(inputDto);
             }
             else
             {
-                _courseService.UpdateCourse(
-                    _existingCourse.Id, _teacherId, Language, SelectedLevel, DurationInWeeks,
-                    SelectedDays, startDate, IsOnline, MaxStudents);
+                _courseService.UpdateCourse(inputDto);
             }
             return true;
         }

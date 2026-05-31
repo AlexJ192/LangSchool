@@ -5,12 +5,13 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Uix.Views;
 
 public partial class CourseRecommendationsWindow : Window
 {
-    private readonly CourseService _courseService;
+    private readonly ICourseService _courseService;
     private readonly long _studentId;
     private readonly ObservableCollection<CourseRecommendation> _recommendations;
     private readonly Action _onEnrollSuccess;
@@ -19,7 +20,7 @@ public partial class CourseRecommendationsWindow : Window
     {
         InitializeComponent();
     }
-    public CourseRecommendationsWindow(CourseService courseService, long studentId, List<CourseRecommendation> recommendations, Action onEnrollSuccess)
+    public CourseRecommendationsWindow(ICourseService courseService, long studentId, List<CourseRecommendation> recommendations, Action onEnrollSuccess)
     {
         InitializeComponent();
         _courseService = courseService;

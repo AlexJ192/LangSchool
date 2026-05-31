@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -15,17 +16,12 @@ public partial class CourseDetailsWindow : Window
     private readonly CourseService _courseService;
     private readonly StudentService _studentService;
     private StudentViewModel? _selectedStudent;
-    private readonly Course _course;
+    private readonly CourseDisplayDto _course;
     private readonly bool _canBeUpdated;
     private readonly EmailService _emailService;
     private readonly long _teacherId;
 
-    public CourseDetailsWindow(
-        Course course, 
-        long teacherId, 
-        EmailService? emailService = null, 
-        StudentService? studentService = null,
-        CourseService? courseService = null)
+    public CourseDetailsWindow(CourseDisplayDto course, long teacherId, EmailService? emailService = null, StudentService? studentService = null, CourseService? courseService = null)
     {
         _course = course;
         _enrollmentService = new CourseEnrollmentService();
@@ -37,7 +33,6 @@ public partial class CourseDetailsWindow : Window
         _studentService = studentService ?? new StudentService();
         InitializeComponent();
     }
-
     private void OnWindowOpened(object? sender, EventArgs e)
     {
         LanguageBlock.Text = _course.Language;
@@ -53,7 +48,6 @@ public partial class CourseDetailsWindow : Window
         PenalizeButton.IsVisible = (_course.Status != CourseStatus.Finished);
         PenalizeButton.IsEnabled = (_course.Status != CourseStatus.Finished);
     }
-
     private void LoadStudents()
     {
         try
@@ -73,11 +67,8 @@ public partial class CourseDetailsWindow : Window
         catch (Exception e)
         {
             ErrorDialog.ShowError(this, $"Greška pri učitavanju studenata: {e.Message}");
-            
             Exception? current = e;
-
             int level = 0;
-
             while (current != null)
             {
                 Console.WriteLine("==============");
@@ -86,45 +77,33 @@ public partial class CourseDetailsWindow : Window
                 Console.WriteLine($"MESSAGE: {current.Message}");
                 Console.WriteLine("STACK TRACE:");
                 Console.WriteLine(current.StackTrace);
-
                 current = current.InnerException;
                 level++;
             }
         }
     }
-
     private async void PenalizeButton_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            var result = await InputDialog.ShowAsync(
-                this,
-                "Dodavanje penalnog boda",
-                "Razlog");
-
+            var result = await InputDialog.ShowAsync(this, "Dodavanje penalnog boda", "Razlog");
             if (result != null)
             {
                 _emailService.SendPenalizedMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
                 _studentService.PenalizeStudent(_selectedStudent.Id);
             }
             LoadStudents();
-            
         }
         catch (Exception exception)
         {
             ErrorDialog.ShowError(this, exception.Message);
         }
     }
-
     private async void RejectButton_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            var result = await InputDialog.ShowAsync(
-                this,
-                "Reject Reservation",
-                "Reason");
-
+            var result = await InputDialog.ShowAsync(this, "Reject Reservation", "Reason");
             if (result != null)
             {
                 _emailService.SendDeclinedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id, result);
@@ -137,13 +116,11 @@ public partial class CourseDetailsWindow : Window
             ErrorDialog.ShowError(this, exception.Message);
         }
     }
-
     private async void AceptEnrollmentButton_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            if (await ConformationDialog.ShowAsync(
-                    this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))
+            if (await ConformationDialog.ShowAsync(this, "Prihvatanje prijave", "Da li ste sigurni da zelite da prihvatite prijavu?"))
             {
                 await _emailService.SendAcceptedEnrollmentMessage(_teacherId, _selectedStudent.Id, _course.Id);
                 _courseService.AcceptStudentToCourse(_teacherId, _selectedStudent.Id, _course.Id);
@@ -155,7 +132,6 @@ public partial class CourseDetailsWindow : Window
             ErrorDialog.ShowError(this, exception.Message);
         }
     }
-
     private void HandleStudentSelection(object? sender, SelectionChangedEventArgs e)
     {
         _selectedStudent = StudentsDataGrid.SelectedItem as StudentViewModel;
@@ -163,7 +139,6 @@ public partial class CourseDetailsWindow : Window
         RejectEnrollmentButton.IsEnabled = true;
         PenalizeButton.IsEnabled = true;
     }
-
     private void ClearSelection()
     {
         StudentsDataGrid.SelectedItem = null;

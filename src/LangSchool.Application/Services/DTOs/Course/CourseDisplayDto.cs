@@ -16,7 +16,7 @@ public class CourseDisplayDto
     public bool IsOnline { get; set; }
     public int? MaxStudents { get; set; }
     public CourseStatus Status { get; set; }
-    public bool DirectorCreated { get; set; }
+    public bool CreatedByDirector { get; set; }
     
     public bool CanBeUpdated { get; set; }
     public int CurrentEnrollments { get; set; }

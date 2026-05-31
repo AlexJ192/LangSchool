@@ -5,6 +5,8 @@ using Avalonia.Markup.Xaml;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -13,14 +15,15 @@ public partial class CourseFormWindow : Window
 {
     private readonly CourseFormViewModel _viewModel;
     private readonly bool _isDirectorMode;
-    private readonly TeacherService _teacherService;
-
-    public CourseFormWindow( CourseOverviewViewModel parentViewModel,long teacherId, Course? existingCourse=null, bool isDirectorMode = false)
+    private readonly ITeacherService _teacherService;
+    private readonly ICourseService _courseService;
+    public CourseFormWindow(ICourseService courseService,ITeacherService teacherService,long teacherId, CourseDisplayDto? existingCourse=null, bool isDirectorMode = false)
     {
         InitializeComponent();
         _isDirectorMode = isDirectorMode;
-        _viewModel = new CourseFormViewModel(parentViewModel.CourseService, teacherId, existingCourse, isDirectorMode);
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _courseService = courseService;
+        _teacherService = teacherService;
+        _viewModel = new CourseFormViewModel(courseService, teacherService, teacherId, existingCourse, isDirectorMode);
         DataContext = _viewModel;
         Title = _viewModel.Title;
         MaxStudentsPanel.IsVisible = !_viewModel.IsOnline;
@@ -31,15 +34,11 @@ public partial class CourseFormWindow : Window
             DurationInWeeksInput.Value = _viewModel.DurationInWeeks;
             StartDatePicker.SelectedDate = _viewModel.StartDate;
             SetClassDaysCheckBoxes(existingCourse.ClassDays);
-            if (_viewModel.IsOnline)
-                OnlineRadioButton.IsChecked = true;
-            else 
-                InPersonRadioButton.IsChecked = true;
-            if (_viewModel.MaxStudents.HasValue)
-                MaxStudentsInput.Value = _viewModel.MaxStudents.Value;
+            if (_viewModel.IsOnline) OnlineRadioButton.IsChecked = true;
+            else InPersonRadioButton.IsChecked = true;
+            if (_viewModel.MaxStudents.HasValue) MaxStudentsInput.Value = _viewModel.MaxStudents.Value;
         }
     }
-
     private void SetClassDaysCheckBoxes(ClassDays days)
     {
         MondayCheckBox.IsChecked = days.HasFlag(ClassDays.Monday);
@@ -50,7 +49,6 @@ public partial class CourseFormWindow : Window
         SaturdayCheckBox.IsChecked = days.HasFlag(ClassDays.Saturday);
         SundayCheckBox.IsChecked = days.HasFlag(ClassDays.Sunday);
     }
-
     private void UpdateMaxStudentsPanelVisibility(object? sender, RoutedEventArgs e)
     {
         var isOnline = OnlineRadioButton.IsChecked == true;
@@ -78,7 +76,6 @@ public partial class CourseFormWindow : Window
             _viewModel.MaxStudents = (int)(MaxStudentsInput.Value ?? 0);
            
         }
-
         if (_isDirectorMode)
         {
             var qualifiedTeachers = _teacherService.GetTeachersByLanguageAndLevel(_viewModel.Language, _viewModel.SelectedLevel, _viewModel.SelectedDays, DateOnly.FromDateTime(_viewModel.StartDate!.Value),  _viewModel.DurationInWeeks);
@@ -93,7 +90,6 @@ public partial class CourseFormWindow : Window
                 return;
             }
         }
-    
         if (_viewModel.Save())
         {
             Close();
@@ -103,47 +99,20 @@ public partial class CourseFormWindow : Window
             ShowError(_viewModel.ErrorMessage);
         }
     }
-    
     private ClassDays GetSelectedClassDays()
     {
         var days = ClassDays.None;
-        var checkBoxes = new[]
-        {
-            (MondayCheckBox, ClassDays.Monday),
-            (TuesdayCheckBox, ClassDays.Tuesday),
-            (WednesdayCheckBox, ClassDays.Wednesday),
-            (ThursdayCheckBox, ClassDays.Thursday),
-            (FridayCheckBox, ClassDays.Friday),
-            (SaturdayCheckBox, ClassDays.Saturday),
-            (SundayCheckBox, ClassDays.Sunday)
-        };
+        var checkBoxes = new[] { (MondayCheckBox, ClassDays.Monday), (TuesdayCheckBox, ClassDays.Tuesday), (WednesdayCheckBox, ClassDays.Wednesday), (ThursdayCheckBox, ClassDays.Thursday), (FridayCheckBox, ClassDays.Friday), (SaturdayCheckBox, ClassDays.Saturday), (SundayCheckBox, ClassDays.Sunday) };
         foreach (var (checkBox, day) in checkBoxes)
         {
-            if (checkBox.IsChecked == true)
-            {
-                days |= day;
-            }
+            if (checkBox.IsChecked == true) days |= day;
         }
-
         return days;
     }
-
     private void ShowError(string message)
     {
         ErrorTextBlock.Text = message;
         ErrorTextBlock.IsVisible = true;
     }
-    private void HideError()
-    {
-        ErrorTextBlock.IsVisible = false;
-    }
-    internal readonly record struct CourseFormInput(
-        string Language,
-        LanguageLevel Level,
-        int DurationInWeeks,
-        DateOnly StartDate,
-        ClassDays Days,
-        bool IsOnline,
-        int? MaxStudents
-    );
+    
 }
