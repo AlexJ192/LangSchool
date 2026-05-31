@@ -88,7 +88,7 @@ public partial class ProfileWindow : Window
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _viewModel.StudentId, true, false);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _viewModel.StudentId, true, false);
         var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }

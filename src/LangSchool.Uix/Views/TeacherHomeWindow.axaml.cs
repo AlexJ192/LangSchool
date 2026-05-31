@@ -37,7 +37,7 @@ public partial class TeacherHomeWindow : Window
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _userId, false, false);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _userId, false, false);
         var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }
@@ -127,7 +127,7 @@ public partial class TeacherHomeWindow : Window
     }
     private void ClosingCoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository, _userId, false, false);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _userId, false, false);
         var closingCoursesWindow = new CourseClosingWindow(viewModel);
         closingCoursesWindow.Show();
     }

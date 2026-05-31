@@ -1,18 +1,10 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
-using LangSchool.Application.Database.Repositories;
-using LangSchool.Application.Services;
 using LangSchool.Uix.ViewModels;
-
 namespace LangSchool.Uix.Views;
-
-public partial class ClassroomConfigWindow : Window
-{
+public partial class ClassroomConfigWindow : Window {
     private readonly ClassroomConfigViewModel _viewModel;
-    public ClassroomConfigWindow(ClassroomConfigViewModel viewModel)
-    {
+    public ClassroomConfigWindow(ClassroomConfigViewModel viewModel) {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;

@@ -1,9 +1,25 @@
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Uix.ViewModels;
 
 public class CourseEnrollmentViewModel  : BaseViewModel
 {
+    private readonly ICourseService _courseService;
+    private readonly long _userId;
+    private string _message = string.Empty;
+    private bool _isError;
+    public string Message
+    {
+        get => _message;
+        private set => SetProperty(ref _message, value);
+    }
+    public bool IsError
+    {
+        get => _isError;
+        private set => SetProperty(ref _isError, value);
+    }
     public CourseEnrollmentViewModel(Student student, CourseEnrollment enrollment)
     {
         StudentId = student.Id;
@@ -27,5 +43,36 @@ public class CourseEnrollmentViewModel  : BaseViewModel
     };
     public int Grade { get; }
     public string GradeDisplay => Grade == 0 ? "Nije ocenjen" : Grade.ToString();
-    
+    public bool HasMessage => !string.IsNullOrEmpty(Message);
+    public event Action? EnrollmentChanged;
+    public CourseEnrollmentViewModel(ICourseService courseService, long userId) {
+        _courseService = courseService;
+        _userId = userId;
+    }
+    public bool RequestEnrollment(long courseId)
+    { try {
+             _courseService.RequestCourseEnrollment(_userId, courseId);
+            ShowMessage("Zahtev za prijavu je uspešno poslat", false);
+            EnrollmentChanged?.Invoke();
+            return true;
+        }catch (CourseValidator.CourseValidationException ex) {
+            ShowMessage(ex.Message, true);
+            return false;
+        }
+    }
+    public bool CancelEnrollment(long courseId) {
+        try {
+             _courseService.CancelEnrollmentRequest(_userId, courseId);
+            ShowMessage("Zahtev za prijavu je uspešno otkazan", false);
+            EnrollmentChanged?.Invoke();
+            return true;
+        } catch (CourseValidator.CourseValidationException ex) {
+            ShowMessage(ex.Message, true);
+            return false;
+        }
+    }
+    private void ShowMessage(string message, bool isError) {
+        Message = message;
+        IsError = isError;
+    }
 }

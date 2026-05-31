@@ -2,26 +2,18 @@ using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
-
 namespace LangSchool.Uix.Views;
-
-public partial class CourseRecommendationsWindow : Window
-{
+public partial class CourseRecommendationsWindow : Window {
     private readonly ICourseService _courseService;
     private readonly long _studentId;
     private readonly ObservableCollection<CourseRecommendation> _recommendations;
     private readonly Action _onEnrollSuccess;
-    
-    public CourseRecommendationsWindow()
-    {
+    public CourseRecommendationsWindow() {
         InitializeComponent();
     }
-    public CourseRecommendationsWindow(ICourseService courseService, long studentId, List<CourseRecommendation> recommendations, Action onEnrollSuccess)
-    {
+    public CourseRecommendationsWindow(ICourseService courseService, long studentId, List<CourseRecommendation> recommendations, Action onEnrollSuccess) {
         InitializeComponent();
         _courseService = courseService;
         _studentId = studentId;
@@ -30,11 +22,9 @@ public partial class CourseRecommendationsWindow : Window
         RecommendationsList.ItemsSource = _recommendations;
         EmptyMessage.IsVisible = _recommendations.Count == 0;
     }
-   private async void EnrollButton_Click(object? sender, RoutedEventArgs e)
-{
+   private async void EnrollButton_Click(object? sender, RoutedEventArgs e) {
     if (sender is Button btn && btn.Tag is long courseId)
-    {
-        try {
+    { try {
             _courseService.RequestCourseEnrollment(_studentId, courseId);
             var dialog = new Window { Title = "Uspešna prijava", Width = 300, Height = 150, WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false };
             var stackPanel = new StackPanel { Margin = new Thickness(20), Spacing = 16 };
@@ -49,9 +39,7 @@ public partial class CourseRecommendationsWindow : Window
             await dialog.ShowDialog(this);
             _onEnrollSuccess?.Invoke();
             Close();
-        }
-        catch (Exception ex)
-        {
+        }catch (Exception ex) {
             var errorDialog = new Window { Title = "Greška", Width = 300, Height = 150, WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false };
             var errorStackPanel = new StackPanel { Margin = new Thickness(20), Spacing = 16 };
             errorStackPanel.Children.Add(new TextBlock 
