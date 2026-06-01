@@ -17,7 +17,7 @@ public class CourseDisplayDto
     public int? MaxStudents { get; set; }
     public CourseStatus Status { get; set; }
     public bool CreatedByDirector { get; set; }
-    
+    public int ClassDaysValue => (int)ClassDays;
     public bool CanBeUpdated { get; set; }
     public int CurrentEnrollments { get; set; }
     public int AvailableSpots => MaxStudents.HasValue ? MaxStudents.Value - CurrentEnrollments : int.MaxValue;

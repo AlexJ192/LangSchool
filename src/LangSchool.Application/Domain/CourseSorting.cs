@@ -4,6 +4,7 @@ public enum CourseSortField {
     LanguageLevel,
     StartDate,
     DurationInWeeks,
+    ClassDays,
     Status,
     IsOnline,
     TeacherName
