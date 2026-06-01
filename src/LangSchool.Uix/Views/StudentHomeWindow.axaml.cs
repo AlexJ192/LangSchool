@@ -28,6 +28,8 @@ public partial class StudentHomeWindow : Window {
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
+        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentDbRepository());
+        _recommendationService = new CourseRecommendationService(new CourseDbRepository());
         LoadCourses();
     }
     private void LoadCourses() {

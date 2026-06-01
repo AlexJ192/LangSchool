@@ -123,7 +123,6 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <!-- Dugme za pregled zahteva za odustajanje -->
                                         <Button Content="Zahtevi za odustajanje"
                                                 Tag="{Binding Id}"
                                                 Click="ViewWithdrawalRequestsButton_Click"
