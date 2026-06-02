@@ -26,12 +26,28 @@ public partial class CourseOverviewWindow : Window {
         DeleteCourseButton.IsEnabled = false;
         CourseDetailsButton.IsEnabled = false;
     }
-    private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e) {
+    /*private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e) {
         _viewModel.SelectedCourse = CoursesDataGrid.SelectedItem as CourseViewModel;
         bool canUpdate = _viewModel.SelectedCourse?.CanBeUpdated ?? false;
         UpdateCourseButton.IsEnabled = canUpdate;
         CancelCourseButton.IsEnabled = canUpdate;
         DeleteCourseButton.IsEnabled = true; 
+        CourseDetailsButton.IsEnabled = true;
+        if (_viewModel.IsDirectorMode && _viewModel.SelectedCourse != null) AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
+    }*/
+    private void HandleCourseSelection(object? sender, SelectionChangedEventArgs e) {
+        _viewModel.SelectedCourse = CoursesDataGrid.SelectedItem as CourseViewModel;
+        if (_viewModel.SelectedCourse == null) {
+            UpdateCourseButton.IsEnabled = false;
+            CancelCourseButton.IsEnabled = false;
+            DeleteCourseButton.IsEnabled = false;
+            CourseDetailsButton.IsEnabled = false;
+            return;
+        }
+        bool canUpdate = _viewModel.SelectedCourse.CanBeUpdated;
+        UpdateCourseButton.IsEnabled = canUpdate;
+        CancelCourseButton.IsEnabled = canUpdate;
+        DeleteCourseButton.IsEnabled = true;  
         CourseDetailsButton.IsEnabled = true;
         if (_viewModel.IsDirectorMode && _viewModel.SelectedCourse != null) AssignTeacherButton.IsEnabled = !_viewModel.SelectedCourse.HasTeacher;
     }
@@ -127,9 +143,12 @@ public partial class CourseOverviewWindow : Window {
             _viewModel.GetCourseService().ReplaceTeacher(course.Id, bestTeacher.Id);
             await LoadCourses();
             UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen kursu.", isError: false);
-        }
-        else {
-            UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true);
-        }
-    }
+        }else { UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true); } }
+    private void FirstPageButton_Click(object? sender, RoutedEventArgs e) =>_viewModel.Pagination.FirstPage();
+    private void PreviousPageButton_Click(object? sender, RoutedEventArgs e)=>_viewModel.Pagination.PreviousPage();
+    private void NextPageButton_Click(object? sender, RoutedEventArgs e)=>_viewModel.Pagination.NextPage();
+    private void LastPageButton_Click(object? sender, RoutedEventArgs e)=>_viewModel.Pagination.LastPage();
+    private void ItemsPerPage_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox comboBox && comboBox.SelectedItem is int itemsPerPage) _viewModel.Pagination.ItemsPerPage = itemsPerPage; }
 }

@@ -22,7 +22,6 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     public bool IsStudentMode => _isStudent;
     public bool IsDirectorMode => _isDirector;
     public bool IsTeacherMode => !_isStudent && !_isDirector;
-
     public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, long userId, bool isStudent = false, bool isDirector = false) : base(courseService, teacherService, studentService, enrollmentService, emailService, userId) {
         _isStudent = isStudent;
         _isDirector = isDirector;
@@ -34,17 +33,10 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
         Pagination.PageChanged += () => ApplyDisplay();
         Sorting.SortChanged += () => ApplyDisplay();
     }
-    public async Task LoadCourses() {
-        var allCourses = GetCoursesByRole();
-        var filteredCourses = Filters.HasAnyFilter ? Filters.Apply(allCourses) : allCourses;
-        Courses.Clear();
-        foreach (var courseDto in filteredCourses) {
-            var model = new CourseViewModel(courseDto, _teacherService);
-            model.IsStudentMode = _isStudent;
-            model.IsDirectorMode = _isDirector;
-            Courses.Add(model);
-        }
-        ClearMessage();
+    public async Task LoadCourses()
+    {
+        _allCourses = GetCoursesByRole();
+        RefreshDisplay();  
     }
     private List<CourseDisplayDto> GetCoursesByRole() {
         if (_isDirector) return _courseService.GetAllCourses();

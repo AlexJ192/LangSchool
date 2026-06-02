@@ -137,27 +137,28 @@
                 </DataGrid>
                 <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,10">
                     <Button Content="&#171;" 
-                            Command="{Binding Pagination.FirstPage}" 
+                            Click="FirstPageButton_Click"
                             IsEnabled="{Binding Pagination.CanGoPrevious}"
                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
                     <Button Content="&#8249;" 
-                            Command="{Binding Pagination.PreviousPage}" 
+                            Click="PreviousPageButton_Click"
                             IsEnabled="{Binding Pagination.CanGoPrevious}"
                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
                     
             <TextBlock Text="{Binding Pagination.PageInfo}" VerticalAlignment="Center" MinWidth="100" TextAlignment="Center"/>
                     <Button Content="&#8250;" 
-                            Command="{Binding Pagination.NextPage}" 
+                            Click="NextPageButton_Click"
                             IsEnabled="{Binding Pagination.CanGoNext}"
                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
                     <Button Content="&#187;" 
-                            Command="{Binding Pagination.LastPage}" 
+                            Click="LastPageButton_Click"
                             IsEnabled="{Binding Pagination.CanGoNext}"
                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
                     <Separator Width="1" Background="Gray" Margin="5,0"/>
                     <TextBlock Text="Po strani:" VerticalAlignment="Center"/>
                     <ComboBox ItemsSource="{Binding Pagination.ItemsPerPageOptions}"
                               SelectedItem="{Binding Pagination.ItemsPerPage}"
+                              SelectionChanged="ItemsPerPage_SelectionChanged"
                               Width="70" Margin="0,0,10,0"/>
                 </StackPanel>
                 <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Right" IsVisible="False" TextWrapping="Wrap"/>
@@ -170,30 +171,25 @@
                 <Button x:Name="UpdateCourseButton"
                         Content="Izmeni kurs"
                         Padding="16,8"
-                        IsEnabled="False"
                         IsVisible="{Binding IsTeacherMode}"
                         Click="UpdateCourseButton_Click"/>
                 <Button x:Name="CancelCourseButton"
                         Content="Otkaži kurs"
                         Padding="16,8"
-                        IsEnabled="False"
                         IsVisible="{Binding IsTeacherMode}"
                         Click="CancelCourseButton_Click"/>
                 <Button x:Name="DeleteCourseButton"
                         Content="Obriši kurs"
                         Padding="16,8"
-                        IsEnabled="False"
                         IsVisible="{Binding IsTeacherMode}"
                         Click="DeleteCourseButton_Click"/>
                 <Button x:Name="CourseDetailsButton"
                         Content="Detalji kursa"
                         Padding="16,8"
-                        IsEnabled="False"
                         Click="CourseDetailsButton_Click"/>
                 <Button x:Name="AssignTeacherButton"
                         Content="Dodeli predavača"
                         Padding="16,8"
-                        IsEnabled="False"
                         IsVisible="{Binding IsDirectorMode}"
                         Click="AssignTeacherButton_Click"/>
             </StackPanel>

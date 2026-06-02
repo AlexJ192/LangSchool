@@ -10,7 +10,11 @@ public class PaginationViewModel : BaseViewModel {
         set {
             if (value < 1) value = 1;
             if (value > TotalPages) value = TotalPages;
-            if (SetProperty(ref _currentPage, value)) PageChanged?.Invoke();
+            if (SetProperty(ref _currentPage, value)) {
+                OnPropertyChanged(nameof(CanGoPrevious));
+                OnPropertyChanged(nameof(CanGoNext));
+                PageChanged?.Invoke();
+            }
         }
     }
     public int ItemsPerPage {
