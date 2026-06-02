@@ -35,40 +35,6 @@ public partial class CourseDetailsWindow : Window
         RejectEnrollmentButton.IsEnabled = !_viewModel.CanBeUpdated;
         PenalizeButton.IsVisible = _viewModel.CanPenalize;
     }
-    /*private void LoadStudents()
-    {
-        try
-        {
-            var allStudents = _enrollmentService.GetCourseEnrolledStudents(_course.Id);
-            IEnumerable<StudentViewModel> students = Enumerable.Empty<StudentViewModel>();
-            foreach (var student in allStudents)
-            {
-                var enrollment = _enrollmentService.GetEnrollment(student.Id, _course.Id);
-                if (enrollment.Status == CourseEnrollmentStatus.Deleted ||
-                    enrollment.Status == CourseEnrollmentStatus.Withdrawn) continue;
-                students = students.Append(new StudentViewModel(student, enrollment));
-            }
-            StudentsDataGrid.ItemsSource = students;
-            ClearSelection();
-        }
-        catch (Exception e)
-        {
-            ErrorDialog.ShowError(this, $"Greška pri učitavanju studenata: {e.Message}");
-            Exception? current = e;
-            int level = 0;
-            while (current != null)
-            {
-                Console.WriteLine("==============");
-                Console.WriteLine($"LEVEL: {level}");
-                Console.WriteLine($"TYPE: {current.GetType().FullName}");
-                Console.WriteLine($"MESSAGE: {current.Message}");
-                Console.WriteLine("STACK TRACE:");
-                Console.WriteLine(current.StackTrace);
-                current = current.InnerException;
-                level++;
-            }
-        }
-    }*/
     private async void PenalizeButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.SelectedStudent == null) return;

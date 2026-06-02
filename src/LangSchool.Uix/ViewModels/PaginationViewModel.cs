@@ -13,6 +13,7 @@ public class PaginationViewModel : BaseViewModel {
             if (SetProperty(ref _currentPage, value)) {
                 OnPropertyChanged(nameof(CanGoPrevious));
                 OnPropertyChanged(nameof(CanGoNext));
+                OnPropertyChanged(nameof(PageInfo));
                 PageChanged?.Invoke();
             }
         }
@@ -22,6 +23,8 @@ public class PaginationViewModel : BaseViewModel {
         set {
             if (SetProperty(ref _itemsPerPage, value)) {
                 CurrentPage = 1;
+                OnPropertyChanged(nameof(TotalPages));
+                OnPropertyChanged(nameof(PageInfo));
                 PageChanged?.Invoke();
             }
         }
@@ -34,6 +37,7 @@ public class PaginationViewModel : BaseViewModel {
                 OnPropertyChanged(nameof(HasPages));
                 OnPropertyChanged(nameof(CanGoPrevious));
                 OnPropertyChanged(nameof(CanGoNext));
+                OnPropertyChanged(nameof(PageInfo));
             }
         }
     } 

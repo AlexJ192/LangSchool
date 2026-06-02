@@ -226,23 +226,19 @@
                     </DataGrid.Columns>
                 </DataGrid>
                 <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,10">
-                    <Button Content="&#171;" 
+                    <Button x:Name="FirstPageBtn" Content="&#171;" 
                             Click="FirstPageButton_Click"
-                            IsEnabled="{Binding Pagination.CanGoPrevious}"
                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
-                    <Button Content="&#8249;" 
-                            Click="PreviousPageButton_Click"
-                            IsEnabled="{Binding Pagination.CanGoPrevious}"
-                            Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
+                    <Button  x:Name="PreviousPageBtn" Content="&#8249;" 
+                             Click="PreviousPageButton_Click"
+                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
                     
-            <TextBlock Text="{Binding Pagination.PageInfo}" VerticalAlignment="Center" MinWidth="100" TextAlignment="Center"/>
-                    <Button Content="&#8250;" 
-                            Click="NextPageButton_Click"
-                            IsEnabled="{Binding Pagination.CanGoNext}"
-                            Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
-                    <Button Content="&#187;" 
+            <TextBlock x:Name="PageInfoTextBlock"  VerticalAlignment="Center" MinWidth="100" TextAlignment="Center"/>
+                    <Button  x:Name="NextPageBtn" Content="&#8250;" 
+                             Click="NextPageButton_Click"
+                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
+                    <Button x:Name="LastPageBtn" Content="&#187;" 
                             Click="LastPageButton_Click"
-                            IsEnabled="{Binding Pagination.CanGoNext}"
                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
                     <Separator Width="1" Background="Gray" Margin="5,0"/>
                     <TextBlock Text="Po strani:" VerticalAlignment="Center"/>
