@@ -72,4 +72,9 @@ public partial class DirectorHomeWindow : HomeWindow {
         var window = new ExamSessionNotificationsWindow();
         await window.ShowDialog(this);
     }
+    
+    private async void SystemActivityReportButton_Click(object? sender, RoutedEventArgs e) {
+        //var window = new SystemActivityReportWindow();
+        //await window.ShowDialog(this);
+    }
 }
