@@ -23,19 +23,25 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#2C3E50" Padding="15">
+        <Border Grid.Row="0" Background="#C1E1C1" Padding="15">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
                 <Button Content="Zavrseni kursevi"
                         Click="ClosingCoursesButton_Click"
+                        Background="#06402B"
+                        Foreground="White"
                         Padding="15,8"
                         FontSize="14"/>
-                <Button Content="Moji kursevi" Click="CoursesButton_Click" Padding="15,8" FontSize="14"/>
+                <Button Content="Moji kursevi" Click="CoursesButton_Click" Padding="15,8" Background="#06402B" Foreground="White" FontSize="14"/>
                 <Button Content="Moji ispiti"
                         Click="MyExamsButton_Click"
+                        Background="#06402B"
+                        Foreground="White"
                         Padding="15,8"
                         FontSize="14"/>
                 <Button Content="Odjavi se"
                         Click="LogoutButton_Click"
+                        Background="#06402B"
+                        Foreground="White"
                         Padding="15,8"
                         FontSize="14"/>
             </StackPanel>
