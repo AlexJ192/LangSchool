@@ -4,12 +4,75 @@
         Title="Prikaz i pretraga predavača" Height="600" Width="1000"
         WindowStartupLocation="CenterOwner">
     
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,12,Auto,12,*,Auto,16,Auto">
+        
+        <Border Grid.Row="0" Background="#DDE3E9" Padding="10" CornerRadius="6" Margin="10,10,10,0">
+            <Grid ColumnDefinitions="50,100,100,100,100,100,150,200,100,100" ColumnSpacing="8">
+                <TextBlock Grid.Column="0" Text="ID" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Ime" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByNameBtn" Content="^" Click="SortByName_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Prezime" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortBySurnameBtn" Content="^" Click="SortBySurname_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Pol" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByGenderBtn" Content="^" Click="SortByGender_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Datum rođenja" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByDateOfBirthBtn" Content="^" Click="SortByDateOfBirth_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Telefon" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByPhoneBtn" Content="^" Click="SortByPhone_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Email" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByEmailBtn" Content="^" Click="SortByEmail_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Jezik" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByLanguageBtn" Content="^" Click="SortByLanguage_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Nivo" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByLevelBtn" Content="^" Click="SortByLevel_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Datum dodavanja" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="SortByDateAddedBtn" Content="^" Click="SortByDateAdded_Click" 
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FontSize="10" Padding="2"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
         <DataGrid x:Name="TeachersGrid"
-                  Grid.Row="0"
+                  Grid.Row="1"
                   AutoGenerateColumns="False"
                   Height="300"
-                  Margin="10">
+                  Margin="10"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                 <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="100"/>
@@ -18,14 +81,13 @@
                 <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
-                <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
                 <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
                 <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
                 <DataGridTextColumn Header="Datum dodavanja" Binding="{Binding DateAdded, StringFormat='dd.MM.yyyy'}" Width="100"/>
             </DataGrid.Columns>
         </DataGrid>
         
-        <Border Grid.Row="1" Margin="10" Padding="10">
+        <Border Grid.Row="2" Margin="10" Padding="10">
             <StackPanel Spacing="10">
                 <TextBlock Text="Filteri pretrage" FontWeight="Bold" FontSize="14"/>
                 
@@ -37,12 +99,12 @@
                     <TextBox Grid.Column="3" x:Name="LevelFilterBox" Margin="0,0,10,0"/>
                 </Grid>
                     
-                <Grid  ColumnDefinitions="Auto,*,Auto,*">
-                        <TextBlock Grid.Column="0" Text="Datum dodavanja od:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <DatePicker Grid.Column="1" x:Name="DateFromPicker" Width="120" Margin="0,0,10,0"/>
+                <Grid ColumnDefinitions="Auto,*,Auto,*">
+                    <TextBlock Grid.Column="0" Text="Datum dodavanja od:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <DatePicker Grid.Column="1" x:Name="DateFromPicker" Width="120" Margin="0,0,10,0"/>
                     
-                        <TextBlock Grid.Column="2" Text="do:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <DatePicker Grid.Column="3" x:Name="DateToPicker" Width="120" Margin="0,0,10,0"/>
+                    <TextBlock Grid.Column="2" Text="do:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <DatePicker Grid.Column="3" x:Name="DateToPicker" Width="120" Margin="0,0,10,0"/>
                 </Grid>
                 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
@@ -52,9 +114,18 @@
             </StackPanel>
         </Border>
         
-        <TextBlock x:Name="StatusMessage" Grid.Row="2" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Margin="10"/>
+        <TextBlock x:Name="StatusMessage" Grid.Row="3" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Margin="10"/>
         
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+            <Button x:Name="FirstPageBtn" Content="&#171;" Click="FirstPage_Click" Width="40"/>
+            <Button x:Name="PreviousPageBtn" Content="&#8249;" Click="PreviousPage_Click" Width="40"/>
+            <TextBlock x:Name="PageInfoTextBlock" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center"/>
+            <Button x:Name="NextPageBtn" Content="&#8250;" Click="NextPage_Click" Width="40"/>
+            <Button x:Name="LastPageBtn" Content="&#187;" Click="LastPage_Click" Width="40"/>
+            <Separator Width="1" Background="Gray" Margin="5,0"/>
+        </StackPanel>
+        
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
             <Button Content="Zatvori" Click="CloseButton_Click" Width="150"/>
         </StackPanel>
         

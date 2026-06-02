@@ -35,21 +35,18 @@ public partial class ExamEnrollmentWindow : Window
     
     private void LoadData()
     {
-        try
-        {
+        try {
             var exams = _examEnrollmentService.GetAvailableExamsForStudent(_studentId);
             _exams.Clear();
             
-            foreach (var exam in exams)
-            {
+            foreach (var exam in exams) {
                 bool hasPassed = _examEnrollmentService.HasStudentPassedExam(_studentId, exam.Language, exam.LanguageLevel);
                 if (hasPassed) continue;
                 
                 var enrolledCount = _examEnrollmentService.GetEnrolledCountForExam(exam.Id);
                 var isEnrolled = _examEnrollmentService.IsStudentEnrolledInExam(_studentId, exam.Id);
                 
-                if (!isEnrolled && (exam.MaxStudents - enrolledCount) > 0)
-                {
+                if (!isEnrolled && (exam.MaxStudents - enrolledCount) > 0) {
                     exam.CurrentEnrolled = enrolledCount; 
                     var viewModel = new ExamSessionViewModel(exam);
                     viewModel.AvailableSpots = exam.MaxStudents - enrolledCount;
@@ -57,59 +54,42 @@ public partial class ExamEnrollmentWindow : Window
                 }
             }
         
-            if (_exams.Count == 0)
-            {
+            if (_exams.Count == 0) {
                 UserViewModel.ShowStatusMessage(StatusMessage,"Trenutno nema dostupnih ispita.", false);
             }
         }
-        catch (Exception ex)
-        {
+        catch (Exception ex) {
             UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
         }
     }
     
-    private void EnrollButton_Click(object? sender, RoutedEventArgs e)
-    {
-        if (_selectedExam == null)
-        {
+    private void EnrollButton_Click(object? sender, RoutedEventArgs e) {
+        if (_selectedExam == null) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Izaberite ispit iz tabele!", true);
-            return;
-        }
+            return; }
 
-        bool passedExam = _examEnrollmentService.HasStudentPassedExam(_studentId,
-            _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
-        if (passedExam)
-        {
+        bool passedExam = _examEnrollmentService.HasStudentPassedExam(_studentId, _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
+        if (passedExam) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Već ste položili ispit za ovaj jezik i nivo. Ne možete ga opet polagati!", true);
-            return;
-        }
+            return; }
         
         bool hasFailedThisExam = _examEnrollmentService.HasStudentFailedThisExam(_studentId, _selectedExam.Id);
-        if (hasFailedThisExam)
-        {
+        if (hasFailedThisExam) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Već ste pali na ovom ispitu i već ste ga ponovo prijavili!", true);
-            return;
-        }
+            return; }
 
-        bool alreadyEnrolled = _examEnrollmentService.HasStudentPassedLanguageLevel(_studentId,
-            _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
-        if (alreadyEnrolled)
-        {
+        bool alreadyEnrolled = _examEnrollmentService.HasStudentPassedLanguageLevel(_studentId, _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
+        if (alreadyEnrolled) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Već ste prijavili ispit za ovaj jezik i nivo!", true);
-            return;
-        }
+            return; }
         
-        try
-        {
+        try {
             _examEnrollmentService.EnrollStudentToExam(_studentId, _selectedExam.Id);
             UserViewModel.ShowStatusMessage(StatusMessage,"Uspešno ste prijavili ispit!", false);
             LoadData();
             _selectedExam = null;
         }
-        catch (Exception ex)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
-        }
+        catch (Exception ex) { UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true); }
     }
     
     private void CloseButton_Click(object? sender, RoutedEventArgs e)

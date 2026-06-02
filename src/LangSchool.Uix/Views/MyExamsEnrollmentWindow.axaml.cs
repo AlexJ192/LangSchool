@@ -39,49 +39,35 @@ public partial class MyExamsEnrollmentWindow : Window
     
     private void LoadData()
     {
-        try
-        {
+        try {
             var allEnrollments = _examEnrollmentService.GetExamEnrollmentsForStudent(_studentId);
             
             _completedExams.Clear();
             _exams.Clear();
             
-            foreach (var enrollment in allEnrollments)
-            {
+            foreach (var enrollment in allEnrollments) {
                 var exam = _examEnrollmentService.GetExamById(enrollment.ExamId);
                 if (exam == null) continue;
                 
                 var viewModel = new ExamSessionViewModel(exam);
                 
-                if (enrollment.Status == ExamEnrollmentStatus.Accepted)
-                {
-                    _exams.Add(viewModel);
-                }
-                else if (enrollment.Status == ExamEnrollmentStatus.Passed)
-                {
+                if (enrollment.Status == ExamEnrollmentStatus.Accepted) { _exams.Add(viewModel); }
+                else if (enrollment.Status == ExamEnrollmentStatus.Passed) {
                     viewModel.Grade = _examEnrollmentService.GetGradeForExam(_studentId, exam.Id);
                     viewModel.ExamStatus = "Položio";
-                    _completedExams.Add(viewModel);
-                }
-                else if (enrollment.Status == ExamEnrollmentStatus.Failed)
-                {
+                    _completedExams.Add(viewModel); }
+                else if (enrollment.Status == ExamEnrollmentStatus.Failed) {
                     viewModel.Grade = _examEnrollmentService.GetGradeForExam(_studentId, exam.Id);
                     viewModel.ExamStatus = "Pao";
-                    _completedExams.Add(viewModel);
-                }
+                    _completedExams.Add(viewModel); }
             }
             NoPassedMessage.IsVisible = _completedExams.Count == 0;
             
-            if (_exams.Count == 0)
-            {
+            if (_exams.Count == 0) {
                 UserViewModel.ShowStatusMessage(StatusMessage,"Trenutno nemate prijavljenih ispita.", false);
-                CancelButton.IsEnabled = false;
-            }
+                CancelButton.IsEnabled = false; }
         }
-        catch (Exception ex)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
-        }
+        catch (Exception ex) { UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true); }
     }
     
     private void CancelEnrollmentButton_Click(object? sender, RoutedEventArgs e)

@@ -31,17 +31,7 @@ public partial class CreateTeacherWindow : Window
             }
 
             Gender gender = UserViewModel.GetGenderFromDisplay(GenderBox);
-            Teacher teacher = new Teacher(
-                NameBox.Text ?? "", 
-                SurnameBox.Text ?? "", 
-                gender,
-                DatePicker.SelectedDate?.DateTime ?? DateTime.Now,
-                PhoneBox.Text ?? "", 
-                EmailBox.Text ?? "", 
-                PasswordBox.Text ?? "", 
-                LanguageBox.Text ?? "",
-                LanguageLevelBox.Text ?? "", 
-                DateTime.Now);
+            Teacher teacher = new Teacher(NameBox.Text ?? "", SurnameBox.Text ?? "", gender,DatePicker.SelectedDate?.DateTime ?? DateTime.Now, PhoneBox.Text ?? "", EmailBox.Text ?? "", PasswordBox.Text ?? "", LanguageBox.Text ?? "",LanguageLevelBox.Text ?? "", DateTime.Now);
             _teacherService.CreateTeacher(teacher);
             UserViewModel.ShowStatusMessage(StatusMessage, "Predavač  je uspešno dodat!", isError: false);
             _viewModel.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox, PasswordBox, LanguageBox, LanguageLevelBox);
