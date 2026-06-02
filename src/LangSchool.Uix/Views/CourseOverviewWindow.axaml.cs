@@ -7,6 +7,12 @@ using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 public partial class CourseOverviewWindow : Window {
     private readonly CourseOverviewViewModel _viewModel;
+
+    public CourseOverviewWindow()
+    {
+        InitializeComponent();
+    }
+
     public CourseOverviewWindow(CourseOverviewViewModel viewModel) {
         InitializeComponent();
         _viewModel = viewModel;
@@ -15,7 +21,7 @@ public partial class CourseOverviewWindow : Window {
     }
     private async void OnWindowOpened(object? sender, EventArgs e)=>await LoadCourses();
     private async Task LoadCourses() {
-        await _viewModel.LoadCourses();
+        _viewModel.LoadCourses();
         ClearSelection();
         if (_viewModel.IsStudentMode) DisableButtons();
     }
@@ -95,7 +101,7 @@ public partial class CourseOverviewWindow : Window {
         _viewModel.Filters.DurationFilter = (DurationFilterInput.Value == null || DurationFilterInput.Value == 0) ? null : (int)DurationFilterInput.Value;
         if (OnlineFilterComboBox.SelectedItem is ComboBoxItem selectedOnline) _viewModel.Filters.IsOnlineFilter = selectedOnline.Content!.ToString() == "Online";
         else _viewModel.Filters.IsOnlineFilter = null;
-        _ = _viewModel.LoadCourses();
+        _viewModel.LoadCourses();
     }
     private void ResetCourseButton_Click(object? sender, RoutedEventArgs e) {
         LanguageFilterBox.Text = null;
@@ -105,7 +111,7 @@ public partial class CourseOverviewWindow : Window {
         DurationFilterInput.Value = 0;
         OnlineFilterComboBox.SelectedItem = null;
         _viewModel.ResetFilters();
-        _ = _viewModel.LoadCourses();
+        _viewModel.LoadCourses();
     }
     private void DisableButtons() {
         CreateCourseButton.IsVisible = false;
@@ -151,4 +157,45 @@ public partial class CourseOverviewWindow : Window {
     private void ItemsPerPage_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (sender is ComboBox comboBox && comboBox.SelectedItem is int itemsPerPage) _viewModel.Pagination.ItemsPerPage = itemsPerPage; }
+    private void SortByLanguage_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.Language);
+        _viewModel.RefreshDisplay();
+    }
+    
+    private void SortByLevel_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.LanguageLevel);
+        _viewModel.RefreshDisplay();
+    }
+    private void SortByStartDate_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.StartDate);
+        _viewModel.RefreshDisplay();
+    }
+    private void SortByDuration_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.DurationInWeeks);
+        _viewModel.RefreshDisplay();
+    }
+    private void SortByOnline_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.IsOnline);
+        _viewModel.RefreshDisplay();
+    }
+    private void SortByStatus_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.Status);
+        _viewModel.RefreshDisplay();
+    }
+    private void SortByDays_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.ClassDays);
+        _viewModel.RefreshDisplay();
+    }
+    private void SortByMaxStudents_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.Sorting.SortBy(CourseSortField.MaxStudents);
+        _viewModel.RefreshDisplay();
+    }
 }

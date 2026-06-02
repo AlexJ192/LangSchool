@@ -33,7 +33,7 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
         Pagination.PageChanged += () => ApplyDisplay();
         Sorting.SortChanged += () => ApplyDisplay();
     }
-    public async Task LoadCourses()
+    public void LoadCourses()
     {
         _allCourses = GetCoursesByRole();
         RefreshDisplay();  
@@ -44,9 +44,9 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     }
     public void ResetFilters() {
         Filters.Reset();
-        _ = LoadCourses();
+        LoadCourses();
     }
-    public void Refresh() => _ = LoadCourses();
+    public void Refresh() => LoadCourses();
     public void SortByLanguage() => Sorting.SortBy(CourseSortField.Language);
     public void SortByLanguageLevel() => Sorting.SortBy(CourseSortField.LanguageLevel);
     public void SortByStartDate() => Sorting.SortBy(CourseSortField.StartDate);
@@ -74,25 +74,46 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     private IReadOnlyList<CourseDisplayDto> ApplySorting(IEnumerable<CourseDisplayDto> courses) {
         if (Sorting.CurrentSort == null) return courses.ToList().AsReadOnly();
         var query = courses.AsQueryable();
-        switch (Sorting.CurrentSort.Field) {
+        switch (Sorting.CurrentSort.Field)
+        {
             case CourseSortField.Language:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.Language) : query.OrderByDescending(c => c.Language); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.Language)
+                    : query.OrderByDescending(c => c.Language); break;
             case CourseSortField.LanguageLevel:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.LanguageLevel) : query.OrderByDescending(c => c.LanguageLevel); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.LanguageLevel)
+                    : query.OrderByDescending(c => c.LanguageLevel); break;
             case CourseSortField.StartDate:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.StartDate) : query.OrderByDescending(c => c.StartDate); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.StartDate)
+                    : query.OrderByDescending(c => c.StartDate); break;
             case CourseSortField.DurationInWeeks:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.DurationInWeeks) : query.OrderByDescending(c => c.DurationInWeeks); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.DurationInWeeks)
+                    : query.OrderByDescending(c => c.DurationInWeeks); break;
             case CourseSortField.ClassDays:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.ClassDaysValue) : query.OrderByDescending(c => c.ClassDaysValue); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.ClassDaysValue)
+                    : query.OrderByDescending(c => c.ClassDaysValue); break;
             case CourseSortField.Status:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.Status) : query.OrderByDescending(c => c.Status); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.Status)
+                    : query.OrderByDescending(c => c.Status); break;
             case CourseSortField.IsOnline:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.IsOnline) : query.OrderByDescending(c => c.IsOnline); break;
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.IsOnline)
+                    : query.OrderByDescending(c => c.IsOnline); break;
             case CourseSortField.TeacherName:
-                query = Sorting.CurrentSortDirection == SortDirection.Ascending ? query.OrderBy(c => c.TeacherName) : query.OrderByDescending(c => c.TeacherName); break; }
-        return query.ToList().AsReadOnly(); }
-    private void RefreshDisplay() {
+                query = Sorting.CurrentSortDirection == SortDirection.Ascending
+                    ? query.OrderBy(c => c.TeacherName)
+                    : query.OrderByDescending(c => c.TeacherName); break;
+            case CourseSortField.MaxStudents:
+                if (Sorting.CurrentSortDirection == SortDirection.Ascending) query = query.OrderBy(c => c.MaxStudents ?? int.MaxValue);
+                else query = query.OrderByDescending(c => c.MaxStudents ?? int.MaxValue);
+                break;
+        } return query.ToList().AsReadOnly(); }
+    public void RefreshDisplay() {
         Pagination.CurrentPage = 1;
         ApplyDisplay();
     }

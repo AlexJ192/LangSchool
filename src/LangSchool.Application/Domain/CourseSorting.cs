@@ -7,7 +7,8 @@ public enum CourseSortField {
     ClassDays,
     Status,
     IsOnline,
-    TeacherName
+    TeacherName,
+    MaxStudents
 }
 public enum SortDirection {
     Ascending,
