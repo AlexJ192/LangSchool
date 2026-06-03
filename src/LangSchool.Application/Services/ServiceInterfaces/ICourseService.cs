@@ -19,6 +19,7 @@ public interface ICourseService
     public int GetClassroomCount();
     public int UpdateClassroomCount(int classroomNumber);
     public void ReplaceTeacher(long courseId, long newTeacherId);
+    public void UndoTeacher(long courseId);
     public void RequestCourseEnrollment(long studentId, long courseId);
     public void CancelEnrollmentRequest(long studentId, long courseId);
     public void AcceptStudentToCourse(long teacherId, long studentId, long courseId);

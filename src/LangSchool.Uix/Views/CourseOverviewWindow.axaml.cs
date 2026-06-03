@@ -132,4 +132,13 @@ public partial class CourseOverviewWindow : Window {
             UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true);
         }
     }
+    private async void UndoTeacherButton_Click(object? sender, RoutedEventArgs e) {
+        if (_viewModel.SelectedCourse == null) return;
+        if (!_viewModel.SelectedCourse.HasTeacher) return;
+        var course = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
+        if (course == null) return;
+        _viewModel.GetCourseService().UndoTeacher(course.Id);
+        await LoadCourses();
+        UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač više ne predaje kursu.", isError: false);
+    }
 }

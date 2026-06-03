@@ -90,6 +90,10 @@ public class CourseService : ICourseService {
         _validator.ValidateTeacherSuitability(newTeacher, course);
         _courseRepository.ReplaceTeacher(courseId, newTeacherId);
     }
+    public void UndoTeacher(long courseId) {
+        var course = GetExistingCourse(courseId);
+        _courseRepository.UndoTeacher(courseId);
+    }
     public void RequestCourseEnrollment(long studentId, long courseId) {
         var course = GetExistingCourse(courseId);
         _validator.ValidateCourseIsAvailableForEnrollment(course); 

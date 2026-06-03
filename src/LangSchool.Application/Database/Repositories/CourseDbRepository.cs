@@ -90,6 +90,13 @@ public class CourseDbRepository : BaseRepository,ICourseRepository {
         AddParameter(command, "@teacher_id", teacherId);
         command.ExecuteNonQuery();
     }
+    public void UndoTeacher(long courseId) {
+        using IDbConnection connection = CreateConnection();
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE courses SET teacher_id = null WHERE id = @id";
+        AddParameter(command, "@id", courseId);
+        command.ExecuteNonQuery();
+    }
     public int UpdateClassroomCount(int classroomNumber) {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
