@@ -1,9 +1,10 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Application.Services;
 
-public class ExamEnrollmentService
+public class ExamEnrollmentService : IExamEnrollmentService
 {
     private readonly IExamEnrollmentRepository _repository;
     private readonly ExamSessionService _examSessionService;

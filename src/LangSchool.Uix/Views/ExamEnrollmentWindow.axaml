@@ -16,6 +16,8 @@
         <DataGrid x:Name="ExamsGrid"
                   Grid.Row="1"
                   AutoGenerateColumns="False"
+                  ItemsSource="{Binding AvailableExams}"
+                  SelectedItem="{Binding SelectedExam, Mode=TwoWay}"
                   Margin="10"
                   Height="300">
             <DataGrid.Columns>
