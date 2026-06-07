@@ -22,7 +22,7 @@
                 <NumericUpDown Grid.Column="2"
                                x:Name="ClassroomCountInput"
                                Minimum="1"
-                               Value="2"/>
+                               Value="{Binding ClassroomCount}"/>
             </Grid>
             <TextBlock Grid.Row="4"
                        x:Name="StatusMessage"

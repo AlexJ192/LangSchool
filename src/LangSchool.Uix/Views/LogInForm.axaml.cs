@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -9,16 +11,32 @@ namespace LangSchool.Uix.Views;
 public partial class LogInForm : Window
 {
     private readonly LoginViewModel _viewModel;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseService _courseService;
+    private readonly ITeacherService _teacherService;
+    private readonly StudentService _studentService;           
+    private readonly CourseEnrollmentService _enrollmentService; 
+    private readonly EmailService _emailService;
+    private readonly TopStudentsNotificationService _topStudentsService;
+    private readonly IClassroomConfigService _classroomConfigService;
 
     public LogInForm()
     {
         InitializeComponent();
+        _enrollmentRepository = new CourseEnrollmentDbRepository();
+        _courseService = new CourseService();
+        _teacherService = new TeacherService(new TeacherDbRepository());
+        _studentService = new StudentService();                   
+        _enrollmentService = new CourseEnrollmentService();        
+        _emailService = new EmailService();  
         _viewModel = new LoginViewModel(new UserDbRepository());
+        _classroomConfigService = new ClassroomConfigService();
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
+        _topStudentsService = new TopStudentsNotificationService(new StudentPerformanceRepository(), 
+            new CourseDbRepository());
     }
-
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
         _viewModel.Email = EmailTextBox.Text ?? "";
@@ -36,9 +54,9 @@ public partial class LogInForm : Window
         }
         Window homeWindow = role switch
         {
-            Role.Student => new StudentHomeWindow(userId),
-            Role.Teacher => new TeacherHomeWindow(userId),
-            Role.Director => new DirectorHomeWindow(userId),
+            Role.Student => new StudentHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
+            Role.Teacher => new TeacherHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository),
+            Role.Director => new DirectorHomeWindow(userId, _courseService, _teacherService, _studentService, _enrollmentService, _emailService, _enrollmentRepository,_topStudentsService,_classroomConfigService),
             _ => throw new InvalidOperationException($"Unknown role: {role}")
         };
         homeWindow.Show();

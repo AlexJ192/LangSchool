@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -10,16 +11,24 @@ namespace LangSchool.Uix.Views;
 public partial class ProfileWindow : Window
 {
     private readonly ProfileViewModel _viewModel;
+    private readonly ICourseService _courseService;
+    private readonly ITeacherService _teacherService;
+    private readonly StudentService _studentService;
+    private readonly EmailService _emailService;
+    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly ICourseEnrollmentRepository _enrollmentRepository;
 
-    public ProfileWindow(long studentId, StudentService? studentService = null)
+    public ProfileWindow(long studentId,ICourseService courseService, ITeacherService teacherService, ICourseEnrollmentRepository enrollmentRepository, StudentService? studentService = null)
     {
         InitializeComponent();
+        _courseService = courseService;
+        _teacherService = teacherService;
+        _enrollmentRepository = enrollmentRepository;
         var service= studentService ?? new StudentService();
         _viewModel = new ProfileViewModel(service, studentId);
         DataContext = _viewModel;
         this.Opened += (_, _) => SetUpPage();
     }
-
     private void SetUpPage()
     {
         FirstNameBox.Text = _viewModel.Name;
@@ -33,7 +42,6 @@ public partial class ProfileWindow : Window
         GenderBox.IsEnabled = _viewModel.IsGenderEnabled;
         PenaltyPointsBox.Text = _viewModel.PenaltyPoints.ToString();
     }
-
     private void SaveChangesButton_Click(object? sender, RoutedEventArgs e)
     {
         _viewModel.Name = FirstNameBox.Text ?? "";
@@ -47,7 +55,7 @@ public partial class ProfileWindow : Window
         
         if (_viewModel.Save())
         {
-            new ProfileWindow(_viewModel.StudentId).Show();
+            new ProfileWindow(_viewModel.StudentId, _courseService, _teacherService, _enrollmentRepository).Show();
             Close();
         }
         else
@@ -55,7 +63,6 @@ public partial class ProfileWindow : Window
             UserViewModel.ShowStatusMessage(StatusMessage, _viewModel.ErrorMessage, isError: true);
         }
     }
-
     private void DeleteProfileButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.DeleteProfile())
@@ -70,12 +77,10 @@ public partial class ProfileWindow : Window
 
     private void HomeButton_Click(object? sender, RoutedEventArgs e)
     {
-        new StudentHomeWindow(_viewModel.StudentId).Show();
+        new StudentHomeWindow(_viewModel.StudentId, _courseService, _teacherService,_studentService,_enrollmentService,_emailService, _enrollmentRepository).Show();
         Close();
     }
-
     private void LogoutButton_Click(object? sender, RoutedEventArgs e) => NavigateToLogin();
-    
     private void NavigateToLogin()
     {
         new LogInForm().Show();
@@ -83,7 +88,8 @@ public partial class ProfileWindow : Window
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)
     {
-        var window = new CourseOverviewWindow(_viewModel.StudentId, true);
+        var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _viewModel.StudentId, true, false);
+        var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }
     private async void ExamButton_Click(object? sender, RoutedEventArgs e)
