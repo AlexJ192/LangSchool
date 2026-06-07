@@ -5,6 +5,8 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 
@@ -13,9 +15,10 @@ namespace LangSchool.Uix.Views;
 public partial class ReleaseTeacherWindow : Window
 {
     private TeacherService _teacherService;
-    private CourseService _courseService;
+    private ICourseService _courseService;
+    private ICourseQueryService _courseQueryService;
     private Teacher? _currentTeacher;
-    private List<Course> _currentCourses;
+    private List<CourseDisplayDto> _currentCourses;
     private readonly TeacherViewModel _viewModel;
 
     public ReleaseTeacherWindow()
@@ -23,6 +26,7 @@ public partial class ReleaseTeacherWindow : Window
         InitializeComponent();
         _teacherService = new TeacherService(new TeacherDbRepository());
         _courseService = new CourseService(new CourseDbRepository());
+        _courseQueryService= new CourseQueryService(new CourseDbRepository());
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
         TeachersGrid.ItemsSource = _viewModel.Teachers;
@@ -63,7 +67,7 @@ public partial class ReleaseTeacherWindow : Window
 
     private void LoadTeacherCourses()
     {
-        List<Course> allCourses = _courseService.GetCoursesByTeacher(_currentTeacher!.Id);
+        List<CourseDisplayDto> allCourses = _courseQueryService.GetCoursesByTeacher(_currentTeacher!.Id);
         _currentCourses = allCourses.Where(course => course.Status == CourseStatus.Scheduled || course.Status == CourseStatus.Active).ToList();
 
         CoursesPanel.Children.Clear();
@@ -77,7 +81,7 @@ public partial class ReleaseTeacherWindow : Window
         {
             CoursesPanel.Children.Add(new TextBlock { Text = $"Ukupno aktivnih kurseva: {_currentCourses.Count}", });
 
-            foreach (Course course in _currentCourses)
+            foreach (var course in _currentCourses)
             {
                 var courseInfo = new TextBlock { Text = $"ID: {course.Id} | {course.Language} {course.LanguageLevel} | {course.StartDate:dd.MM.yyyy}" };
                 CoursesPanel.Children.Add(courseInfo);
@@ -104,7 +108,7 @@ public partial class ReleaseTeacherWindow : Window
 
         try
         {
-            _courseService.ReplaceTeacher(courseId, newTeacherId);
+            _teacherService.ReplaceTeacher(courseId, newTeacherId);
             UserViewModel.ShowStatusMessage(StatusMessage, $"Kurs {courseId} je zamenjen!", false);
             LoadTeacherCourses();
             CourseIdBox.Text = "";

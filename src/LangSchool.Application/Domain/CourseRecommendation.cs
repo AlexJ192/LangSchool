@@ -4,12 +4,10 @@ public class CourseRecommendation
 {
     public Course Course { get; set; } = null!;
     public string RecommendationReason { get; set; } = string.Empty;
-    public CourseRecommendation(Course course, string reason)
-    {
+    public CourseRecommendation(Course course, string reason) {
         Course = course;
         RecommendationReason = reason;
     }
-    
     public string Language => Course?.Language ?? "Nepoznat";
     public string LanguageLevel => Course?.LanguageLevel.ToString() ?? "?";
     public DateOnly StartDate => Course?.StartDate ?? default;

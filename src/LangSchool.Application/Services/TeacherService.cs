@@ -2,23 +2,33 @@ using System.Text.RegularExpressions;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Application.Services;
 
-public class TeacherService : UserService
+public class TeacherService : UserService,ITeacherService
 {
     private readonly ITeacherRepository _teacherRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
     private readonly ITeacherRatingRepository _teacherRatingRepository;
-    public TeacherService(ITeacherRepository teacherRepository, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
+    private readonly DateRangeValidator _dateRangeValidator;
+    private readonly ICourseQueryService _courseQueryService;
+    private readonly CourseValidator _validator;
+    private readonly TeacherValidator _teacherValidator;
+    public TeacherService(ITeacherRepository teacherRepository, ICourseQueryService? courseQueryService=null,CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
     {
         _teacherRepository = teacherRepository;
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRatingRepository = new TeacherRatingDbRepository();
+        _courseQueryService=courseQueryService ?? new CourseQueryService();
+        _dateRangeValidator=new DateRangeValidator(_courseRepository, _examSessionRepository);
+        _teacherValidator = new TeacherValidator();
+        _validator = courseValidator ?? new CourseValidator(_courseRepository,_dateRangeValidator,_teacherValidator);
     }
-
+    public Teacher? GetById(long teacherId)=>_teacherRepository.GetById(teacherId);
     public void ValidateTeacher(Teacher teacher)
     {
         ValidateUser(teacher);
@@ -27,7 +37,6 @@ public class TeacherService : UserService
         ValidateLanguageLevels(teacher);
         ValidateLanguageAndLevelsMatch(teacher);
     }
-    
     private static void ValidateTeacherId(Teacher teacher)
     {
         if (string.IsNullOrWhiteSpace(teacher.Id.ToString())) throw new Exception("Unesite ID predavača.");
@@ -36,7 +45,6 @@ public class TeacherService : UserService
     {
         if (string.IsNullOrWhiteSpace(teacher.Language)) throw new Exception("Jezik je obavezno polje.");
     }
-
     private static void ValidateLanguageLevels(Teacher teacher)
     {
         if(string.IsNullOrWhiteSpace(teacher.LanguageLevel)) throw new Exception("Nivo jezika je obavezno polje.");
@@ -46,21 +54,18 @@ public class TeacherService : UserService
             if (!Enum.TryParse<LanguageLevel>(levelString, true, out _)) throw new Exception($"Nevažeći nivo: {levelString}. Dozvoljeni nivoi: {string.Join(", ", Enum.GetNames<LanguageLevel>())}");
         }
     }
-
     private static void ValidateLanguageAndLevelsMatch(Teacher teacher)
     {
         var languages = teacher.Language.Split(',').Select(lang => lang.Trim()).ToList();
         var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
         if (languages.Count != languageLevels.Count) throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
     }
-
     public long CreateTeacher(Teacher teacher)
     {
         ValidateTeacher(teacher);
         if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null) throw new Exception("Predavač  već postoji!");
         return _teacherRepository.Insert(teacher);
     }
-
     public int UpdateTeacher(Teacher teacher)
     {
         ValidateTeacher(teacher);
@@ -73,16 +78,13 @@ public class TeacherService : UserService
         }
         return _teacherRepository.Update(teacher);
     }
-
     public int DeleteTeacher(Teacher teacher)
     {
         if (HasActiveCourse(teacher)) throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");
-         if (HasFutureExam(teacher)) throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
-         return _teacherRepository.Delete(teacher);
+        if (HasFutureExam(teacher)) throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
+        return _teacherRepository.Delete(teacher);
     }
-
     public List<Teacher> GetAllTeachers()=> _teacherRepository.GetAllTeachers();
-    
     public bool HasActiveCourse(Teacher teacher)
     {
         var teacherCourses = _courseRepository.GetByTeacherId(teacher.Id);
@@ -93,51 +95,37 @@ public class TeacherService : UserService
         var teacherExams = _examSessionRepository.GetByTeacherId(teacher.Id);
         return teacherExams.Any(e => e.ExamDateTime > DateTime.Now && e.Status != ExamSessionStatus.Cancelled);
     }
-    
     public List<Teacher> GetTeachersByLanguageAndLevel(string language, LanguageLevel level, ClassDays days, DateOnly startDate, int durationInWeeks)
     {
         var allTeachers = _teacherRepository.GetAllTeachers();
         var filteredTeachers = new List<Teacher>();
-        var validator = new CourseValidator(_courseRepository);
         var endDate = startDate.AddDays(durationInWeeks * 7);
-    
         foreach (var teacher in allTeachers)
         {
             if (IsTeacherQualified(teacher, language, level))
             {
-                bool hasConflict = validator.HasScheduleConflict(teacher.Id, startDate, endDate, days);
-                if (!hasConflict) 
-                {
-                    filteredTeachers.Add(teacher);
-                }
+                var range = DateRangeDto.Create(teacher.Id, startDate, endDate, days);
+                bool hasConflict = _dateRangeValidator.HasCourseConflict(range);
+                if (!hasConflict) filteredTeachers.Add(teacher);
             }
         }
-    
-        return filteredTeachers
-            .OrderByDescending(t => GetTeacherLevelForLanguage(t, language))
-            .ThenByDescending(t => GetTeacherAverageRating(t.Id))
-            .ToList();
+        return filteredTeachers.OrderByDescending(t => GetTeacherLevelForLanguage(t, language)).ThenByDescending(t => GetTeacherAverageRating(t.Id)).ToList();
     }
-
     private bool IsTeacherQualified(Teacher teacher, string targetLanguage, LanguageLevel targetLevel)
     {
         var languages = teacher.Language?.Split(',').Select(l => l.Trim()).ToList() ?? new List<string>();
         var levels = teacher.LanguageLevel?.Split(',').Select(l => l.Trim().ToUpper()).ToList() ?? new List<string>();
-        
         for (int i = 0; i < languages.Count; i++)
         {
             if (i >= levels.Count) break;
             if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase))
             {
-                if (IsLevelSufficient(levels[i], targetLevel.ToString()))
-                {
-                    return true;
-                }
+                if (IsLevelSufficient(levels[i], targetLevel.ToString())) return true;
+                
             }
         }
         return false;
     }
-
     private int GetTeacherLevelForLanguage(Teacher teacher, string targetLanguage)
     {
         var languages = teacher.Language?.Split(',').Select(l => l.Trim()).ToList() ?? new List<string>();
@@ -146,35 +134,23 @@ public class TeacherService : UserService
         for (int i = 0; i < languages.Count; i++)
         {
             if (i >= levels.Count) break;
-            if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase))
-            {
-                return GetLevelValue(levels[i]);
-            }
+            if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase)) return GetLevelValue(levels[i]);
         }
         return 0;
     }
-
-    private bool IsLevelSufficient(string teacherLevel, string requiredLevel)
-    {
-        return GetLevelValue(teacherLevel) >= GetLevelValue(requiredLevel);
+    private bool IsLevelSufficient(string teacherLevel, string requiredLevel)=>GetLevelValue(teacherLevel) >= GetLevelValue(requiredLevel);
+    private int GetLevelValue(string level)=>level.ToUpper() switch { "A1" => 1, "A2" => 2, "B1" => 3, "B2" => 4, "C1" => 5, "C2" => 6, _ => 0 };
+    public double GetTeacherAverageRating(long teacherId)=>_teacherRatingRepository.GetAverageRatingForTeacher(teacherId); 
+    public void ReplaceTeacher(long courseId, long newTeacherId) {
+        var course = _courseQueryService.GetExistingCourse(courseId);
+        var newTeacher = GetTeacher(newTeacherId);
+        _validator.ValidateTeacherSuitability(newTeacher, course);
+        _courseRepository.ReplaceTeacher(courseId, newTeacherId);
     }
-
-    private int GetLevelValue(string level)
-    {
-        return level.ToUpper() switch
-        {
-            "A1" => 1,
-            "A2" => 2,
-            "B1" => 3,
-            "B2" => 4,
-            "C1" => 5,
-            "C2" => 6,
-            _ => 0
-        };
-    }
-
-    public double GetTeacherAverageRating(long teacherId)
-    {
-        return _teacherRatingRepository.GetAverageRatingForTeacher(teacherId);
+    
+    private Teacher GetTeacher(long teacherId) {
+        var teacherRepository = new TeacherDbRepository();
+        var teacher = teacherRepository.GetById(teacherId);
+        return teacher ?? throw new CourseValidator.CourseValidationException($"Predavač sa ID {teacherId} ne postoji");
     }
 }

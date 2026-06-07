@@ -5,28 +5,29 @@ using Avalonia.Markup.Xaml;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
 
 public partial class GradingStudentsWindow : Window
 {
-    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly ICourseEnrollmentService _enrollmentService;
     private readonly StudentService _studentService;
+    private readonly ICourseClosureService _courseClosureService;
+    private readonly ICourseQueryService _courseQueryService;
     private StudentViewModel? _selectedStudent;
-    private readonly CourseService _courseService;
+    private readonly ICourseService _courseService;
     private readonly CourseViewModel _course;
 
-    public GradingStudentsWindow(
-        CourseViewModel course, 
-        long teacherId,
-        StudentService? studentService = null,
-        CourseService? courseService = null)
+    public GradingStudentsWindow(CourseViewModel course, long teacherId, ICourseService courseService, StudentService? studentService = null, ICourseQueryService? courseQueryService = null, ICourseEnrollmentService? enrollmentService = null)
     {
         _course = course;
         _enrollmentService = new CourseEnrollmentService();
         _studentService = studentService ?? new StudentService();
-        _courseService = courseService ?? new CourseService();
+        _courseService = courseService;
+        _courseClosureService = new CourseClosureService();
+        _courseQueryService = courseQueryService;
         InitializeComponent();
     }
 
@@ -90,16 +91,11 @@ public partial class GradingStudentsWindow : Window
 
     private async void FinishCourseClosingButton_Click(object? sender, RoutedEventArgs e)
     {
-        CourseClosingForm closingForm =
-            new CourseClosingForm(_course.Id);
-
+        var closingViewModel = new CourseClosingViewModel(_course.Id, _courseQueryService, _courseClosureService);
+        var closingForm = new CourseClosingForm(closingViewModel);
         bool result = await closingForm.ShowDialog<bool>(this);
-
-        if (!result)
-            return;
-
-        _courseService.FinishCourse(_course.Id);
-
+        if (!result) return;
+        _courseClosureService.FinishCourse(_course.Id);
         Close();
     }
 }
