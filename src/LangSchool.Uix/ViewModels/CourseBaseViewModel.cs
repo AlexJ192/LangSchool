@@ -7,13 +7,16 @@ namespace LangSchool.Uix.ViewModels;
 public class CourseBaseViewModel : BaseViewModel
 {
     protected readonly ICourseService _courseService;
+    protected readonly ICourseQueryService _queryService;
     protected readonly ITeacherService _teacherService;
     protected readonly StudentService _studentService;
-    protected readonly CourseEnrollmentService _enrollmentService;
+    protected readonly ICourseEnrollmentService _enrollmentService;
     protected readonly EmailService _emailService;
     protected readonly long _userId;
+    protected readonly ICourseEnrollmentService _courseEnrollmentService;
+    protected readonly ICourseClosureService _courseClosureService;
 
-    protected CourseBaseViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, long userId)
+    protected CourseBaseViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, ICourseEnrollmentService enrollmentService, EmailService emailService, long userId,ICourseQueryService? queryService = null, ICourseEnrollmentService? courseEnrollmentService = null,ICourseClosureService? courseClosureService=null)
     {
         _courseService = courseService;
         _teacherService = teacherService;
@@ -21,12 +24,18 @@ public class CourseBaseViewModel : BaseViewModel
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _userId = userId;
+        _queryService = queryService ?? new CourseQueryService();
+        _courseEnrollmentService = courseEnrollmentService ?? new CourseEnrollmentService(); 
+        _courseClosureService = courseClosureService ?? new CourseClosureService();
     }
     public ICourseService GetCourseService() => _courseService;
     public ITeacherService GetTeacherService() => _teacherService;
     public StudentService GetStudentService() => _studentService;
-    public CourseEnrollmentService GetEnrollmentService() => _enrollmentService;
+    public ICourseEnrollmentService GetEnrollmentService() => _enrollmentService;
     public EmailService GetEmailService() => _emailService;
+    public ICourseQueryService GetCourseQueryService() => _queryService;
+    public ICourseEnrollmentService GetCourseEnrollmentService() => _courseEnrollmentService;
+    public ICourseClosureService GetCourseClosureService() => _courseClosureService;
     public long GetUserId() => _userId;
-    public CourseDisplayDto? GetCourseById(long id) => _courseService.GetCourseById(id);
+    public CourseDisplayDto? GetCourseById(long id) => _queryService.GetCourseById(id);
 }

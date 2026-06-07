@@ -9,17 +9,18 @@ using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 public partial class StudentHomeWindow : Window {
     private readonly long _userId;
+    private readonly ICourseQueryService _queryService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private ObservableCollection<CourseViewModel> _activeCourses;
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
     private readonly TeacherRatingService _ratingService;
     private readonly EmailService _emailService;
-    private readonly CourseEnrollmentService  _enrollmentService;
+    private readonly  ICourseEnrollmentService  _enrollmentService;
     private readonly StudentService _studentService;
     private readonly CourseRecommendationService _recommendationService;
     private ObservableCollection<CourseViewModel> _completedCourses;
-    public StudentHomeWindow( long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository) {
+    public StudentHomeWindow( long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository, ICourseQueryService? courseQueryService=null) {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
@@ -28,6 +29,7 @@ public partial class StudentHomeWindow : Window {
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
+        _queryService=courseQueryService ?? new CourseQueryService();
         _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentDbRepository());
         _recommendationService = new CourseRecommendationService(new CourseDbRepository());
         LoadCourses();
@@ -41,7 +43,7 @@ public partial class StudentHomeWindow : Window {
         _activeCourses = new ObservableCollection<CourseViewModel>();
         var withdrawalRepository = new WithdrawalDbRepository();
         foreach (var course in activeCourses) {
-            var courseDto = _courseService.GetCourseById(course.Id);
+            var courseDto = _queryService.GetCourseById(course.Id);
             if (courseDto == null) continue;
             var viewModel = new CourseViewModel(courseDto,_teacherService);
             viewModel.CanRequestWithdrawal = CanRequestWithdrawal(course);
@@ -56,7 +58,7 @@ public partial class StudentHomeWindow : Window {
         _completedCourses = new ObservableCollection<CourseViewModel>();
         var ratingRepo = new TeacherRatingDbRepository();
         foreach (var course in completedCourses) {
-            var courseDto = _courseService.GetCourseById(course.Id);
+            var courseDto = _queryService.GetCourseById(course.Id);
             if (courseDto == null) continue;
             var viewModel = new CourseViewModel(courseDto,_teacherService);
             viewModel.CanRateTeacher = !ratingRepo.HasRated(_userId, course.Id);
@@ -118,7 +120,7 @@ public partial class StudentHomeWindow : Window {
             var fullCourse = courseRepository.GetById(courseId);
             if (fullCourse == null) return;
             var recommendations = _recommendationService.GetRecommendationsForCompletedCourse(fullCourse);
-            var dialog = new CourseRecommendationsWindow(_courseService, _userId, recommendations, () => LoadActiveCourses());
+            var dialog = new CourseRecommendationsWindow(_courseService, _userId, recommendations, () => LoadActiveCourses(),_enrollmentService);
             await dialog.ShowDialog(this);
         }
     }

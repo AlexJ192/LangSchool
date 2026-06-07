@@ -22,9 +22,11 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     public bool IsStudentMode => _isStudent;
     public bool IsDirectorMode => _isDirector;
     public bool IsTeacherMode => !_isStudent && !_isDirector;
-    public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, long userId, bool isStudent = false, bool isDirector = false) : base(courseService, teacherService, studentService, enrollmentService, emailService, userId) {
+    private readonly ICourseQueryService _courseQueryService;
+    public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, ICourseEnrollmentService enrollmentService, EmailService emailService, long userId, bool isStudent = false, bool isDirector = false,ICourseQueryService? courseQueryService=null) : base(courseService, teacherService, studentService, enrollmentService, emailService, userId) {
         _isStudent = isStudent;
         _isDirector = isDirector;
+        _courseQueryService = courseQueryService ??  new CourseQueryService();
         Management = new CourseManagementViewModel(courseService, userId);
         Enrollment = new CourseEnrollmentViewModel(courseService, userId);
         Filters.PropertyChanged += (_, _) => LoadCourses();
@@ -39,8 +41,8 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
         RefreshDisplay();  
     }
     private List<CourseDisplayDto> GetCoursesByRole() {
-        if (_isDirector) return _courseService.GetAllCourses();
-        return _isStudent ? _courseService.GetAvailableCourses() : _courseService.GetCoursesByTeacher(_userId);
+        if (_isDirector) return _courseQueryService.GetAllCourses();
+        return _isStudent ? _courseQueryService.GetAvailableCourses() : _courseQueryService.GetCoursesByTeacher(_userId);
     }
     public void ResetFilters() {
         Filters.Reset();
@@ -55,7 +57,7 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     public void SortByStatus() => Sorting.SortBy(CourseSortField.Status);
     public void SortByOnline() => Sorting.SortBy(CourseSortField.IsOnline);
     public async Task LoadClosingCourses() {
-        var closingCourses = _courseService.GetClosingCourses(_userId);
+        var closingCourses = _courseQueryService.GetClosingCourses(_userId);
         await MapCoursesToGrid(closingCourses);
     }
      private void ApplyDisplay() {

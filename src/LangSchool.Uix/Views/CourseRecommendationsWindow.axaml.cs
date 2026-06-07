@@ -7,15 +7,17 @@ using LangSchool.Application.Services.ServiceInterfaces;
 namespace LangSchool.Uix.Views;
 public partial class CourseRecommendationsWindow : Window {
     private readonly ICourseService _courseService;
+    private readonly ICourseEnrollmentService _courseEnrollmentService;
     private readonly long _studentId;
     private readonly ObservableCollection<CourseRecommendation> _recommendations;
     private readonly Action _onEnrollSuccess;
     public CourseRecommendationsWindow() {
         InitializeComponent();
     }
-    public CourseRecommendationsWindow(ICourseService courseService, long studentId, List<CourseRecommendation> recommendations, Action onEnrollSuccess) {
+    public CourseRecommendationsWindow(ICourseService courseService, long studentId, List<CourseRecommendation> recommendations, Action onEnrollSuccess,ICourseEnrollmentService courseEnrollmentService) {
         InitializeComponent();
         _courseService = courseService;
+        _courseEnrollmentService = courseEnrollmentService; 
         _studentId = studentId;
         _onEnrollSuccess = onEnrollSuccess;
         _recommendations = new ObservableCollection<CourseRecommendation>(recommendations);
@@ -25,7 +27,7 @@ public partial class CourseRecommendationsWindow : Window {
    private async void EnrollButton_Click(object? sender, RoutedEventArgs e) {
     if (sender is Button btn && btn.Tag is long courseId)
     { try {
-            _courseService.RequestCourseEnrollment(_studentId, courseId);
+            _courseEnrollmentService.RequestCourseEnrollment(_studentId, courseId);
             var dialog = new Window { Title = "Uspešna prijava", Width = 300, Height = 150, WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false };
             var stackPanel = new StackPanel { Margin = new Thickness(20), Spacing = 16 };
             stackPanel.Children.Add(new TextBlock { Text = "Uspešno ste se prijavili na kurs.", TextWrapping = Avalonia.Media.TextWrapping.Wrap, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center });

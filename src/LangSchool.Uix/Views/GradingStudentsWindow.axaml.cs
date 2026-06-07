@@ -12,19 +12,22 @@ namespace LangSchool.Uix.Views;
 
 public partial class GradingStudentsWindow : Window
 {
-    private readonly CourseEnrollmentService _enrollmentService;
+    private readonly ICourseEnrollmentService _enrollmentService;
     private readonly StudentService _studentService;
+    private readonly ICourseClosureService _courseClosureService;
+    private readonly ICourseQueryService _courseQueryService;
     private StudentViewModel? _selectedStudent;
     private readonly ICourseService _courseService;
     private readonly CourseViewModel _course;
 
-    public GradingStudentsWindow(CourseViewModel course, long teacherId, ICourseService courseService, StudentService? studentService = null
-    )
+    public GradingStudentsWindow(CourseViewModel course, long teacherId, ICourseService courseService, StudentService? studentService = null, ICourseQueryService? courseQueryService = null, ICourseEnrollmentService? enrollmentService = null)
     {
         _course = course;
         _enrollmentService = new CourseEnrollmentService();
         _studentService = studentService ?? new StudentService();
         _courseService = courseService;
+        _courseClosureService = new CourseClosureService();
+        _courseQueryService = courseQueryService;
         InitializeComponent();
     }
 
@@ -88,11 +91,11 @@ public partial class GradingStudentsWindow : Window
 
     private async void FinishCourseClosingButton_Click(object? sender, RoutedEventArgs e)
     {
-        var closingViewModel = new CourseClosingViewModel(_courseService, _course.Id);
+        var closingViewModel = new CourseClosingViewModel(_course.Id, _courseQueryService, _courseClosureService);
         var closingForm = new CourseClosingForm(closingViewModel);
         bool result = await closingForm.ShowDialog<bool>(this);
         if (!result) return;
-        _courseService.FinishCourse(_course.Id);
+        _courseClosureService.FinishCourse(_course.Id);
         Close();
     }
 }

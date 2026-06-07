@@ -103,7 +103,7 @@ public partial class CourseOverviewWindow : Window {
         if (_viewModel.SelectedCourse == null) return;
         var courseDto = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
         if (courseDto == null) return;
-        var detailsViewModel = new CourseDetailsViewModel( _viewModel.GetCourseService(), _viewModel.GetTeacherService(), _viewModel.GetStudentService(), _viewModel.GetEnrollmentService(), _viewModel.GetEmailService(), courseDto, _viewModel.GetUserId());
+        var detailsViewModel = new CourseDetailsViewModel( _viewModel.GetCourseService(), _viewModel.GetTeacherService(), _viewModel.GetStudentService(), _viewModel.GetEnrollmentService(), _viewModel.GetEmailService(), courseDto, _viewModel.GetUserId(),_viewModel.GetCourseEnrollmentService());
         var courseDetailsWindow = new CourseDetailsWindow(detailsViewModel);
         courseDetailsWindow.Show();
         this.Close(); }
@@ -114,7 +114,7 @@ public partial class CourseOverviewWindow : Window {
         if (course == null) return;
         var bestTeacher = _viewModel.GetTeacherService().GetTeachersByLanguageAndLevel(course.Language, course.LanguageLevel, course.ClassDays,course.StartDate, course.DurationInWeeks).FirstOrDefault();
         if (bestTeacher != null) {
-            _viewModel.GetCourseService().ReplaceTeacher(course.Id, bestTeacher.Id);
+            _viewModel.GetTeacherService().ReplaceTeacher(course.Id, bestTeacher.Id);
             await LoadCourses();
             UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen kursu.", isError: false);
         }else { UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true); } }
