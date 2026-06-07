@@ -7,16 +7,16 @@ public class ExamEnrollmentService
 {
     private readonly IExamEnrollmentRepository _repository;
     private readonly ExamSessionService _examSessionService;
-    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
+    private readonly ICourseEnrollmentQueryRepository _courseEnrollmentQueryRepository;
 
     public ExamEnrollmentService(
         IExamEnrollmentRepository? repository = null,
         ExamSessionService? examSessionService = null,
-        ICourseEnrollmentRepository? courseEnrollmentRepository = null)
+        ICourseEnrollmentQueryRepository? courseEnrollmentQueryRepository = null)
     {
         _repository = repository ?? new ExamEnrollmentDbRepository();
         _examSessionService = examSessionService ?? new ExamSessionService();
-        _courseEnrollmentRepository = courseEnrollmentRepository ?? new CourseEnrollmentDbRepository();
+        _courseEnrollmentQueryRepository = courseEnrollmentQueryRepository ?? new CourseEnrollmentQueryRepository();
     }
 
     public bool IsStudentEnrolledInExam(long studentId, long examId)
@@ -46,7 +46,7 @@ public class ExamEnrollmentService
         if (_repository.IsExamFull(examId)) throw new Exception("Nema slobodnih mesta na ispitu.");
         if (_repository.IsStudentEnrolledInExam(studentId, examId)) throw new Exception("Već ste prijavljeni na ovaj ispit.");
 
-        var completedCourses = _courseEnrollmentRepository.GetCompletedCourseEnrollments(studentId);
+        var completedCourses = _courseEnrollmentQueryRepository.GetCompletedCourseEnrollments(studentId);
         bool hasCompletedCourse = completedCourses.Any(c => c.Language == exam.Language && c.LanguageLevel >= exam.LanguageLevel);
 
         if (!hasCompletedCourse) throw new Exception($"Nemate završen kurs za {exam.Language} {exam.LanguageLevel}. Morate prvo završiti kurs.");
@@ -57,7 +57,7 @@ public class ExamEnrollmentService
     public List<ExamSession> GetAvailableExamsForStudent(long studentId)
     {
         var availableExams = new List<ExamSession>();
-        var completedCourses = _courseEnrollmentRepository.GetCompletedCourseEnrollments(studentId);
+        var completedCourses = _courseEnrollmentQueryRepository.GetCompletedCourseEnrollments(studentId);
 
         foreach (var course in completedCourses)
         {

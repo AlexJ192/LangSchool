@@ -34,7 +34,7 @@ public partial class LogInForm : Window
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
-        _topStudentsService = new TopStudentsNotificationService(new CourseEnrollmentDbRepository(), 
+        _topStudentsService = new TopStudentsNotificationService(new StudentPerformanceRepository(), 
             new CourseDbRepository());
     }
     private void LoginButton_Click(object? sender, RoutedEventArgs e)

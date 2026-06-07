@@ -96,7 +96,7 @@ public partial class CourseOverviewWindow : Window {
         if (sender is Button btn && btn.Tag is long courseId) {
             var course = _viewModel.Courses.FirstOrDefault(c => c.Id == courseId);
             if (course == null) return;
-            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentDbRepository());
+            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository());
             var dialog = new CourseWithdrawalRequestsWindow(withdrawalService, _viewModel.GetUserId(), courseId, $"{course.Language} {course.LanguageLevel}");
             await dialog.ShowDialog(this); } }
     private void CourseDetailsButton_Click(object? sender, RoutedEventArgs e) {
