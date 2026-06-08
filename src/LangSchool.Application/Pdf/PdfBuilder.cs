@@ -1,25 +1,9 @@
+using LangSchool.Application.Services.DTOs.Pdf;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 namespace LangSchool.Application.Pdf;
-
-// Assume this DTO lives in your Application DTO folder
-public class StudentReportDto
-{
-    public string Title { get; set; } = "Izveštaj o učenicima";
-    public DateTime GenerationDate { get; set; } = DateTime.Now;
-    public List<StudentDetailsDto> Students { get; set; } = new();
-}
-
-public class StudentDetailsDto
-{
-    public string Id { get; set; } = string.Empty;
-    public string FirstName { get; set; } = string.Empty;
-    public string LastName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
-}
 
 public class PdfBuilder
 {
