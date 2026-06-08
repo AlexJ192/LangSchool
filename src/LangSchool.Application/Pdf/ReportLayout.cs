@@ -29,7 +29,7 @@ public static class ReportLayoutExtensions
                         .FontColor(ReportTheme.PrimaryColor);
                     row.ConstantItem(160)
                         .AlignRight()
-                        .Text($"Generisano: {generationDate:dd.MM.yyyy. HH:mm}")
+                        .Text($"Generisano: {generationDate:dd.MM.yyyy.} u {generationDate:HH:mm}")
                         .FontSize(9)
                         .FontColor(ReportTheme.SecondaryColor);
                 });
