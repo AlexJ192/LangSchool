@@ -22,29 +22,51 @@ public static class ReportLayoutExtensions
             {
                 headerCol.Item().Row(row =>
                 {
-                    // Fixed: Safely fallback to standard text styles to ensure zero build errors
-                    row.RelativeItem().Text(reportTitle.ToUpper()).Bold().FontSize(16).FontColor(Colors.Blue.Darken3);
-                    row.ConstantItem(150).AlignRight().Text($"Generisano: {generationDate:dd.MM.yyyy}").FontSize(9);
+                    row.RelativeItem()
+                        .Text(reportTitle)
+                        .FontSize(18)
+                        .Bold()
+                        .FontColor(ReportTheme.PrimaryColor);
+                    row.ConstantItem(160)
+                        .AlignRight()
+                        .Text($"Generisano: {generationDate:dd.MM.yyyy.}")
+                        .FontSize(9)
+                        .FontColor(ReportTheme.SecondaryColor);
                 });
 
-                headerCol.Item().PaddingTop(5).LineHorizontal(1).LineColor(Colors.Blue.Darken3);
+                headerCol.Item()
+                    .PaddingTop(5)
+                    .LineHorizontal(2)
+                    .LineColor(ReportTheme.PrimaryColor);
+                
+                headerCol.Item()
+                    .PaddingTop(2)
+                    .LineHorizontal(1)
+                    .LineColor(ReportTheme.SecondaryColor);
             });
 
             page.Content().PaddingVertical(0.8f, Unit.Centimetre).Element(contentAction);
 
             page.Footer().Column(footerCol =>
             {
-                footerCol.Item().LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
+                footerCol.Item().LineHorizontal(0.5f).LineColor(ReportTheme.BorderColor);
                 footerCol.Item().PaddingTop(4).Row(row =>
                 {
-                    row.RelativeItem().Text("Menadžment dokument").FontSize(8).Italic();
-                    row.RelativeItem().AlignRight().Text(x =>
-                    {
-                        x.Span("Stranica ");
-                        x.CurrentPageNumber();
-                        x.Span(" od ");
-                        x.TotalPages();
-                    });
+                    row.RelativeItem()
+                        .Text("LangSchool - Menadžment dokument")
+                        .FontSize(8)
+                        .Italic()
+                        .FontColor(ReportTheme.MutedTextColor);
+                    
+                    row.RelativeItem()
+                        .AlignRight()
+                        .Text(x =>
+                        {
+                            x.Span("Stranica ").FontColor(ReportTheme.MutedTextColor);
+                            x.CurrentPageNumber().FontColor(ReportTheme.PrimaryColor);
+                            x.Span(" od ").FontColor(ReportTheme.MutedTextColor);
+                            x.TotalPages().FontColor(ReportTheme.PrimaryColor);
+                        });
                 });
             });
         });
