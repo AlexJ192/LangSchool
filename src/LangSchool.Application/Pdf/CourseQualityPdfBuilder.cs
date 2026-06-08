@@ -38,13 +38,13 @@ public class CourseQualityPdfBuilder
                 table.Header(header =>
                 {
                     header.Cell().Element(ReportTheme.TableHeaderCell).Text("Metrika");
-                    header.Cell().Element(ReportTheme.TableHeaderCell).Text("Prosjek");
+                    header.Cell().Element(ReportTheme.TableHeaderCell).Text("Prosek");
                     header.Cell().Element(ReportTheme.TableHeaderCell).Text("Varijansa");
                 });
 
-                AddMetricRow(table, "Pokazano znanje", data.AverageKnowledgeGrade, data.KnowledgeVariance,false);
-                AddMetricRow(table, "Aktivnost studenata", data.AverageActivityGrade, data.ActivityVariance,true);
-                AddMetricRow(table, "Ocena predavača", data.AverageTeacherRating, data.TeacherRatingVariance,false);
+                AddMetricRow(table, "Pokazano znanje", data.AverageKnowledgeGrade, data.KnowledgeVariance,true);
+                AddMetricRow(table, "Aktivnost studenata", data.AverageActivityGrade, data.ActivityVariance,false);
+                AddMetricRow(table, "Ocena predavača", data.AverageTeacherRating, data.TeacherRatingVariance,true);
             });
             
             column.Item().Text("Statistika u procentima")
@@ -96,7 +96,7 @@ public class CourseQualityPdfBuilder
                         header.Cell().Element(ReportTheme.TableHeaderCell).Text("Kurs");
                         header.Cell().Element(ReportTheme.TableHeaderCell).Text("Znanje");
                         header.Cell().Element(ReportTheme.TableHeaderCell).Text("Aktivnost");
-                        header.Cell().Element(ReportTheme.TableHeaderCell).Text("Ocjena predavača");
+                        header.Cell().Element(ReportTheme.TableHeaderCell).Text("Ocena predavača");
                         header.Cell().Element(ReportTheme.TableHeaderCell).Text("Završili");
                     });
 
