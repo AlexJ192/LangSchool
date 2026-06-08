@@ -1,5 +1,6 @@
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Pdf;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
@@ -73,5 +74,22 @@ public partial class DirectorHomeWindow : HomeWindow {
     private async void ExamSessionNotificationsButton_Click(object? sender, RoutedEventArgs e) {
         var window = new ExamSessionNotificationsWindow();
         await window.ShowDialog(this);
+    }
+    private async void GenerateCourseQualityReport_Click(object? sender, RoutedEventArgs e)
+    {
+        try {
+            
+            var reportDataService = new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository());
+            var reportData = reportDataService.GetCourseQualityReportData();
+            var pdfBuilder = new CourseQualityPdfBuilder();
+            var pdfBytes = pdfBuilder.Build(reportData);
+            string fileName = $"Izvestaj_KvalitetKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string filePath = Path.Combine(desktopPath, fileName);
+            await File.WriteAllBytesAsync(filePath, pdfBytes);
+            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName}");
+        }catch (Exception ex) {
+            ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
+        }
     }
 }
