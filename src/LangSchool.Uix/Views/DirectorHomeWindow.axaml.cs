@@ -83,11 +83,14 @@ public partial class DirectorHomeWindow : HomeWindow {
             var reportData = reportDataService.GetCourseQualityReportData();
             var pdfBuilder = new CourseQualityPdfBuilder();
             var pdfBytes = pdfBuilder.Build(reportData);
+            string directorEmail = "director@langschool.com";
+            var emailService = new EmailService();
             string fileName = $"Izvestaj_KvalitetKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
             string filePath = Path.Combine(desktopPath, fileName);
             await File.WriteAllBytesAsync(filePath, pdfBytes);
-            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName}");
+            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName} i poslat je na Vas mejl: 'director@example.com'");
         }catch (Exception ex) {
             ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
         }

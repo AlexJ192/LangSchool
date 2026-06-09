@@ -74,4 +74,26 @@ public class EmailService
             " odobrena.";
         await SendEmailAsync(senderEmail, studentEmail, subject, message);
     }
+    public async Task SendReportEmail(string toEmail, byte[] pdfBytes, string fileName)
+    {
+        var message = new MimeMessage();
+        message.From.Add(new MailboxAddress("Lang School", "noreply@langschool.com"));
+        message.To.Add(MailboxAddress.Parse(toEmail));
+        message.Subject = $"LangSchool - {fileName.Replace(".pdf", "")}";
+        var body = new TextPart("plain") { Text = "Poštovani,\n\nU prilogu se nalazi traženi izveštaj o kvalitetu kurseva.\n\nSrdačan pozdrav,\nLangSchool tim" };
+        var attachment = new MimePart("application/pdf") {
+            Content = new MimeContent(new MemoryStream(pdfBytes)),
+            ContentDisposition = new ContentDisposition(ContentDisposition.Attachment),
+            ContentTransferEncoding = ContentEncoding.Base64,
+            FileName = fileName
+        };
+        var multipart = new Multipart("mixed");
+        multipart.Add(body);
+        multipart.Add(attachment);
+        message.Body = multipart;
+        using var client = new SmtpClient();
+        await client.ConnectAsync(SmtpHost, SmtpPort, false);
+        await client.SendAsync(message);
+        await client.DisconnectAsync(true);
+    }
 }
