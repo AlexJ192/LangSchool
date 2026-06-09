@@ -12,4 +12,5 @@ public interface IWithdrawalRepository
     void UpdateStatus(long id,WithdrawalStatus status, string? teacherComment=null);
     bool HasPendingRequest(long studentId, long courseId);
     bool HasActiveWithdrawal(long studentId, long courseId);
+    List<WithdrawalSurvey> GetByCourse(long courseId);
 }
