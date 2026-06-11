@@ -28,7 +28,7 @@ public static class TeacherMenu
             System.Console.WriteLine("    9. Otkaži ispitni termin                                          ");
             System.Console.WriteLine("    10. Obriši ispitni termin                                         ");
             System.Console.WriteLine("    0. Odjava                                                         ");
-            System.Console.WriteLine("\"------------------------------------------------------------------------");
+            System.Console.WriteLine("--------------------------------------------------------------------------");
             System.Console.Write("\n>>>> ");
             string? choice = System.Console.ReadLine();
 
