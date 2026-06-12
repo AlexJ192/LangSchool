@@ -46,7 +46,10 @@ public static class ReflectionHelper
             "CanRateTeacher",
             "CanGetRecommendations",
             "HasTeacher",
-            "CreatedByDirector"
+            "CreatedByDirector",
+            "Role",
+            "Password",
+            "IsDeleted"
         };
         return skipNames.Contains(property.Name);
     }

@@ -37,7 +37,7 @@ public static class MainMenu
                     TeacherMenu.Show(userId);
                     break;
                 case Role.Director:
-                    //DirectorMenu.Show(userId);
+                    DirectorMenu.Show(userId);
                     break;
                 default:
                     System.Console.WriteLine("\nTrenutno nemate nalog za aplikaciju.");
