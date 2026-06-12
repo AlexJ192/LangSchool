@@ -61,12 +61,12 @@ public static class DirectorMenu
                     System.Console.ReadKey();
                     break;
                 case "6":
-                    System.Console.WriteLine("\nOslobodi predavača  ");
+                    System.Console.WriteLine("\nPametni odabir predavača kursa ");
                     System.Console.WriteLine("\nPritisnite enter za nastavak");
                     System.Console.ReadKey();
                     break;
                 case "7":
-                    System.Console.WriteLine("\nPametni odabir ispitivača na ispitu ");
+                    System.Console.WriteLine("\nPametni odabir ispitivača na ispitu");
                     System.Console.WriteLine("\nPritisnite enter za nastavak");
                     System.Console.ReadKey();
                     break;
@@ -74,7 +74,7 @@ public static class DirectorMenu
                     exit = true;
                     break;
                 default:
-                    System.Console.WriteLine("\nIzbarali ste nepostojecu opciju");
+                    System.Console.WriteLine("\nIzbarali ste nepostojeću opciju");
                     break;
             }
         }
