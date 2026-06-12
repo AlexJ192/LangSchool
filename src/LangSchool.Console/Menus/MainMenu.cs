@@ -25,11 +25,15 @@ public static class MainMenu
             if (authResult == null) {
                 System.Console.WriteLine("\nUneli ste neispravan email ili lozinku");
                 System.Console.WriteLine("Pokusajte ponovo");
+                System.Console.WriteLine("Pritisnite bilo koji taster za pvratak na meni");
+                System.Console.ReadKey();
                 continue;
             }
             var (userId, role, isDeleted, isBlocked) = authResult.Value;
             if (isDeleted || isBlocked) {
                 System.Console.WriteLine("\nVaš nalog je deaktiviran. Kontaktirajte administraciju.");
+                System.Console.WriteLine("Pritisnite bilo koji taster za povratak na prijavu");
+                System.Console.ReadKey();
                 continue;
             }
             switch (role) {

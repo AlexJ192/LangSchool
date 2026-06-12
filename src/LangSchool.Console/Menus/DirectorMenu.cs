@@ -75,6 +75,8 @@ public static class DirectorMenu
                     break;
                 default:
                     System.Console.WriteLine("\nIzbarali ste nepostojeću opciju");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
                     break;
             }
         }

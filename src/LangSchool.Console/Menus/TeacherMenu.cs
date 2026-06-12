@@ -73,21 +73,31 @@ public static class TeacherMenu
                     break;
                 case "7":
                     System.Console.WriteLine("\nDodaj novi ispitni termin");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
                     break;
                 case "8":
                     System.Console.WriteLine("\nIzmeni ispitni termin ");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
                     break;
                 case "9":
                     System.Console.WriteLine("\nOtkaži ispitni termin");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
                     break;
                 case "10":
                     System.Console.WriteLine("\n Obriši ispitni termin");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
                     break;
                 case "0":
                     exit = true;
                     break;
                 default:
                     System.Console.WriteLine("\nIzbarali ste nepostojecu opciju");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
                     break;
             }
         }
