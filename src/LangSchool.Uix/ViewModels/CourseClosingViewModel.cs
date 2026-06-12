@@ -1,4 +1,5 @@
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;
 
@@ -6,16 +7,19 @@ namespace LangSchool.Uix.ViewModels;
 
 public class CourseClosingViewModel : BaseViewModel
 {
-    private readonly ICourseService _courseService;
+   
+    private readonly ICourseClosureService _closureService;
+    private readonly ICourseQueryService _queryService;
     public CourseDisplayDto Course { get; private set; }
     public DateTime? SelectedDate { get; set; }
     public bool NextLevelEnabled => Course.LanguageLevel != LanguageLevel.C2;
     
-    public CourseClosingViewModel(ICourseService courseService, long courseId)
+    public CourseClosingViewModel(long courseId,ICourseQueryService? queryService=null,ICourseClosureService? closureService=null)
     {
-        _courseService = courseService;
-        Course = _courseService.GetExistingCourse(courseId);
+        _queryService = queryService  ?? new CourseQueryService();
+        Course = _queryService.GetExistingCourse(courseId);
         SelectedDate = DateTime.Today.AddDays(7);
+        _closureService=closureService ?? new CourseClosureService();
     }
     public bool CanClose()
     {
@@ -39,7 +43,7 @@ public class CourseClosingViewModel : BaseViewModel
             Status = CourseStatus.Scheduled,
             CreatedByDirector = Course.CreatedByDirector
         };
-        _courseService.RescheduleFinishedCourse(newCourseDto);
+        _closureService.RescheduleFinishedCourse(newCourseDto);
     }
     public void CloseCourseNextLevel()
     {
@@ -60,7 +64,7 @@ public class CourseClosingViewModel : BaseViewModel
             Status = CourseStatus.Scheduled,
             CreatedByDirector = Course.CreatedByDirector
         };
-        _courseService.RescheduleFinishedCourse(newCourseDto);
+        _closureService.RescheduleFinishedCourse(newCourseDto);
     }
     
 }

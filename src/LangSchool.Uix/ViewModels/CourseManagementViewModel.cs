@@ -9,6 +9,7 @@ public class CourseManagementViewModel : BaseViewModel {
     private readonly long _userId;
     private string _message = string.Empty;
     private bool _isError;
+    private readonly ICourseQueryService _courseQueryService;
     public string Message {
         get => _message;
         private set => SetProperty(ref _message, value);
@@ -19,10 +20,11 @@ public class CourseManagementViewModel : BaseViewModel {
     }
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public event Action? CoursesChanged;
-    public CourseManagementViewModel(ICourseService courseService, long userId)
+    public CourseManagementViewModel(ICourseService courseService, long userId,ICourseQueryService? courseQueryService=null)
     {
         _courseService = courseService;
         _userId = userId;
+        _courseQueryService = courseQueryService ?? new CourseQueryService();
     }
     public async Task<bool> CancelCourse(long courseId)
     {
@@ -47,7 +49,7 @@ public class CourseManagementViewModel : BaseViewModel {
             return false;
         }
     }
-    public async Task<List<CourseDisplayDto>> GetClosingCourses() => _courseService.GetClosingCourses(_userId);
+    public async Task<List<CourseDisplayDto>> GetClosingCourses() => _courseQueryService.GetClosingCourses(_userId);
     private void ShowMessage(string message, bool isError) {
         Message = message;
         IsError = isError;

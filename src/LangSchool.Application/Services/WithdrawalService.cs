@@ -8,9 +8,9 @@ public class WithdrawalService
     private readonly IWithdrawalRepository _withdrawalRepository;
     private readonly ICourseRepository _courseRepository;
     private readonly IStudentRepository _studentRepository;
-    private readonly ICourseEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentQueryRepository _enrollmentRepository;
 
-    public WithdrawalService(IWithdrawalRepository withdrawalRepository, ICourseRepository courseRepository, IStudentRepository studentRepository, ICourseEnrollmentRepository enrollmentRepository)
+    public WithdrawalService(IWithdrawalRepository withdrawalRepository, ICourseRepository courseRepository, IStudentRepository studentRepository, ICourseEnrollmentQueryRepository enrollmentRepository)
     {
         _withdrawalRepository = withdrawalRepository;
         _courseRepository = courseRepository;

@@ -8,11 +8,11 @@ public class ExamEnrollmentService : IExamEnrollmentService
 {
     private readonly IExamEnrollmentRepository _repository;
     private readonly ExamSessionService _examSessionService;
-    private readonly ICourseEnrollmentRepository _courseEnrollmentRepository;
-    public ExamEnrollmentService(IExamEnrollmentRepository? repository = null, ExamSessionService? examSessionService = null, ICourseEnrollmentRepository? courseEnrollmentRepository = null) {
+    private readonly ICourseEnrollmentQueryRepository _courseEnrollmentQueryRepository;
+    public ExamEnrollmentService(IExamEnrollmentRepository? repository = null, ExamSessionService? examSessionService = null, ICourseEnrollmentQueryRepository? courseEnrollmentQueryRepository = null) {
         _repository = repository ?? new ExamEnrollmentDbRepository();
         _examSessionService = examSessionService ?? new ExamSessionService();
-        _courseEnrollmentRepository = courseEnrollmentRepository ?? new CourseEnrollmentDbRepository();
+        _courseEnrollmentQueryRepository = courseEnrollmentQueryRepository ?? new CourseEnrollmentQueryRepository();
     }
     public bool IsStudentEnrolledInExam(long studentId, long examId) {
         return _repository.IsStudentEnrolledInExam(studentId, examId);
@@ -26,23 +26,28 @@ public class ExamEnrollmentService : IExamEnrollmentService
     public void EnrollStudentToExam(long studentId, long examId) {
         var studentService = new StudentService();
         var student = studentService.GetById(studentId);
+
         if (student == null) throw new Exception("Student nije pronađen.");
         if (student.IsBlocked) throw new Exception("Student je blokiran i ne može prijaviti ispite.");
+
         var exam = _examSessionService.GetById(examId);
         if (_repository.IsExamFull(examId)) throw new Exception("Nema slobodnih mesta na ispitu.");
         if (_repository.IsStudentEnrolledInExam(studentId, examId)) throw new Exception("Već ste prijavljeni na ovaj ispit.");
-        var completedCourses = _courseEnrollmentRepository.GetCompletedCourseEnrollments(studentId);
+        var completedCourses = _courseEnrollmentQueryRepository.GetCompletedCourseEnrollments(studentId);
         bool hasCompletedCourse = completedCourses.Any(c => c.Language == exam.Language && c.LanguageLevel >= exam.LanguageLevel);
+
         if (!hasCompletedCourse) throw new Exception($"Nemate završen kurs za {exam.Language} {exam.LanguageLevel}. Morate prvo završiti kurs.");
+
         _repository.EnrollStudentToExam(studentId, examId);
     }
     public List<ExamSession> GetAvailableExamsForStudent(long studentId) {
         var availableExams = new List<ExamSession>();
-        var completedCourses = _courseEnrollmentRepository.GetCompletedCourseEnrollments(studentId);
+        var completedCourses = _courseEnrollmentQueryRepository.GetCompletedCourseEnrollments(studentId);
         foreach (var course in completedCourses) {
             var exams = _repository.GetAvailableExamsByLanguageAndLevel(course.Language, course.LanguageLevel.ToString());
             availableExams.AddRange(exams);
         }
+
         var distinctExams = availableExams.DistinctBy(e => e.Id).ToList();
         var result = new List<ExamSession>();
         foreach (var exam in distinctExams) {
@@ -52,6 +57,7 @@ public class ExamEnrollmentService : IExamEnrollmentService
                 result.Add(exam);
             }
         }
+
         return result;
     }
     public void CancelExamEnrollment(long studentId, long examId) {
@@ -98,6 +104,7 @@ public class ExamEnrollmentService : IExamEnrollmentService
         foreach (ExamSession exam in upcomingExams) {
             result[exam] = _repository.GetExamEnrollments(exam.Id);
         }
+
         return result;
     }
     public void ConfirmExam(long examId) {
@@ -112,11 +119,13 @@ public class ExamEnrollmentService : IExamEnrollmentService
         if (grades.Count != enrollments.Count) {
             throw new InvalidOperationException("Morate oceniti sve prijavljene studente.");
         }
+
         Dictionary<long, ExamEnrollmentGrade> gradesByStudentId = grades.ToDictionary(grade => grade.StudentId);
         foreach (ExamEnrollment enrollment in enrollments) {
             if (!gradesByStudentId.TryGetValue(enrollment.StudentId, out ExamEnrollmentGrade? grade)) {
                 throw new InvalidOperationException($"Nedostaje ocena za studenta sa ID-jem {enrollment.StudentId}.");
             }
+
             enrollment.GradeExam(grade);
             _repository.UpdateExamEnrollment(enrollment);
         }

@@ -10,6 +10,7 @@ public class CourseEnrollmentViewModel  : BaseViewModel
     private readonly long _userId;
     private string _message = string.Empty;
     private bool _isError;
+    private readonly ICourseEnrollmentService _courseEnrollmentService;
     public string Message
     {
         get => _message;
@@ -45,13 +46,14 @@ public class CourseEnrollmentViewModel  : BaseViewModel
     public string GradeDisplay => Grade == 0 ? "Nije ocenjen" : Grade.ToString();
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public event Action? EnrollmentChanged;
-    public CourseEnrollmentViewModel(ICourseService courseService, long userId) {
+    public CourseEnrollmentViewModel(ICourseService courseService, long userId, ICourseEnrollmentService? courseEnrollmentService = null) {
         _courseService = courseService;
         _userId = userId;
+        _courseEnrollmentService = courseEnrollmentService ?? new CourseEnrollmentService();
     }
     public bool RequestEnrollment(long courseId)
     { try {
-             _courseService.RequestCourseEnrollment(_userId, courseId);
+             _courseEnrollmentService.RequestCourseEnrollment(_userId, courseId);
             ShowMessage("Zahtev za prijavu je uspešno poslat", false);
             EnrollmentChanged?.Invoke();
             return true;
@@ -62,7 +64,7 @@ public class CourseEnrollmentViewModel  : BaseViewModel
     }
     public bool CancelEnrollment(long courseId) {
         try {
-             _courseService.CancelEnrollmentRequest(_userId, courseId);
+            _courseEnrollmentService.CancelEnrollmentRequest(_userId, courseId);
             ShowMessage("Zahtev za prijavu je uspešno otkazan", false);
             EnrollmentChanged?.Invoke();
             return true;

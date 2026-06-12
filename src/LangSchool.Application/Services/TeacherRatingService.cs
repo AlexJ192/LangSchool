@@ -7,8 +7,8 @@ public class TeacherRatingService
 {
     private readonly ITeacherRatingRepository _ratingRepository;
     private readonly ICourseRepository _courseRepository;
-    private readonly ICourseEnrollmentRepository _enrollmentRepository;
-    public TeacherRatingService(ITeacherRatingRepository ratingRepository, ICourseRepository courseRepository, ICourseEnrollmentRepository enrollmentRepository)
+    private readonly ICourseEnrollmentQueryRepository _enrollmentRepository;
+    public TeacherRatingService(ITeacherRatingRepository ratingRepository, ICourseRepository courseRepository, ICourseEnrollmentQueryRepository enrollmentRepository)
     {
         _ratingRepository = ratingRepository;
         _courseRepository = courseRepository;

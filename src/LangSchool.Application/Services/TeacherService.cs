@@ -14,13 +14,19 @@ public class TeacherService : UserService,ITeacherService
     private readonly IExamSessionDbRepository _examSessionRepository;
     private readonly ITeacherRatingRepository _teacherRatingRepository;
     private readonly DateRangeValidator _dateRangeValidator;
-    public TeacherService(ITeacherRepository teacherRepository, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
+    private readonly ICourseQueryService _courseQueryService;
+    private readonly CourseValidator _validator;
+    private readonly TeacherValidator _teacherValidator;
+    public TeacherService(ITeacherRepository teacherRepository, ICourseQueryService? courseQueryService=null,CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null)
     {
         _teacherRepository = teacherRepository;
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRatingRepository = new TeacherRatingDbRepository();
+        _courseQueryService=courseQueryService ?? new CourseQueryService();
         _dateRangeValidator=new DateRangeValidator(_courseRepository, _examSessionRepository);
+        _teacherValidator = new TeacherValidator();
+        _validator = courseValidator ?? new CourseValidator(_courseRepository,_dateRangeValidator,_teacherValidator);
     }
     public Teacher? GetById(long teacherId)=>_teacherRepository.GetById(teacherId);
     public void ValidateTeacher(Teacher teacher)
@@ -134,5 +140,20 @@ public class TeacherService : UserService,ITeacherService
     }
     private bool IsLevelSufficient(string teacherLevel, string requiredLevel)=>GetLevelValue(teacherLevel) >= GetLevelValue(requiredLevel);
     private int GetLevelValue(string level)=>level.ToUpper() switch { "A1" => 1, "A2" => 2, "B1" => 3, "B2" => 4, "C1" => 5, "C2" => 6, _ => 0 };
-    public double GetTeacherAverageRating(long teacherId)=>_teacherRatingRepository.GetAverageRatingForTeacher(teacherId);
+    public double GetTeacherAverageRating(long teacherId)=>_teacherRatingRepository.GetAverageRatingForTeacher(teacherId); 
+    public void ReplaceTeacher(long courseId, long newTeacherId) {
+        var course = _courseQueryService.GetExistingCourse(courseId);
+        var newTeacher = GetTeacher(newTeacherId);
+        _validator.ValidateTeacherSuitability(newTeacher, course);
+        _courseRepository.ReplaceTeacher(courseId, newTeacherId);
+    }
+    public void UndoTeacher(long courseId) {
+        var course = _courseQueryService.GetExistingCourse(courseId);
+        _courseRepository.UndoTeacher(courseId);
+    }
+    private Teacher GetTeacher(long teacherId) {
+        var teacherRepository = new TeacherDbRepository();
+        var teacher = teacherRepository.GetById(teacherId);
+        return teacher ?? throw new CourseValidator.CourseValidationException($"Predavač sa ID {teacherId} ne postoji");
+    }
 }

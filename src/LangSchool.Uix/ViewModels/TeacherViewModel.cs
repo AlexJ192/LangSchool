@@ -85,7 +85,7 @@ public class TeacherViewModel :BaseViewModel
     {
         IEnumerable<Teacher> sortedTeachers = _filteredTeachers;
         if (Sorting.CurrentSort != null) {
-            sortedTeachers = Sorting.CurrentSort.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSort.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSort.Field));
+            sortedTeachers = Sorting.CurrentSort.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSortTeacher.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSortTeacher.Field));
         }
         Pagination.TotalItems = sortedTeachers.Count();
         var pagedTeachers = Pagination.Apply(sortedTeachers);

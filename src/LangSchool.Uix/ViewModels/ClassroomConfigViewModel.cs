@@ -5,7 +5,7 @@ namespace LangSchool.Uix.ViewModels;
 
 public class ClassroomConfigViewModel : BaseViewModel
 {
-    private readonly ICourseService _courseService;
+    private readonly IClassroomConfigService _classroomService;
     private int _classroomCount;
     public int ClassroomCount
     {
@@ -16,20 +16,20 @@ public class ClassroomConfigViewModel : BaseViewModel
     public bool IsError { get; private set; }
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     
-    public ClassroomConfigViewModel(ICourseService courseService)
+    public ClassroomConfigViewModel(IClassroomConfigService classroomService)
     {
-        _courseService = courseService;
+        _classroomService = classroomService;
         LoadCurrentClassroomCount();
     }
     private void LoadCurrentClassroomCount()
     {
-        ClassroomCount = _courseService.GetClassroomCount();
+        ClassroomCount = _classroomService.GetClassroomCount();
     }
     public void SaveClassroomCount()
     {
         try
         {
-            _courseService.UpdateClassroomCount(ClassroomCount);
+            _classroomService.UpdateClassroomCount(ClassroomCount);
             Message = "Broj učionica je uspešno ažuriran";
             IsError = false;
         }

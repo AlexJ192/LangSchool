@@ -2,12 +2,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:LangSchool.Uix.Views"
-        xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="LangSchool.Uix.Views.CourseOverviewWindow"
         Title="Moji kursevi"
-        Height="700" MinHeight="400" Width="1500"
+        Height="900" MinHeight="700" Width="1500"
         WindowStartupLocation="CenterScreen" Opened="OnWindowOpened">
      <Window.Styles>
         <Style Selector="DataGridRow">
@@ -15,7 +13,7 @@
         </Style>
     </Window.Styles>
     <Border Background="#ECF0F1" Padding="20">
-        <Grid RowDefinitions="Auto,16,Auto,12,Auto,12,*,16,Auto">
+        <Grid RowDefinitions="Auto,16,Auto,12,Auto,12,*,Auto,16,Auto">
             <TextBlock Grid.Row="0"
                        Text="Upravljanje kursevima"
                        FontSize="24"
@@ -59,18 +57,108 @@
                        Foreground="Red"/>
             <StackPanel Grid.Row="6" Spacing="8">
                 <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
-                    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*,3*,Auto" ColumnSpacing="12">
-                        <TextBlock Grid.Column="0" Text="Strani jezik" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="1" Text="Nivo" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="2" Text="Datum početka" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="3" Text="Trajanje u nedeljama" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="4" Text="Dani održavanja" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="5" Text="Online" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="6" Text="Maks. učenika" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="7" Text="Status" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="8" Text="Akcija" FontWeight="SemiBold" IsVisible="{Binding IsStudentMode}"/>
-                    </Grid>
-                </Border>
+    <Grid ColumnDefinitions="2*,*,*,*,3*,*,*,*,3*,Auto" ColumnSpacing="12">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Strani jezik" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button x:Name="SortByLanguageBtn"
+                    Content="^v" 
+                    Click="SortByLanguage_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Nivo" FontWeight="SemiBold" VerticalAlignment="Center" Margin="40,0,0,0"/>
+            <Button x:Name="SortByLevelBtn"
+                    Content="^v" 
+                    Click="SortByLevel_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Datum početka" FontWeight="SemiBold" VerticalAlignment="Center" Margin="50,0,0,0"/>
+            <Button x:Name="SortByStartDateBtn"
+                    Content="^v" 
+                    Click="SortByStartDate_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Trajanje" FontWeight="SemiBold" VerticalAlignment="Center" Margin="80,0,0,0"/>
+            <Button x:Name="SortByDurationBtn"
+                    Content="^v" 
+                    Click="SortByDuration_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Dani održavanja" FontWeight="SemiBold" VerticalAlignment="Center" Margin="100,0,0,0"/>
+            <Button x:Name="SortByDaysBtn"
+                    Content="^v" 
+                    Click="SortByDays_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Online" FontWeight="SemiBold" VerticalAlignment="Center" Margin="60,0,0,0"/>
+            <Button x:Name="SortByOnlineBtn"
+                    Content="^v" 
+                    Click="SortByOnline_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="5" >
+            <TextBlock Text="Maks. učenika" FontWeight="SemiBold" VerticalAlignment="Center" Margin="40,0,0,0"/>
+            <Button x:Name="SortByMaxStudentsBtn"
+                    Content="^v" 
+                    Click="SortByMaxStudents_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="5" >
+            <TextBlock Text="Status" FontWeight="SemiBold" VerticalAlignment="Center" Margin="120,0,0,0"/>
+            <Button x:Name="SortByStatusBtn"
+                    Content="^v" 
+                    Click="SortByStatus_Click"
+                    Background="Transparent" 
+                    Foreground="#2C3E50"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="12"
+                    Padding="4,2"/>
+        </StackPanel>
+        
+        <TextBlock Grid.Column="8" Text="Akcija" FontWeight="SemiBold" IsVisible="{Binding IsStudentMode}"/>
+    </Grid>
+</Border>
+
                 <DataGrid x:Name="CoursesDataGrid"
                           MaxHeight="400"
                           AutoGenerateColumns="False"
@@ -84,16 +172,16 @@
                           Background="Transparent"
                           RowBackground="White">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding Language}" Width="2*"/>
-                        <DataGridTextColumn Binding="{Binding LanguageLevel}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding StartDateDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding DurationInWeeks}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding DaysDisplay}" Width="3*"/>
-                        <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding Language}" Width="2*" />
+                        <DataGridTextColumn Binding="{Binding LanguageLevel}" Width="*"  />
+                        <DataGridTextColumn Binding="{Binding StartDateDisplay}" Width="*"  />
+                        <DataGridTextColumn Binding="{Binding DurationInWeeks}" Width="*" />
+                        <DataGridTextColumn Binding="{Binding DaysDisplay}" Width="2*" />
+                        <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*" />
+                        <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*" />
+                        <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*" />
                         <DataGridTextColumn Binding="{Binding TeacherInfo}" Width="3*" IsVisible="{Binding IsDirectorMode}"/>
-                        <DataGridTemplateColumn Width="180" IsVisible="{Binding IsStudentMode}">
+                        <DataGridTemplateColumn Width="*" IsVisible="{Binding IsStudentMode}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -128,7 +216,7 @@
                                                 Tag="{Binding Id}"
                                                 Click="ViewWithdrawalRequestsButton_Click"
                                                 Padding="10,5"
-                                                Background="#E67E22"
+                                                Background="#FBBB62"
                                                 Foreground="White"
                                                 CornerRadius="5"
                                                 FontSize="11"/>
@@ -138,38 +226,79 @@
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,10">
+                    <Button x:Name="FirstPageBtn" Content="&#171;" 
+                            Click="FirstPageButton_Click"
+                            Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
+                    <Button  x:Name="PreviousPageBtn" Content="&#8249;" 
+                             Click="PreviousPageButton_Click"
+                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
+                    
+            <TextBlock x:Name="PageInfoTextBlock"  VerticalAlignment="Center" MinWidth="100" TextAlignment="Center"/>
+                    <Button  x:Name="NextPageBtn" Content="&#8250;" 
+                             Click="NextPageButton_Click"
+                             Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
+                    <Button x:Name="LastPageBtn" Content="&#187;" 
+                            Click="LastPageButton_Click"
+                            Background="#06402B" Foreground="White" CornerRadius="5" Padding="8,5"/>
+                    <Separator Width="1" Background="Gray" Margin="5,0"/>
+                    <TextBlock Text="Po strani:" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding Pagination.ItemsPerPageOptions}"
+                              SelectedItem="{Binding Pagination.ItemsPerPage}"
+                              SelectionChanged="ItemsPerPage_SelectionChanged"
+                              Width="70" Margin="0,0,10,0"/>
+                </StackPanel>
                 <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Right" IsVisible="False" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Grid.Row="8" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
                 <Button x:Name="CreateCourseButton"
                         Content="Kreiraj kurs"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         Padding="16,8"
+                        CornerRadius="5"
                         Click="CreateCourseButton_Click"/>
                 <Button x:Name="UpdateCourseButton"
                         Content="Izmeni kurs"
                         Padding="16,8"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         IsEnabled="False"
                         IsVisible="{Binding IsNotDirectorMode}"
                         Click="UpdateCourseButton_Click"/>
                 <Button x:Name="CancelCourseButton"
                         Content="Otkaži kurs"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         Padding="16,8"
                         IsEnabled="False"
                         IsVisible="{Binding IsNotDirectorMode}"
                         Click="CancelCourseButton_Click"/>
                 <Button x:Name="DeleteCourseButton"
                         Content="Obriši kurs"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         Padding="16,8"
                         IsEnabled="False"
                         IsVisible="{Binding IsNotDirectorMode}"
                         Click="DeleteCourseButton_Click"/>
                 <Button x:Name="CourseDetailsButton"
                         Content="Detalji kursa"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         Padding="16,8"
                         IsEnabled="False"
                         Click="CourseDetailsButton_Click"/>
                 <Button x:Name="AssignTeacherButton"
                         Content="Dodeli predavača"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         Padding="16,8"
                         IsEnabled="False"
                         IsVisible="{Binding IsDirectorMode}"

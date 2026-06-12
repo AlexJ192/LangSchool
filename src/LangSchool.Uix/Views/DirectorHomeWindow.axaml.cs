@@ -1,5 +1,6 @@
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Pdf;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
@@ -8,13 +9,14 @@ namespace LangSchool.Uix.Views;
 public partial class DirectorHomeWindow : HomeWindow {
     private long _userId;
     private readonly ICourseService _courseService;
+    private readonly IClassroomConfigService _classroomConfigService;
     private readonly ITeacherService _teacherService;
     private readonly StudentService _studentService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseEnrollmentService _enrollmentService;
     private readonly EmailService _emailService;
     private readonly TopStudentsNotificationService _topStudentsService;
-    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository,TopStudentsNotificationService topStudentsService) : base(userId) {
+    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository,TopStudentsNotificationService topStudentsService, IClassroomConfigService classroomConfigService) : base(userId) {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
@@ -23,6 +25,7 @@ public partial class DirectorHomeWindow : HomeWindow {
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
+        _classroomConfigService = classroomConfigService;
         _topStudentsService = topStudentsService;
     }
     private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e) {
@@ -46,7 +49,7 @@ public partial class DirectorHomeWindow : HomeWindow {
         await window.ShowDialog(this);
     }
     private async void ClassroomCountConfig_Click(object? sender, RoutedEventArgs e) {
-        var viewModel = new ClassroomConfigViewModel(_courseService);
+        var viewModel = new ClassroomConfigViewModel(_classroomConfigService);
         var window = new ClassroomConfigWindow(viewModel);
         await window.ShowDialog(this);
     }
@@ -71,6 +74,26 @@ public partial class DirectorHomeWindow : HomeWindow {
     private async void ExamSessionNotificationsButton_Click(object? sender, RoutedEventArgs e) {
         var window = new ExamSessionNotificationsWindow();
         await window.ShowDialog(this);
+    }
+    private async void GenerateCourseQualityReport_Click(object? sender, RoutedEventArgs e)
+    {
+        try {
+            
+            var reportDataService = new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository());
+            var reportData = reportDataService.GetCourseQualityReportData();
+            var pdfBuilder = new CourseQualityPdfBuilder();
+            var pdfBytes = pdfBuilder.Build(reportData);
+            string directorEmail = "director@langschool.com";
+            var emailService = new EmailService();
+            string fileName = $"Izvestaj_KvalitetKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string filePath = Path.Combine(desktopPath, fileName);
+            await File.WriteAllBytesAsync(filePath, pdfBytes);
+            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName} i poslat je na Vas mejl: 'director@example.com'");
+        }catch (Exception ex) {
+            ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
+        }
     }
     
     private async void SystemActivityReportButton_Click(object? sender, RoutedEventArgs e) {

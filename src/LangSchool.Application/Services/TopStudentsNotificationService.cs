@@ -3,17 +3,17 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 namespace LangSchool.Application.Services;
 public class TopStudentsNotificationService {
-    private readonly ICourseEnrollmentRepository _enrollmentRepository;
+    private readonly IStudentPerformanceRepository _studentPerformanceRepository;
     private readonly ICourseRepository _courseRepository;
-    public TopStudentsNotificationService(ICourseEnrollmentRepository enrollmentRepository,ICourseRepository courseRepository) {
-        _enrollmentRepository = enrollmentRepository;
+    public TopStudentsNotificationService(IStudentPerformanceRepository studentPerformanceRepository,ICourseRepository courseRepository) {
         _courseRepository = courseRepository;
+        _studentPerformanceRepository = studentPerformanceRepository;
     }
     public List<Course> GetFinishedCourses() {
-        return _enrollmentRepository.GetFinishedCourses();
+        return _studentPerformanceRepository.GetFinishedCourses();
     }
     public List<StudentPerformance> GetTopStudents(long courseId, bool prioritizeKnowledge, int topCount = 3) {
-        var performances = _enrollmentRepository.GetStudentPerformanceForCourse(courseId);
+        var performances = _studentPerformanceRepository.GetStudentPerformanceForCourse(courseId);
         foreach (var student in performances)
         {
             if (prioritizeKnowledge) student.Score = (student.Grade * 0.7) - (student.PenaltyPoints * 0.3);

@@ -9,17 +9,19 @@ using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 public partial class StudentHomeWindow : Window {
     private readonly long _userId;
+    private readonly ICourseQueryService _queryService;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
+    private readonly ICourseEnrollmentQueryRepository _enrollmentQueryRepository;
     private ObservableCollection<CourseViewModel> _activeCourses;
     private readonly ICourseService _courseService;
     private readonly ITeacherService _teacherService;
     private readonly TeacherRatingService _ratingService;
     private readonly EmailService _emailService;
-    private readonly CourseEnrollmentService  _enrollmentService;
+    private readonly  ICourseEnrollmentService  _enrollmentService;
     private readonly StudentService _studentService;
     private readonly CourseRecommendationService _recommendationService;
     private ObservableCollection<CourseViewModel> _completedCourses;
-    public StudentHomeWindow( long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository) {
+    public StudentHomeWindow( long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository, ICourseQueryService? courseQueryService=null, ICourseEnrollmentQueryRepository? courseEnrollmentQueryRepository=null) {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
@@ -28,7 +30,9 @@ public partial class StudentHomeWindow : Window {
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
-        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentDbRepository());
+        _queryService=courseQueryService ?? new CourseQueryService();
+        _enrollmentQueryRepository=_enrollmentQueryRepository ?? new CourseEnrollmentQueryRepository();
+        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentQueryRepository());
         _recommendationService = new CourseRecommendationService(new CourseDbRepository());
         LoadCourses();
     }
@@ -37,11 +41,11 @@ public partial class StudentHomeWindow : Window {
         LoadCompletedCourses();
     }
     private void LoadActiveCourses() {
-        var activeCourses = _enrollmentRepository.GetCoursesWithActiveEnrollments(_userId);
+        var activeCourses = _enrollmentQueryRepository.GetCoursesWithActiveEnrollments(_userId);
         _activeCourses = new ObservableCollection<CourseViewModel>();
         var withdrawalRepository = new WithdrawalDbRepository();
         foreach (var course in activeCourses) {
-            var courseDto = _courseService.GetCourseById(course.Id);
+            var courseDto = _queryService.GetCourseById(course.Id);
             if (courseDto == null) continue;
             var viewModel = new CourseViewModel(courseDto,_teacherService);
             viewModel.CanRequestWithdrawal = CanRequestWithdrawal(course);
@@ -52,11 +56,11 @@ public partial class StudentHomeWindow : Window {
         NoActiveCoursesMessage.IsVisible = _activeCourses.Count == 0;
     }
     private void LoadCompletedCourses() {
-        var completedCourses = _enrollmentRepository.GetCompletedCourseEnrollments(_userId);
+        var completedCourses = _enrollmentQueryRepository.GetCompletedCourseEnrollments(_userId);
         _completedCourses = new ObservableCollection<CourseViewModel>();
         var ratingRepo = new TeacherRatingDbRepository();
         foreach (var course in completedCourses) {
-            var courseDto = _courseService.GetCourseById(course.Id);
+            var courseDto = _queryService.GetCourseById(course.Id);
             if (courseDto == null) continue;
             var viewModel = new CourseViewModel(courseDto,_teacherService);
             viewModel.CanRateTeacher = !ratingRepo.HasRated(_userId, course.Id);
@@ -79,7 +83,7 @@ public partial class StudentHomeWindow : Window {
         if (sender is Button btn && btn.Tag is long courseId) {
             var courseViewModel = _activeCourses.FirstOrDefault(c => c.Id == courseId);
             if (courseViewModel == null) return;
-            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentDbRepository());
+            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository());
             var dialog = new WithdrawalSurveyWindow(withdrawalService, _userId, courseId, $"{courseViewModel.Language} {courseViewModel.LanguageLevel}", () => { LoadActiveCourses(); });
             await dialog.ShowDialog(this);
         }
@@ -118,14 +122,14 @@ public partial class StudentHomeWindow : Window {
             var fullCourse = courseRepository.GetById(courseId);
             if (fullCourse == null) return;
             var recommendations = _recommendationService.GetRecommendationsForCompletedCourse(fullCourse);
-            var dialog = new CourseRecommendationsWindow(_courseService, _userId, recommendations, () => LoadActiveCourses());
+            var dialog = new CourseRecommendationsWindow(_courseService, _userId, recommendations, () => LoadActiveCourses(),_enrollmentService);
             await dialog.ShowDialog(this);
         }
     }
     private async void CancelWithdrawalRequestButton_Click(object? sender, RoutedEventArgs e) {
         if (sender is Button btn && btn.Tag is long courseId) {
             try {
-                var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentDbRepository());
+                var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository());
                 withdrawalService.CancelWithdrawalRequest(_userId, courseId);
                 LoadActiveCourses();
                 UserViewModel.ShowStatusMessage(StatusMessage, "Zahtev za odustajanje je uspešno otkazan.", false);

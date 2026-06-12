@@ -14,11 +14,6 @@ public enum TeacherSortField
     DateAdded
 }
 
-public enum SortDirection {
-    Ascending,
-    Descending
-}
-
 public class TeacherSorting
 {
     public TeacherSortField Field { get; set; }

@@ -42,7 +42,7 @@ public partial class CourseClosingWindow : Window
     private void CloseCourseButton_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel.SelectedCourse == null) return;
-        var closingViewModel = new CourseClosingViewModel(_viewModel.GetCourseService(), _viewModel.SelectedCourse.Id);
+        var closingViewModel = new CourseClosingViewModel( _viewModel.SelectedCourse.Id, _viewModel.GetCourseQueryService(), _viewModel.GetCourseClosureService());
         var closingForm = new CourseClosingForm(closingViewModel);
         closingForm.Show();
     }

@@ -14,9 +14,11 @@ public class CourseDetailsViewModel : CourseBaseViewModel
     public CourseEnrollmentViewModel? SelectedStudent { get; set; }
     public bool CanBeUpdated => Course.CanBeUpdated;
     public bool CanPenalize => Course.Status != CourseStatus.Finished;
-    public CourseDetailsViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, CourseDisplayDto course, long teacherId) : base(courseService, teacherService, studentService, enrollmentService, emailService, teacherId) {
+    private readonly ICourseEnrollmentService _courseEnrollmentService;
+    public CourseDetailsViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, ICourseEnrollmentService enrollmentService, EmailService emailService, CourseDisplayDto course, long teacherId,ICourseEnrollmentService courseEnrollmentService) : base(courseService, teacherService, studentService, enrollmentService, emailService, teacherId) {
         _teacherId = teacherId;
         Course = course;
+        _courseEnrollmentService = courseEnrollmentService;
     }
     public void LoadStudents() {
         Students.Clear();
@@ -28,12 +30,12 @@ public class CourseDetailsViewModel : CourseBaseViewModel
         }
     }
     public void AcceptStudent(long studentId) {
-        _courseService.AcceptStudentToCourse(_teacherId, studentId, Course.Id);
+        _courseEnrollmentService.AcceptStudentToCourse(_teacherId, studentId, Course.Id);
         LoadStudents();
         _emailService.SendAcceptedEnrollmentMessage(_teacherId, studentId, Course.Id);
     }
     public void RejectStudent(long studentId, string reason) {
-        _courseService.RejectStudentFromCourse(_teacherId, studentId, Course.Id, reason);
+        _courseEnrollmentService.RejectStudentFromCourse(_teacherId, studentId, Course.Id, reason);
         LoadStudents();
         _emailService.SendDeclinedEnrollmentMessage(_teacherId, studentId, Course.Id, reason);
     }
