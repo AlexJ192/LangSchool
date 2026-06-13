@@ -17,7 +17,7 @@ public class PdfBuilder
                 contentAction: content => RenderStudentContent(content, data)
             );
         })
-        .GeneratePdf(); 
+        .GeneratePdf();
     }
 
     private void RenderStudentContent(IContainer content, StudentReportDto data)
@@ -25,22 +25,22 @@ public class PdfBuilder
         content.Column(column =>
         {
             column.Spacing(10);
-            
+
             column.Item().Text("Pregled svih učenika u sistemu")
                 .FontSize(12)
                 .FontColor(ReportTheme.DarkTextColor);
-            
+
             column.Item().Table(table =>
             {
                 table.ColumnsDefinition(columns =>
                 {
-                    columns.RelativeColumn(1);  
-                    columns.RelativeColumn(2);  
-                    columns.RelativeColumn(2);  
-                    columns.RelativeColumn(3);  
-                    columns.RelativeColumn(2);  
+                    columns.RelativeColumn(1);
+                    columns.RelativeColumn(2);
+                    columns.RelativeColumn(2);
+                    columns.RelativeColumn(3);
+                    columns.RelativeColumn(2);
                 });
-                
+
                 table.Header(header =>
                 {
                     header.Cell().Element(ReportTheme.TableHeaderCell).Text("ID").Bold();
@@ -48,11 +48,11 @@ public class PdfBuilder
                     header.Cell().Element(ReportTheme.TableHeaderCell).Text("Prezime").Bold();
                     header.Cell().Element(ReportTheme.TableHeaderCell).Text("Email").Bold();
                     header.Cell().Element(ReportTheme.TableHeaderCell).Text("Broj telefona").Bold();
-                  
+
                 });
                 column.Item().LineHorizontal(1.5f).LineColor(ReportTheme.PrimaryColor);
-                column.Item().PaddingTop(2); 
-                
+                column.Item().PaddingTop(2);
+
                 column.Item().Table(dataTable =>
                 {
                     dataTable.ColumnsDefinition(columns =>
@@ -75,7 +75,7 @@ public class PdfBuilder
                     }
                 });
             });
-           
+
         });
     }
 }

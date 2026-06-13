@@ -20,6 +20,7 @@ public partial class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         QuestPDF.Settings.License = LicenseType.Community;
+
         var backgroundService = new BackgroundService();
         ReduceMonthlyPenaltyPointsIfNeeded();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = new LogInForm();
