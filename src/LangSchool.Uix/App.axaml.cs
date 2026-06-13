@@ -20,27 +20,9 @@ public partial class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         QuestPDF.Settings.License = LicenseType.Community;
-        var pdfBuilder = new PdfBuilder();
-        var pdfBytes =
-                pdfBuilder.BuildStudentReport(new StudentReportDto
-                {
-                    Title = "Izveštaj o učenicima",
-                    GenerationDate = DateTime.Now,
-                    Students = new List<StudentDetailsDto>
-            {
-        new StudentDetailsDto { Id = "1", FirstName = "Marko", LastName = "Marković", Email = "marko@example.com", PhoneNumber = "123-456-7890" },
-        new StudentDetailsDto { Id = "2", FirstName = "Jelena", LastName = "Janković", Email = "janko@example.com", PhoneNumber = "098-765-4321" }
-            }
-                });
-        File.WriteAllBytes("student_report.pdf", pdfBytes);
-
         var backgroundService = new BackgroundService();
         ReduceMonthlyPenaltyPointsIfNeeded();
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            desktop.MainWindow = new LogInForm();
-        }
-
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = new LogInForm();
         base.OnFrameworkInitializationCompleted();
     }
 
