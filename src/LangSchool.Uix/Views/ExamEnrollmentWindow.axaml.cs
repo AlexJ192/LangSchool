@@ -10,106 +10,66 @@ namespace LangSchool.Uix.Views;
 
 public partial class ExamEnrollmentWindow : Window
 {
-    private readonly long _studentId;
-    private readonly ExamEnrollmentService _examEnrollmentService;
-    private ObservableCollection<ExamSessionViewModel> _exams;
-    private ExamSessionViewModel? _selectedExam; 
-    
+    private readonly ExamEnrollmentViewModel _viewModel;
     public ExamEnrollmentWindow(long studentId)
     {
         InitializeComponent();
-        _studentId = studentId;
-        _examEnrollmentService = new ExamEnrollmentService();
-        
-        _exams = new ObservableCollection<ExamSessionViewModel>(); 
-        ExamsGrid.ItemsSource = _exams;
-        
+        var examEnrollmentService = new ExamEnrollmentService();
+        _viewModel = new ExamEnrollmentViewModel(studentId, examEnrollmentService);
+        DataContext = _viewModel;
         ExamsGrid.SelectionChanged += ExamsGrid_SelectionChanged;
-        LoadData();
+        this.Opened += async (_, _) => await LoadData();
     }
-    
     private void ExamsGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        _selectedExam = ExamsGrid.SelectedItem as ExamSessionViewModel; 
+        EnrollButton.IsEnabled = _viewModel.SelectedExam != null;
+    }
+    private async Task LoadData() {
+        try {
+            await _viewModel.LoadData();
+            ClearSelection();
+            if (!_viewModel.HasAvailableExams)
+            {
+                UserViewModel.ShowStatusMessage(StatusMessage, "Trenutno nema dostupnih ispita.", false);
+            }
+        }
+        catch (Exception ex) {
+            UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
+        }
     }
     
-    private void LoadData()
+    private void ClearSelection()
     {
-        try
-        {
-            var exams = _examEnrollmentService.GetAvailableExamsForStudent(_studentId);
-            _exams.Clear();
-            
-            foreach (var exam in exams)
-            {
-                bool hasPassed = _examEnrollmentService.HasStudentPassedExam(_studentId, exam.Language, exam.LanguageLevel);
-                if (hasPassed) continue;
-                
-                var enrolledCount = _examEnrollmentService.GetEnrolledCountForExam(exam.Id);
-                var isEnrolled = _examEnrollmentService.IsStudentEnrolledInExam(_studentId, exam.Id);
-                
-                if (!isEnrolled && (exam.MaxStudents - enrolledCount) > 0)
-                {
-                    exam.CurrentEnrolled = enrolledCount; 
-                    var viewModel = new ExamSessionViewModel(exam);
-                    viewModel.AvailableSpots = exam.MaxStudents - enrolledCount;
-                    _exams.Add(viewModel);
-                }
-            }
+        _viewModel.ClearSelection();
+        EnrollButton.IsEnabled = false;
         
-            if (_exams.Count == 0)
-            {
-                UserViewModel.ShowStatusMessage(StatusMessage,"Trenutno nema dostupnih ispita.", false);
-            }
-        }
-        catch (Exception ex)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
-        }
     }
     
-    private void EnrollButton_Click(object? sender, RoutedEventArgs e)
+    private async void EnrollButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selectedExam == null)
-        {
+        if (_viewModel.SelectedExam == null) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Izaberite ispit iz tabele!", true);
-            return;
-        }
+            return; }
 
-        bool passedExam = _examEnrollmentService.HasStudentPassedExam(_studentId,
-            _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
-        if (passedExam)
-        {
+        if (_viewModel.HasPassedExam) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Već ste položili ispit za ovaj jezik i nivo. Ne možete ga opet polagati!", true);
-            return;
-        }
+            return; }
         
-        bool hasFailedThisExam = _examEnrollmentService.HasStudentFailedThisExam(_studentId, _selectedExam.Id);
-        if (hasFailedThisExam)
-        {
+        if (_viewModel.HasFailedThisExam) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Već ste pali na ovom ispitu i već ste ga ponovo prijavili!", true);
-            return;
-        }
+            return; }
 
-        bool alreadyEnrolled = _examEnrollmentService.HasStudentPassedLanguageLevel(_studentId,
-            _selectedExam.Language, Enum.Parse<LanguageLevel>(_selectedExam.LanguageLevel));
-        if (alreadyEnrolled)
-        {
+        if (_viewModel.IsAlreadyEnrolled) {
             UserViewModel.ShowStatusMessage(StatusMessage,"Već ste prijavili ispit za ovaj jezik i nivo!", true);
-            return;
-        }
+            return; }
         
-        try
-        {
-            _examEnrollmentService.EnrollStudentToExam(_studentId, _selectedExam.Id);
+        try {
+            await _viewModel.EnrollStudentToExam(_viewModel.SelectedExam.Id);
             UserViewModel.ShowStatusMessage(StatusMessage,"Uspešno ste prijavili ispit!", false);
-            LoadData();
-            _selectedExam = null;
+            await LoadData();
+            ClearSelection();
         }
-        catch (Exception ex)
-        {
-            UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true);
-        }
+        catch (Exception ex) { UserViewModel.ShowStatusMessage(StatusMessage,ex.Message, true); }
     }
     
     private void CloseButton_Click(object? sender, RoutedEventArgs e)

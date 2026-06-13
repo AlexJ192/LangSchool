@@ -21,6 +21,7 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public bool IsStudentMode => _isStudent;
     public bool IsDirectorMode => _isDirector;
+    public bool IsNotDirectorMode => !_isDirector;
     public bool IsTeacherMode => !_isStudent && !_isDirector;
     private readonly ICourseQueryService _courseQueryService;
     public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, ICourseEnrollmentService enrollmentService, EmailService emailService, long userId, bool isStudent = false, bool isDirector = false,ICourseQueryService? courseQueryService=null) : base(courseService, teacherService, studentService, enrollmentService, emailService, userId) {

@@ -139,5 +139,14 @@ public partial class CourseOverviewWindow : Window {
         LastPageBtn.IsEnabled = _viewModel.Pagination.CanGoNext;
         UpdatePageInfo(); }
     private void UpdatePageInfo() {
-        PageInfoTextBlock.Text = $"Strana {_viewModel.Pagination.CurrentPage} od {_viewModel.Pagination.TotalPages}"; }
+        PageInfoTextBlock.Text = $"Strana {_viewModel.Pagination.CurrentPage} od {_viewModel.Pagination.TotalPages}"; } 
+    private async void UndoTeacherButton_Click(object? sender, RoutedEventArgs e) {
+        if (_viewModel.SelectedCourse == null) return;
+        if (!_viewModel.SelectedCourse.HasTeacher) return;
+        var course = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
+        if (course == null) return;
+        _viewModel.GetTeacherService().UndoTeacher(course.Id);
+        await LoadCourses();
+        UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač više ne predaje kursu.", isError: false);
+    }
 }

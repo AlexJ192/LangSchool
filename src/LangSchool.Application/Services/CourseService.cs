@@ -58,10 +58,4 @@ public class CourseService : ICourseService {
         _validator.ValidateCourseModificationTimeframe(course);
         return _courseRepository.Cancel(courseId);
     }
-   
-    
-    
-  
-   
-  
 }

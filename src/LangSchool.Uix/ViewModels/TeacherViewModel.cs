@@ -10,6 +10,8 @@ public class TeacherViewModel :BaseViewModel
 {
     private static TeacherService? _teacherService;
     public ObservableCollection<Teacher> Teachers { get; } = new();
+    private List<Teacher> _allTeachers = new();
+    private List<Teacher> _filteredTeachers = new();
     private Teacher? _selectedTeacher;
     public Teacher? SelectedTeacher
     {
@@ -25,19 +27,23 @@ public class TeacherViewModel :BaseViewModel
     public DateTime? EndDateFilter { get; set; }
     public string StatusMessage { get; private set; } = string.Empty;
     public bool HasError => StatusMessage.StartsWith("Greška");
-    
+    public PaginationViewModel Pagination { get; } = new();
+    public SortingViewModel Sorting { get; } = new();
     public TeacherViewModel(TeacherService teacherService)
     {
         _teacherService = teacherService;
+        Pagination.PageChanged += () => ApplyDisplay();
+        Sorting.SortChanged += () => ApplyDisplay();
+        Pagination.ItemsPerPage = 8;
     }
     public void LoadAllTeachers()
     {
         var allTeachers = _teacherService.GetAllTeachers();
-        Teachers.Clear();
-        foreach (var teacher in allTeachers)
-        {
-            Teachers.Add(teacher);
-        }
+        _allTeachers = new List<Teacher>(allTeachers);
+        _filteredTeachers = new List<Teacher>(_allTeachers);
+        Pagination.TotalItems = _filteredTeachers.Count;
+        Pagination.CurrentPage = 1;
+        ApplyDisplay();
     }
    
     public void SearchTeachers()
@@ -52,14 +58,60 @@ public class TeacherViewModel :BaseViewModel
         if (EndDateFilter.HasValue) filtered = filtered.Where(t => t.DateAdded <= EndDateFilter.Value);
     
         Teachers.Clear();
-        foreach (var teacher in filtered)
-        {
+        foreach (var teacher in filtered) {
             Teachers.Add(teacher);
         }
+
+        _filteredTeachers = filtered.ToList();
+        Pagination.TotalItems = _filteredTeachers.Count;
+        Pagination.CurrentPage = 1;
+        ApplyDisplay();
     
         StatusMessage = Teachers.Count == 0 ? "Nema predavača koji odgovaraju kriterijumima." : string.Empty;
     }
+    public event Action? PaginationChanged;
+    public void Refresh() => LoadAllTeachers();
+    public void SortByName() => Sorting.SortBy(TeacherSortField.Name);
+    public void SortBySurname() => Sorting.SortBy(TeacherSortField.Surname);
+    public void SortByGender() => Sorting.SortBy(TeacherSortField.Gender);
+    public void SortByDate() => Sorting.SortBy(TeacherSortField.DateOfBirth);
+    public void SortByPhoneNumber() => Sorting.SortBy(TeacherSortField.PhoneNumber);
+    public void SortByEmailAddress() => Sorting.SortBy(TeacherSortField.EmailAddress);
+    public void SortByPassword() => Sorting.SortBy(TeacherSortField.Password);
+    public void SortByLanguageTeacher() => Sorting.SortBy(TeacherSortField.Language);
+    public void SortByLanguageLevelTeacher() => Sorting.SortBy(TeacherSortField.LanguageLevel);
+    public void SortByDateAdded() => Sorting.SortBy(TeacherSortField.DateAdded);
+    private void ApplyDisplay()
+    {
+        IEnumerable<Teacher> sortedTeachers = _filteredTeachers;
+        if (Sorting.CurrentSort != null) {
+            sortedTeachers = Sorting.CurrentSort.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSortTeacher.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSortTeacher.Field));
+        }
+        Pagination.TotalItems = sortedTeachers.Count();
+        var pagedTeachers = Pagination.Apply(sortedTeachers);
     
+        Teachers.Clear();
+        foreach (var teacher in pagedTeachers)
+        {
+            Teachers.Add(teacher);
+        }
+    }
+    private Func<Teacher, object> GetKeySelector(TeacherSortField field)
+    {
+        return field switch
+        {
+            TeacherSortField.Name => t => t.Name,
+            TeacherSortField.Surname => t => t.Surname,
+            TeacherSortField.Gender => t => t.Gender,
+            TeacherSortField.DateOfBirth => t => t.DateOfBirth,
+            TeacherSortField.PhoneNumber => t => t.PhoneNumber,
+            TeacherSortField.EmailAddress => t => t.EmailAddress,
+            TeacherSortField.Password => t => t.Password,
+            TeacherSortField.Language => t => t.Language,
+            TeacherSortField.LanguageLevel => t => t.LanguageLevel,
+            TeacherSortField.DateAdded => t => t.DateAdded
+        };
+    }
     public void ClearFilters()
     {
         LanguageFilter = string.Empty;

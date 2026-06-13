@@ -147,7 +147,10 @@ public class TeacherService : UserService,ITeacherService
         _validator.ValidateTeacherSuitability(newTeacher, course);
         _courseRepository.ReplaceTeacher(courseId, newTeacherId);
     }
-    
+    public void UndoTeacher(long courseId) {
+        var course = _courseQueryService.GetExistingCourse(courseId);
+        _courseRepository.UndoTeacher(courseId);
+    }
     private Teacher GetTeacher(long teacherId) {
         var teacherRepository = new TeacherDbRepository();
         var teacher = teacherRepository.GetById(teacherId);

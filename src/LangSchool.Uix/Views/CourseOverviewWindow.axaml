@@ -180,6 +180,7 @@
                         <DataGridTextColumn Binding="{Binding OnlineDisplay}" Width="*" />
                         <DataGridTextColumn Binding="{Binding MaxStudentsDisplay}" Width="*" />
                         <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*" />
+                        <DataGridTextColumn Binding="{Binding TeacherInfo}" Width="3*" IsVisible="{Binding IsDirectorMode}"/>
                         <DataGridTemplateColumn Width="*" IsVisible="{Binding IsStudentMode}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -264,7 +265,8 @@
                         MinWidth="120"
                         Height="35"
                         FontSize="13"
-                        IsVisible="{Binding IsTeacherMode}"
+                        IsEnabled="False"
+                        IsVisible="{Binding IsNotDirectorMode}"
                         Click="UpdateCourseButton_Click"/>
                 <Button x:Name="CancelCourseButton"
                         Content="Otkaži kurs"
@@ -272,7 +274,8 @@
                         Height="35"
                         FontSize="13"
                         Padding="16,8"
-                        IsVisible="{Binding IsTeacherMode}"
+                        IsEnabled="False"
+                        IsVisible="{Binding IsNotDirectorMode}"
                         Click="CancelCourseButton_Click"/>
                 <Button x:Name="DeleteCourseButton"
                         Content="Obriši kurs"
@@ -280,7 +283,8 @@
                         Height="35"
                         FontSize="13"
                         Padding="16,8"
-                        IsVisible="{Binding IsTeacherMode}"
+                        IsEnabled="False"
+                        IsVisible="{Binding IsNotDirectorMode}"
                         Click="DeleteCourseButton_Click"/>
                 <Button x:Name="CourseDetailsButton"
                         Content="Detalji kursa"
@@ -288,6 +292,7 @@
                         Height="35"
                         FontSize="13"
                         Padding="16,8"
+                        IsEnabled="False"
                         Click="CourseDetailsButton_Click"/>
                 <Button x:Name="AssignTeacherButton"
                         Content="Dodeli predavača"
@@ -295,8 +300,14 @@
                         Height="35"
                         FontSize="13"
                         Padding="16,8"
+                        IsEnabled="False"
                         IsVisible="{Binding IsDirectorMode}"
                         Click="AssignTeacherButton_Click"/>
+                <Button x:Name="UndoTeacherButton"
+                        Content="Poništi predavača"
+                        Padding="16,8"
+                        IsVisible="{Binding IsDirectorMode}"
+                        Click="UndoTeacherButton_Click"/>
             </StackPanel>
             
         </Grid>

@@ -15,6 +15,7 @@
         
         <ListBox x:Name="CompletedExamsList"
                  Grid.Row="1"
+                 ItemsSource="{Binding CompletedExams}"
                  Margin="10"
                  Height="120">
             <ListBox.ItemTemplate>
@@ -53,6 +54,8 @@
         
         <DataGrid x:Name="ExamsGrid"
                   Grid.Row="3"
+                  ItemsSource="{Binding UpcomingExams}"
+                  SelectedItem="{Binding SelectedExam, Mode=TwoWay}"
                   AutoGenerateColumns="False"
                   Margin="10"
                   Height="300">

@@ -14,4 +14,5 @@ public interface ITeacherService
     List<Teacher> GetTeachersByLanguageAndLevel(string language, LanguageLevel level, ClassDays days, DateOnly startDate, int durationInWeeks);
     double GetTeacherAverageRating(long teacherId);
     public void ReplaceTeacher(long courseId, long newTeacherId);
+    public void UndoTeacher(long courseId);
 }
