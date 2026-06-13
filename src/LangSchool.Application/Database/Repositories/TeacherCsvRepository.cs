@@ -3,14 +3,22 @@ using Microsoft.Extensions.Logging;
 
 namespace LangSchool.Application.Database.Repositories;
 
-public class TeacherCsvRepository
+public class TeacherCsvRepository : ITeacherCsvRepository
 {
     private readonly string _filePath;
     private const string Header = "Id;Name;Surname;Gender;DateOfBirth;PhoneNumber;EmailAdress;Password;Language;LanguageLevel;DateAdded;IsDeleted";
 
-    public TeacherCsvRepository(string filePath = "teachers.csv")
+    public TeacherCsvRepository()
     {
-        _filePath = filePath;
+        var projectDirectory = Directory.GetCurrentDirectory();
+        var srcDirectory = Path.GetFullPath(Path.Combine(projectDirectory, "..", "..", "..", ".."));
+        var dataPath = Path.Combine(srcDirectory, "Data");
+        
+        if (!Directory.Exists(dataPath))
+            Directory.CreateDirectory(dataPath);
+        _filePath = Path.Combine(dataPath, "teachers.csv");
+        if (!File.Exists(_filePath)) 
+            File.WriteAllText(_filePath, Header + Environment.NewLine);
     }
     
     private List<Teacher> ReadAllFromFile()
@@ -69,7 +77,7 @@ public class TeacherCsvRepository
         return newId;
     }
 
-    public long Update(Teacher teacher)
+    public int Update(Teacher teacher)
     {
         var teachers = ReadAllFromFile();
         var index = teachers.FindIndex(t => t.Id == teacher.Id);

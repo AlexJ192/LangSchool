@@ -16,7 +16,7 @@ public partial class CreateTeacherWindow : Window
     public CreateTeacherWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository());
         GenderBox.SelectedIndex = 0;
     }
 
