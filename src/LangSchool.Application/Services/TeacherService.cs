@@ -12,16 +12,18 @@ public class TeacherService : UserService,ITeacherService
     private readonly ITeacherRepository _teacherRepository;
     private readonly ITeacherCsvRepository _teacherCsvRepository;
     private readonly ICourseRepository _courseRepository;
+    private readonly ICourseCsvRepository _courseCsvRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
     private readonly ITeacherRatingRepository _teacherRatingRepository;
     private readonly DateRangeValidator _dateRangeValidator;
     private readonly ICourseQueryService _courseQueryService;
     private readonly CourseValidator _validator;
     private readonly TeacherValidator _teacherValidator;
-    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseQueryService? courseQueryService=null,CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
+    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseQueryService? courseQueryService=null, ICourseCsvRepository? courseCsvRepository=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
         _teacherRepository = teacherRepository;
         _teacherCsvRepository = teacherCsvRepository;
         _courseRepository = courseRepository ?? new CourseDbRepository();
+        _courseCsvRepository = courseCsvRepository ?? new CourseCsvRepository();
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRatingRepository = new TeacherRatingDbRepository();
         _courseQueryService=courseQueryService ?? new CourseQueryService();
@@ -134,10 +136,12 @@ public class TeacherService : UserService,ITeacherService
         var newTeacher = GetTeacher(newTeacherId);
         _validator.ValidateTeacherSuitability(newTeacher, course);
         _courseRepository.ReplaceTeacher(courseId, newTeacherId);
+        _courseCsvRepository.ReplaceTeacher(courseId, newTeacherId);
     }
     public void UndoTeacher(long courseId) {
         var course = _courseQueryService.GetExistingCourse(courseId);
         _courseRepository.UndoTeacher(courseId);
+        _courseCsvRepository.UndoTeacher(courseId);
     }
     private Teacher GetTeacher(long teacherId) {
         var teacherRepository = new TeacherDbRepository();

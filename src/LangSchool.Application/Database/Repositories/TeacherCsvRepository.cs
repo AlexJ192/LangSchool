@@ -12,7 +12,7 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     {
         var projectDirectory = Directory.GetCurrentDirectory();
         var srcDirectory = Path.GetFullPath(Path.Combine(projectDirectory, "..", "..", "..", ".."));
-        var dataPath = Path.Combine(srcDirectory, "Data");
+        var dataPath = Path.Combine(srcDirectory, "LangSchool.FileSystem");
         
         if (!Directory.Exists(dataPath))
             Directory.CreateDirectory(dataPath);
@@ -46,9 +46,9 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     {
         var lines = new List<string> { Header };
 
-        foreach (var t in teachers)
+        foreach (var teacher in teachers)
         {
-            var line = $"{t.Id};" + $"{t.Name};" + $"{t.Surname};" + $"{(int)t.Gender};" + $"{t.DateOfBirth:yyyy-MM-dd};" + $"{t.PhoneNumber};" + $"{t.EmailAddress};" + $"{t.Password};" + $"{t.Language};" + $"{t.LanguageLevel};" + $"{t.DateAdded:yyyy-MM-dd};" + $"{t.IsDeleted}";
+            var line = $"{teacher.Id};" + $"{teacher.Name};" + $"{teacher.Surname};" + $"{(int)teacher.Gender};" + $"{teacher.DateOfBirth:yyyy-MM-dd};" + $"{teacher.PhoneNumber};" + $"{teacher.EmailAddress};" + $"{teacher.Password};" + $"{teacher.Language};" + $"{teacher.LanguageLevel};" + $"{teacher.DateAdded:yyyy-MM-dd};" + $"{teacher.IsDeleted}";
             lines.Add(line);
         }
 

@@ -6,13 +6,15 @@ using LangSchool.Application.Services.ServiceInterfaces;
 namespace LangSchool.Application.Services;
 public class CourseService : ICourseService {
     private readonly ICourseRepository _courseRepository;
+    private readonly ICourseCsvRepository _courseCsvRepository;
     private readonly ITeacherRepository _teacherRepository;
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseValidator _validator;
     private readonly ICourseQueryService _courseQueryService;
     private readonly IExamSessionDbRepository _examSessionRepository;
-    public CourseService(ICourseRepository? courseRepository = null, ICourseQueryService?  courseQueryService=null, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null) {
+    public CourseService(ICourseRepository? courseRepository = null, ICourseCsvRepository? courseCsvRepository = null, ICourseQueryService?  courseQueryService=null, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null) {
         _courseRepository = courseRepository ?? new CourseDbRepository();
+        _courseCsvRepository = courseCsvRepository ?? new CourseCsvRepository();
         _teacherRepository = teacherRepository ?? new TeacherDbRepository();
         _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
         _courseQueryService = courseQueryService ?? new CourseQueryService();
@@ -32,6 +34,7 @@ public class CourseService : ICourseService {
         var course = CourseMapper.ToDomain(dto);
         long newId = _courseRepository.Insert(course);
         course.SetId(newId);
+        _courseCsvRepository.Insert(course);
         return CourseMapper.ToDisplayDto(course);
     }
     public CourseDisplayDto UpdateCourse(CourseInputDto dto) {
@@ -44,18 +47,20 @@ public class CourseService : ICourseService {
         _validator.ValidateTeacherAvailability(range);
         if (!dto.IsOnline) _validator.ValidateClassroomAvailability(range);
         var updatedCourse = CourseMapper.ToDomain(dto, courseFromDb.Status);
+        _courseCsvRepository.Update(updatedCourse);
         _courseRepository.Update(updatedCourse);
         return CourseMapper.ToDisplayDto(updatedCourse);
     }
     public int DeleteCourse(long courseId) {
         var course = _courseQueryService.GetExistingCourse(courseId);
         if (course.StartDate <= DateOnly.FromDateTime(DateTime.Today)) throw new CourseValidator.CourseValidationException("Nije moguće obrisati kurs koji je već počeo");
+        _courseCsvRepository.Delete(courseId);
         return _courseRepository.Delete(courseId);
-
     }
     public int CancelCourse(long courseId) {
         var course = _courseQueryService.GetExistingCourse(courseId);
         _validator.ValidateCourseModificationTimeframe(course);
+        _courseCsvRepository.Cancel(courseId);
         return _courseRepository.Cancel(courseId);
     }
 }
