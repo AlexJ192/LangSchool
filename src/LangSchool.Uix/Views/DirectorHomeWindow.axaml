@@ -24,7 +24,7 @@
         <Grid Grid.Row="1" Background="White">
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Spacing="20">
+                        Spacing="10">
                 <Button Content="Kreiraj predavača"
                         Width="200"
                         Height="40"
@@ -118,7 +118,7 @@
                         Foreground="White"
                         CornerRadius="6"/>
                 <Button Content="Izveštaj o aktivnosti sistema"
-                        Click="SystemActivityReportButton_Click"
+                        Click="GenerateSystemActivityReportButton_Click"
                         Padding="15,8"
                         Background="#06402B"
                         Foreground="White"

@@ -96,8 +96,22 @@ public partial class DirectorHomeWindow : HomeWindow {
         }
     }
     
-    private async void SystemActivityReportButton_Click(object? sender, RoutedEventArgs e) {
-        //var window = new SystemActivityReportWindow();
-        //await window.ShowDialog(this);
+    private async void GenerateSystemActivityReportButton_Click(object? sender, RoutedEventArgs e) {
+        try {
+            var systemActivityDataService = new SystemActivityDataService(new CourseDbRepository(), new CourseEnrollmentQueryRepository(), new ExamSessionDbRepository(), new ExamEnrollmentDbRepository(),new StudentDbRepository());
+            var reportData = systemActivityDataService.GetSystemActivityReport();
+            var pdfBuilder = new SystemActivityPdfBuilder();
+            var pdfBytes = pdfBuilder.Build(reportData);
+            string directorEmail = "director@langschool.com";
+            var emailService = new EmailService();
+            string fileName = $"Izvestaj_AktivnostiSistema_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string filePath = Path.Combine(desktopPath, fileName);
+            await File.WriteAllBytesAsync(filePath, pdfBytes);
+            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName} i poslat je na Vas mejl: 'director@example.com'");
+        }catch (Exception ex) {
+            ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
+        } 
     }
 }
