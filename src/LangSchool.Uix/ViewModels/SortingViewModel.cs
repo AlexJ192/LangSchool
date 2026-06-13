@@ -36,25 +36,6 @@ public class SortingViewModel : BaseViewModel {
     public void SortBy(TeacherSortField field) {
         if (_currentTeacherSort?.Field == field) _currentTeacherSort?.Toggle();
         else _currentTeacherSort = new TeacherSorting(field, SortDirection.Ascending);
-        OnPropertyChanged(nameof(CurrentSort));
-        OnPropertyChanged(nameof(CurrentSortDirection));
-        OnPropertyChanged(nameof(SortDirectionIcon));
-        OnPropertyChanged(nameof(IsSortedByLanguage));
-        OnPropertyChanged(nameof(IsSortedByLanguageLevel));
-        OnPropertyChanged(nameof(IsSortedByStartDate));
-        OnPropertyChanged(nameof(IsSortedByDuration));
-        OnPropertyChanged(nameof(IsSortedByStatus));
-        OnPropertyChanged(nameof(IsSortedByOnline));
-        OnPropertyChanged(nameof(IsSortedByName));
-        OnPropertyChanged(nameof(IsSortedBySurname));
-        OnPropertyChanged(nameof(IsSortedByGender));
-        OnPropertyChanged(nameof(IsSortedByDate));
-        OnPropertyChanged(nameof(IsSortedByPhoneNumber));
-        OnPropertyChanged(nameof(IsSortedByEmailAddress));
-        OnPropertyChanged(nameof(IsSortedByPassword));
-        OnPropertyChanged(nameof(IsSortedByLanguageTeacher));
-        OnPropertyChanged(nameof(IsSortedByLanguageLevelTeacher));
-        OnPropertyChanged(nameof(IsSortedByDateAdded));
         SortChanged?.Invoke();
     }
     public IReadOnlyList<T> Apply<T>(IEnumerable<T> items, Func<IEnumerable<T>, IReadOnlyList<T>> sortStrategy)=>sortStrategy(items);

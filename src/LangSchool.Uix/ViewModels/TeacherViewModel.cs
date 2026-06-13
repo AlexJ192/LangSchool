@@ -32,9 +32,9 @@ public class TeacherViewModel :BaseViewModel
     public TeacherViewModel(TeacherService teacherService)
     {
         _teacherService = teacherService;
-        Pagination.PageChanged += () => ApplyDisplay();
+        //Pagination.PageChanged += () => ApplyDisplay();
         Sorting.SortChanged += () => ApplyDisplay();
-        Pagination.ItemsPerPage = 8;
+        Pagination.ItemsPerPage = 5;
     }
     public void LoadAllTeachers()
     {
@@ -56,16 +56,15 @@ public class TeacherViewModel :BaseViewModel
         if (StartDateFilter.HasValue) filtered = filtered.Where(t => t.DateAdded >= StartDateFilter.Value);
         
         if (EndDateFilter.HasValue) filtered = filtered.Where(t => t.DateAdded <= EndDateFilter.Value);
-    
+        
         Teachers.Clear();
         foreach (var teacher in filtered) {
             Teachers.Add(teacher);
         }
-
+        
         _filteredTeachers = filtered.ToList();
         Pagination.TotalItems = _filteredTeachers.Count;
         Pagination.CurrentPage = 1;
-        ApplyDisplay();
     
         StatusMessage = Teachers.Count == 0 ? "Nema predavača koji odgovaraju kriterijumima." : string.Empty;
     }
@@ -84,10 +83,9 @@ public class TeacherViewModel :BaseViewModel
     private void ApplyDisplay()
     {
         IEnumerable<Teacher> sortedTeachers = _filteredTeachers;
-        if (Sorting.CurrentSort != null) {
-            sortedTeachers = Sorting.CurrentSort.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSortTeacher.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSortTeacher.Field));
+        if (Sorting.CurrentSortTeacher != null) {
+            sortedTeachers = Sorting.CurrentSortTeacher.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSortTeacher.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSortTeacher.Field));
         }
-        Pagination.TotalItems = sortedTeachers.Count();
         var pagedTeachers = Pagination.Apply(sortedTeachers);
     
         Teachers.Clear();
@@ -95,6 +93,7 @@ public class TeacherViewModel :BaseViewModel
         {
             Teachers.Add(teacher);
         }
+        PaginationChanged?.Invoke();
     }
     private Func<Teacher, object> GetKeySelector(TeacherSortField field)
     {

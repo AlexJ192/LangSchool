@@ -1,0 +1,96 @@
+using LangSchool.Application.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace LangSchool.Application.Database.Repositories;
+
+public class TeacherCsvRepository
+{
+    private readonly string _filePath;
+    private const string Header = "Id;Name;Surname;Gender;DateOfBirth;PhoneNumber;EmailAdress;Password;Language;LanguageLevel;DateAdded;IsDeleted";
+
+    public TeacherCsvRepository(string filePath = "teachers.csv")
+    {
+        _filePath = filePath;
+    }
+    
+    private List<Teacher> ReadAllFromFile()
+    {
+        var teachers = new List<Teacher>();
+        var lines = File.ReadAllLines(_filePath);
+
+        foreach (var line in lines.Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+
+            var parts = line.Split(';');
+            if (parts.Length < 12) continue;
+
+            var teacher = new Teacher(id: Convert.ToInt64(parts[0]), name: parts[1], surname: parts[2],
+                gender: (Gender)Convert.ToInt32(parts[3]), dateOfBirth: DateTime.Parse(parts[4]), phoneNumber: parts[5],
+                emailAddress: parts[6], password: parts[7], language: parts[8], languageLevel: parts[9],
+                dateAdded: DateTime.Parse(parts[10]), isDeleted: Convert.ToBoolean(parts[11]));
+            teachers.Add(teacher);
+        }
+        return teachers;
+    }
+    
+    private void WriteAllToFile(List<Teacher> teachers)
+    {
+        var lines = new List<string> { Header };
+
+        foreach (var t in teachers)
+        {
+            var line = $"{t.Id};" + $"{t.Name};" + $"{t.Surname};" + $"{(int)t.Gender};" + $"{t.DateOfBirth:yyyy-MM-dd};" + $"{t.PhoneNumber};" + $"{t.EmailAddress};" + $"{t.Password};" + $"{t.Language};" + $"{t.LanguageLevel};" + $"{t.DateAdded:yyyy-MM-dd};" + $"{t.IsDeleted}";
+            lines.Add(line);
+        }
+
+        File.WriteAllLines(_filePath, lines);
+    }
+
+    public Teacher? GetById(long id)
+    {
+        return ReadAllFromFile().FirstOrDefault(t => t.Id == id);
+    }
+
+    public Teacher? GetByEmail(string email)
+    {
+        return ReadAllFromFile().FirstOrDefault(t => t.EmailAddress == email);
+    }
+
+    public long Insert(Teacher teacher)
+    {
+        var teachers = ReadAllFromFile();
+        long newId = teachers.Count > 0 ? teachers.Max(t => t.Id) + 1 : 1;
+        var newTeacher = new Teacher(newId, teacher.Name, teacher.Surname, teacher.Gender, teacher.DateOfBirth,
+            teacher.PhoneNumber, teacher.EmailAddress, teacher.Password, teacher.Language, teacher.LanguageLevel,
+            teacher.DateAdded, teacher.IsDeleted);
+        teachers.Add(newTeacher);
+        WriteAllToFile(teachers);
+        return newId;
+    }
+
+    public long Update(Teacher teacher)
+    {
+        var teachers = ReadAllFromFile();
+        var index = teachers.FindIndex(t => t.Id == teacher.Id);
+        if (index == -1) throw new Exception("Predavač nije pronađen!");
+        teachers[index] = teacher;
+        WriteAllToFile(teachers);
+        return 1;
+    }
+
+    public int Delete(Teacher teacher)
+    {
+        var teachers = ReadAllFromFile();
+        var existing = teachers.FirstOrDefault(t => t.Id == teacher.Id);
+        if (existing == null) throw new Exception("Predavač nije pronađen!");
+        existing.MarkAsDeleted();
+        WriteAllToFile(teachers);
+        return 1;
+    }
+
+    public List<Teacher> GetAllTeachers()
+    {
+        return ReadAllFromFile().Where(t => !t.IsDeleted).ToList();
+    }
+}

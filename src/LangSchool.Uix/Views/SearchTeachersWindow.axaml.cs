@@ -18,6 +18,7 @@ public partial class SearchTeachersWindow : Window
         _teacherService = new TeacherService(new TeacherDbRepository());
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
+        _viewModel.PaginationChanged += UpdatePageDisplay;
         TeachersGrid.ItemsSource = _viewModel.Teachers;
         UpdatePageDisplay();
         _viewModel.LoadAllTeachers();
