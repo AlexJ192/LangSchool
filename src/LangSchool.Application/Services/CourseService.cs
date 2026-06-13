@@ -1,5 +1,6 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.Mappers;
 using LangSchool.Application.Services.ServiceInterfaces;
@@ -12,9 +13,9 @@ public class CourseService : ICourseService {
     private readonly CourseValidator _validator;
     private readonly ICourseQueryService _courseQueryService;
     private readonly IExamSessionDbRepository _examSessionRepository;
-    public CourseService(ICourseRepository? courseRepository = null, ICourseCsvRepository? courseCsvRepository = null, ICourseQueryService?  courseQueryService=null, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null) {
+    public CourseService(ICourseCsvRepository courseCsvRepository, ICourseRepository? courseRepository = null, ICourseQueryService?  courseQueryService=null, IExamSessionDbRepository? examSessionRepository = null, ITeacherRepository? teacherRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null) {
         _courseRepository = courseRepository ?? new CourseDbRepository();
-        _courseCsvRepository = courseCsvRepository ?? new CourseCsvRepository();
+        _courseCsvRepository = courseCsvRepository;
         _teacherRepository = teacherRepository ?? new TeacherDbRepository();
         _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
         _courseQueryService = courseQueryService ?? new CourseQueryService();

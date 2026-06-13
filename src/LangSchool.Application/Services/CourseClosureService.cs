@@ -1,4 +1,5 @@
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;
 
@@ -11,10 +12,10 @@ public class CourseClosureService : ICourseClosureService
     private readonly ICourseQueryService _courseQueryService;
     private readonly CourseValidator _validator;
 
-    public CourseClosureService(ICourseRepository? courseRepository = null, ICourseCsvRepository? courseCsvRepository = null, ICourseQueryService? courseQueryService = null, IExamSessionDbRepository? examSessionRepository = null)
+    public CourseClosureService(ICourseCsvRepository courseCsvRepository, ICourseRepository? courseRepository = null, ICourseQueryService? courseQueryService = null, IExamSessionDbRepository? examSessionRepository = null)
     {
         _courseRepository = courseRepository ?? new CourseDbRepository();
-        _courseCsvRepository = courseCsvRepository ?? new CourseCsvRepository();
+        _courseCsvRepository = courseCsvRepository;
         _courseQueryService = courseQueryService ?? new CourseQueryService();
         var dateRangeValidator = new DateRangeValidator(_courseRepository, examSessionRepository ?? new ExamSessionDbRepository());
         var teacherValidator = new TeacherValidator();

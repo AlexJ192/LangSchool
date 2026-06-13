@@ -1,4 +1,5 @@
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Application.Services;
@@ -8,10 +9,10 @@ public class ClassroomConfigService:IClassroomConfigService
     private readonly ICourseRepository _courseRepository;
     private readonly ICourseCsvRepository _courseCsvRepository;
 
-    public ClassroomConfigService(ICourseRepository? courseRepository = null, ICourseCsvRepository? courseCsvRepository = null)
+    public ClassroomConfigService(ICourseCsvRepository courseCsvRepository, ICourseRepository? courseRepository = null)
     {
         _courseRepository = courseRepository ?? new CourseDbRepository();
-        _courseCsvRepository = courseCsvRepository ?? new CourseCsvRepository();
+        _courseCsvRepository = courseCsvRepository;
     }
     public int GetClassroomCount()=> _courseRepository.GetTotalClassroomCount();
     public int UpdateClassroomCount(int classroomNumber) {

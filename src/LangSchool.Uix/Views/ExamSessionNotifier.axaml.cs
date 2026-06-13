@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -10,7 +11,7 @@ public partial class ExamSessionNotifier : Window
     public ExamSessionNotifier()
     {
         InitializeComponent();
-        var viewModel = new ExamSessionNotifierViewModel(new ExamSessionService());
+        var viewModel = new ExamSessionNotifierViewModel(new ExamSessionService(new CourseCsvRepository()));
         DataContext = viewModel;
         viewModel.LoadSessions();
     }

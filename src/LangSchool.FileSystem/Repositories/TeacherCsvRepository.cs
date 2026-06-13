@@ -1,7 +1,8 @@
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using Microsoft.Extensions.Logging;
 
-namespace LangSchool.Application.Database.Repositories;
+namespace LangSchool.FileSystem.Repositories;
 
 public class TeacherCsvRepository : ITeacherCsvRepository
 {
@@ -16,7 +17,7 @@ public class TeacherCsvRepository : ITeacherCsvRepository
         
         if (!Directory.Exists(dataPath))
             Directory.CreateDirectory(dataPath);
-        _filePath = Path.Combine(dataPath, "teachers.csv");
+        _filePath = Path.Combine(dataPath,"Data", "teachers.csv");
         if (!File.Exists(_filePath)) 
             File.WriteAllText(_filePath, Header + Environment.NewLine);
     }

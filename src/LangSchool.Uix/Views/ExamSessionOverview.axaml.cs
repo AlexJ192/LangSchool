@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Uix.Views;
 
@@ -13,7 +14,7 @@ public partial class ExamSessionOverview : Window
 {
     private readonly bool _isStudent;
     private readonly ExamSessionDbRepository _sessionRepository = new();
-    private readonly ExamSessionService _examSessionService = new();
+    private readonly ExamSessionService _examSessionService = new(new CourseCsvRepository());
     private readonly long _teacherId;
     private long? _editingSessionId;
 

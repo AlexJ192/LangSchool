@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LangSchool.Application\LangSchool.Application.csproj" />
+    <ProjectReference Include="..\LangSchool.FileSystem\LangSchool.FileSystem.csproj" />
   </ItemGroup>
 
   <ItemGroup>

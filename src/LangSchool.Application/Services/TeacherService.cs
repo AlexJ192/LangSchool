@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;
@@ -19,11 +20,11 @@ public class TeacherService : UserService,ITeacherService
     private readonly ICourseQueryService _courseQueryService;
     private readonly CourseValidator _validator;
     private readonly TeacherValidator _teacherValidator;
-    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseQueryService? courseQueryService=null, ICourseCsvRepository? courseCsvRepository=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
+    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseCsvRepository courseCsvRepository, ICourseQueryService? courseQueryService=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
         _teacherRepository = teacherRepository;
         _teacherCsvRepository = teacherCsvRepository;
         _courseRepository = courseRepository ?? new CourseDbRepository();
-        _courseCsvRepository = courseCsvRepository ?? new CourseCsvRepository();
+        _courseCsvRepository = courseCsvRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRatingRepository = new TeacherRatingDbRepository();
         _courseQueryService=courseQueryService ?? new CourseQueryService();
