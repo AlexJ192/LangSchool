@@ -100,6 +100,19 @@ public class WithdrawalDbRepository : BaseRepository,IWithdrawalRepository
         AddParameter(command, "@approvedStatus", (int)WithdrawalStatus.Approved);
         return Convert.ToBoolean(command.ExecuteScalar());
     }
+    public List<WithdrawalSurvey> GetByCourse(long courseId) {
+        using var connection = CreateConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = @"SELECT id, student_id, course_id, expectations, met_expectations, unmet_expectations,  reason, status, request_date, response_date, teacher_comment FROM withdrawal_requests  WHERE course_id = @courseId ORDER BY request_date DESC";
+        AddParameter(command, "@courseId", courseId);
+        var results = new List<WithdrawalSurvey>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            results.Add(MapToSurvey(reader));
+        }
+        return results;
+    }
     private static WithdrawalSurvey MapToSurvey(IDataRecord reader)
     {
         return WithdrawalSurvey.LoadFromDatabase(
