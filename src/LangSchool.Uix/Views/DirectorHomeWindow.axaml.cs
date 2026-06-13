@@ -97,8 +97,10 @@ public partial class DirectorHomeWindow : HomeWindow {
     }
     
     private async void GenerateSystemActivityReportButton_Click(object? sender, RoutedEventArgs e) {
-        try {
-            var systemActivityDataService = new SystemActivityDataService(new CourseDbRepository(), new CourseEnrollmentQueryRepository(), new ExamSessionDbRepository(), new ExamEnrollmentDbRepository(),new StudentDbRepository());
+        try
+        {
+            var languageStatsService = new LanguageStatsService(new CourseDbRepository(), new CourseEnrollmentQueryRepository(), new ExamEnrollmentDbRepository(), new ExamSessionDbRepository(), new StudentDbRepository());
+            var systemActivityDataService = new SystemActivityDataService(languageStatsService, new MonthlyCourseStatsService(languageStatsService));
             var reportData = systemActivityDataService.GetSystemActivityReport();
             var pdfBuilder = new SystemActivityPdfBuilder();
             var pdfBytes = pdfBuilder.Build(reportData);
