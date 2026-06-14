@@ -77,21 +77,55 @@ public partial class DirectorHomeWindow : HomeWindow {
     }
     private async void GenerateCourseQualityReport_Click(object? sender, RoutedEventArgs e)
     {
-        try {
-            
-            var reportDataService = new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository());
-            var reportData = reportDataService.GetCourseQualityReportData();
-            var pdfBuilder = new CourseQualityPdfBuilder();
-            var pdfBytes = pdfBuilder.Build(reportData);
+        await GenerateAndSendReportAsync(
+            dataFetchAction: () => 
+            {
+                var service = new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository());
+                return service.GetCourseQualityReportData();
+            },
+            pdfBuilder: new CourseQualityPdfBuilder(),
+            fileNamePrefix: "KvalitetKurseva",
+            successMessageTitle: "Uspešno generisan izveštaj o kvalitetu"
+        );
+    }
+    private async void GenerateExamSuccessReport_Click(object? sender, RoutedEventArgs e)
+    {
+        await GenerateAndSendReportAsync<ExamSuccessReportDto>(
+            dataFetchAction: () =>
+            {
+                var service = new ExamSuccessReportDataService(new ExamSessionDbRepository(), new ExamEnrollmentDbRepository());
+                return service.GetExamSuccessReportData();
+            },
+            pdfBuilder: new ExamSuccessReportPdfBuilder(),
+	    fileNamePrefix: "UspesnostIspita",
+            successMessageTitle: "Uspešno generisan izveštaj o ispitima"
+        );
+    }
+
+    private async Task GenerateAndSendReportAsync<TData>(
+        Func<TData> dataFetchAction,
+        IPdfBuilder<TData> pdfBuilder,
+        string fileNamePrefix,
+        string successMessageTitle)
+    {
+        try
+        {
+            var pdfBytes = await Task.Run(() =>
+            {
+                var reportData = dataFetchAction();
+                return pdfBuilder.Build(reportData);
+            });
+
             string directorEmail = "director@langschool.com";
-            var emailService = new EmailService();
-            string fileName = $"Izvestaj_KvalitetKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
-            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            string filePath = Path.Combine(desktopPath, fileName);
-            await File.WriteAllBytesAsync(filePath, pdfBytes);
-            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName} i poslat je na Vas mejl: 'director@example.com'");
-        }catch (Exception ex) {
+            string fileName = $"Izvestaj_{fileNamePrefix}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+
+            await _emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
+
+            PopupWindow.ShowMessage(this, successMessageTitle,
+                $"Izveštaj je uspešno poslat na Vaš mejl: '{directorEmail}'");
+        }
+        catch (Exception ex)
+        {
             ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
         }
     }

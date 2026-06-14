@@ -1,10 +1,11 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using LangSchool.Application.Services;
 
 namespace LangSchool.Application.Pdf;
 
-public class ExamSuccessReportPdfBuilder
+public class ExamSuccessReportPdfBuilder : IPdfBuilder<ExamSuccessReportDto>
 {
     public byte[] Build(ExamSuccessReportDto data) =>
         Document.Create(container =>
