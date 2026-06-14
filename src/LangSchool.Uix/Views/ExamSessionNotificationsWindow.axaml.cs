@@ -14,7 +14,7 @@ public partial class ExamSessionNotificationsWindow : Window
     public ExamSessionNotificationsWindow()
     {
         InitializeComponent();
-        _notificationService = new ExamSessionNotificationService(new ExamSessionService(), new ExamEnrollmentDbRepository());
+        _notificationService = Injector.CreateInstance<ExamSessionNotificationService>();
         LoadSessions();
     }
 

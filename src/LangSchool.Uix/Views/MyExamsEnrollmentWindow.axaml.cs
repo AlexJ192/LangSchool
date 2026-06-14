@@ -15,7 +15,7 @@ public partial class MyExamsEnrollmentWindow : Window
     public MyExamsEnrollmentWindow(long studentId)
     {
         InitializeComponent();
-        var examEnrollmentService = new ExamEnrollmentService();
+        var examEnrollmentService = Injector.CreateInstance<ExamEnrollmentService>();
         _viewModel = new MyExamsEnrollmentViewModel(studentId, examEnrollmentService);
         DataContext = _viewModel;
         ExamsGrid.SelectionChanged += ExamsGrid_SelectionChanged;

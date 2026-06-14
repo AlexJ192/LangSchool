@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -16,7 +17,7 @@ public partial class CreateTeacherWindow : Window
     public CreateTeacherWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _teacherService = Injector.CreateInstance<TeacherService>();
         GenderBox.SelectedIndex = 0;
     }
 

@@ -23,7 +23,7 @@ public partial class CourseWithdrawalRequestsWindow : Window {
     private void LoadRequests() {
         var allRequests = _withdrawalService.GetPendingWithdrawalsForTeacher(_teacherId);
         var courseRequests = allRequests.Where(r => r.CourseId == _courseId).ToList();
-        var studentRepo = new StudentDbRepository();
+        var studentRepo = Injector.CreateInstance<IStudentRepository>();
         _requests = new ObservableCollection<WithdrawalRequestItem>();
         foreach (var request in courseRequests) {
             var student = studentRepo.GetById(request.StudentId);

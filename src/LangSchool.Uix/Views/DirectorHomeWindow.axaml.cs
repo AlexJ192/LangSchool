@@ -77,14 +77,15 @@ public partial class DirectorHomeWindow : HomeWindow {
     }
     private async void GenerateCourseQualityReport_Click(object? sender, RoutedEventArgs e)
     {
-        try {
-            
-            var reportDataService = new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository());
+        try
+        {
+
+            var reportDataService = Injector.CreateInstance<CourseQualityReportDataService>();
             var reportData = reportDataService.GetCourseQualityReportData();
             var pdfBuilder = new CourseQualityPdfBuilder();
             var pdfBytes = pdfBuilder.Build(reportData);
             string directorEmail = "director@langschool.com";
-            var emailService = new EmailService();
+            var emailService = Injector.CreateInstance<EmailService>();
             string fileName = $"Izvestaj_KvalitetKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
@@ -105,7 +106,7 @@ public partial class DirectorHomeWindow : HomeWindow {
             var pdfBuilder = new SystemActivityPdfBuilder();
             var pdfBytes = pdfBuilder.Build(reportData);
             string directorEmail = "director@langschool.com";
-            var emailService = new EmailService();
+            var emailService = Injector.CreateInstance<EmailService>();
             string fileName = $"Izvestaj_AktivnostiSistema_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);

@@ -10,7 +10,7 @@ public partial class ExamSessionNotifier : Window
     public ExamSessionNotifier()
     {
         InitializeComponent();
-        var viewModel = new ExamSessionNotifierViewModel(new ExamSessionService());
+        var viewModel = new ExamSessionNotifierViewModel(Injector.CreateInstance<ExamSessionService>());
         DataContext = viewModel;
         viewModel.LoadSessions();
     }

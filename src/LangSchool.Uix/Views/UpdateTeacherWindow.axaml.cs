@@ -18,7 +18,7 @@ public partial class UpdateTeacherWindow : Window
     public UpdateTeacherWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _teacherService = Injector.CreateInstance<TeacherService>();
         _viewModel=new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
         TeachersGrid.ItemsSource = _viewModel.Teachers;

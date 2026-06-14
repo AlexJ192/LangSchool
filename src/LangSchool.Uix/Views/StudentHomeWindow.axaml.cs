@@ -30,10 +30,10 @@ public partial class StudentHomeWindow : Window {
         _enrollmentService = enrollmentService;
         _emailService = emailService;
         _enrollmentRepository = enrollmentRepository;
-        _queryService=courseQueryService ?? new CourseQueryService();
-        _enrollmentQueryRepository=_enrollmentQueryRepository ?? new CourseEnrollmentQueryRepository();
-        _ratingService = new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentQueryRepository());
-        _recommendationService = new CourseRecommendationService(new CourseDbRepository());
+        _queryService=courseQueryService ?? Injector.CreateInstance<ICourseQueryService>();
+        _enrollmentQueryRepository=_enrollmentQueryRepository ?? Injector.CreateInstance<ICourseEnrollmentQueryRepository>();
+        _ratingService = Injector.CreateInstance<TeacherRatingService>();
+        _recommendationService = Injector.CreateInstance<CourseRecommendationService>();
         LoadCourses();
     }
     private void LoadCourses() {
@@ -43,7 +43,7 @@ public partial class StudentHomeWindow : Window {
     private void LoadActiveCourses() {
         var activeCourses = _enrollmentQueryRepository.GetCoursesWithActiveEnrollments(_userId);
         _activeCourses = new ObservableCollection<CourseViewModel>();
-        var withdrawalRepository = new WithdrawalDbRepository();
+        var withdrawalRepository = Injector.CreateInstance<WithdrawalDbRepository>();
         foreach (var course in activeCourses) {
             var courseDto = _queryService.GetCourseById(course.Id);
             if (courseDto == null) continue;
@@ -58,7 +58,7 @@ public partial class StudentHomeWindow : Window {
     private void LoadCompletedCourses() {
         var completedCourses = _enrollmentQueryRepository.GetCompletedCourseEnrollments(_userId);
         _completedCourses = new ObservableCollection<CourseViewModel>();
-        var ratingRepo = new TeacherRatingDbRepository();
+        var ratingRepo = Injector.CreateInstance<TeacherRatingDbRepository>();
         foreach (var course in completedCourses) {
             var courseDto = _queryService.GetCourseById(course.Id);
             if (courseDto == null) continue;
@@ -76,14 +76,14 @@ public partial class StudentHomeWindow : Window {
         if (course.EndDate < today) return false;
         var daysSinceStart = (today.DayNumber - course.StartDate.DayNumber);
         if (daysSinceStart < 7) return false;
-        var withdrawalRepository = new WithdrawalDbRepository();
+        var withdrawalRepository = Injector.CreateInstance<WithdrawalDbRepository>();
         return !withdrawalRepository.HasPendingRequest(_userId, course.Id);
     }
     private async void RequestWithdrawalButton_Click(object? sender, RoutedEventArgs e) {
         if (sender is Button btn && btn.Tag is long courseId) {
             var courseViewModel = _activeCourses.FirstOrDefault(c => c.Id == courseId);
             if (courseViewModel == null) return;
-            var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository());
+            var withdrawalService = Injector.CreateInstance<WithdrawalService>();
             var dialog = new WithdrawalSurveyWindow(withdrawalService, _userId, courseId, $"{courseViewModel.Language} {courseViewModel.LanguageLevel}", () => { LoadActiveCourses(); });
             await dialog.ShowDialog(this);
         }
@@ -118,7 +118,7 @@ public partial class StudentHomeWindow : Window {
         if (sender is Button btn && btn.Tag is long courseId) {
             var course = _completedCourses.FirstOrDefault(course => course.Id == courseId);
             if (course == null) return;
-            var courseRepository = new CourseDbRepository();
+            var courseRepository = Injector.CreateInstance<CourseDbRepository>();
             var fullCourse = courseRepository.GetById(courseId);
             if (fullCourse == null) return;
             var recommendations = _recommendationService.GetRecommendationsForCompletedCourse(fullCourse);
@@ -129,7 +129,7 @@ public partial class StudentHomeWindow : Window {
     private async void CancelWithdrawalRequestButton_Click(object? sender, RoutedEventArgs e) {
         if (sender is Button btn && btn.Tag is long courseId) {
             try {
-                var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository());
+                var withdrawalService = Injector.CreateInstance<WithdrawalService>();
                 withdrawalService.CancelWithdrawalRequest(_userId, courseId);
                 LoadActiveCourses();
                 UserViewModel.ShowStatusMessage(StatusMessage, "Zahtev za odustajanje je uspešno otkazan.", false);

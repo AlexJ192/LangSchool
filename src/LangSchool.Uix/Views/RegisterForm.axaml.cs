@@ -15,7 +15,7 @@ public partial class RegisterForm : Window
     public RegisterForm()
     {
         InitializeComponent();
-        _viewModel = new RegisterViewModel(new StudentService());
+        _viewModel = new RegisterViewModel(Injector.CreateInstance<StudentService>());
         DataContext = _viewModel;
         FirstNameBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.Name)) { Source = _viewModel });
         LastNameBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(RegisterViewModel.Surname)) { Source = _viewModel });

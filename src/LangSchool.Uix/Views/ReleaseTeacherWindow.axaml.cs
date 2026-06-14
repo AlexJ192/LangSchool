@@ -20,9 +20,9 @@ public partial class ReleaseTeacherWindow : Window
     private readonly TeacherViewModel _viewModel;
     public ReleaseTeacherWindow() {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
-        _courseService = new CourseService(new CourseDbRepository());
-        _courseQueryService= new CourseQueryService(new CourseDbRepository());
+        _teacherService = Injector.CreateInstance<TeacherService>();
+        _courseService = Injector.CreateInstance<ICourseService>();
+        _courseQueryService= Injector.CreateInstance<ICourseQueryService>();
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
         TeachersGrid.ItemsSource = _viewModel.Teachers;

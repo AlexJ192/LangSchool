@@ -11,7 +11,7 @@ public partial class PendingWithdrawalsWindow : Window
     private ObservableCollection<WithdrawalItem> _withdrawals;
     public PendingWithdrawalsWindow(long teacherId) {
         InitializeComponent();
-        var withdrawalService = new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository());
+        var withdrawalService = Injector.CreateInstance<WithdrawalService>();
         _viewModel = new WithdrawalOverviewViewModel(withdrawalService, teacherId);
         DataContext = _viewModel;
         LoadWithdrawals();

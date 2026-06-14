@@ -23,19 +23,18 @@ public partial class LogInForm : Window
     public LogInForm()
     {
         InitializeComponent();
-        _enrollmentRepository = new CourseEnrollmentDbRepository();
-        _courseService = new CourseService();
-        _teacherService = new TeacherService(new TeacherDbRepository());
-        _studentService = new StudentService();                   
-        _enrollmentService = new CourseEnrollmentService();        
-        _emailService = new EmailService();  
+        _enrollmentRepository = Injector.CreateInstance<ICourseEnrollmentRepository>();
+        _courseService = Injector.CreateInstance<ICourseService>();
+        _teacherService = Injector.CreateInstance<ITeacherService>();
+        _studentService = Injector.CreateInstance<StudentService>();             
+        _enrollmentService = Injector.CreateInstance<CourseEnrollmentService>();       
+        _emailService = Injector.CreateInstance<EmailService>(); 
         _viewModel = new LoginViewModel(new UserDbRepository());
-        _classroomConfigService = new ClassroomConfigService();
+        _classroomConfigService = Injector.CreateInstance<IClassroomConfigService>();
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
-        _topStudentsService = new TopStudentsNotificationService(new StudentPerformanceRepository(), 
-            new CourseDbRepository());
+        _topStudentsService = Injector.CreateInstance<TopStudentsNotificationService>();
     }
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
     {
