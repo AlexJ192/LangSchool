@@ -8,9 +8,7 @@ public class CourseCsvRepository : ICourseCsvRepository
     private readonly string _filePath;
     private readonly string _configFilePath;
     private const string Header = "Id;TeacherId;Language;LanguageLevel;DurationInWeeks;ClassDays;StartDate;IsOnline;MaxStudents;Status;DirectorCreated";
-
-    public CourseCsvRepository()
-    {
+    public CourseCsvRepository() {
         var projectDirectory = Directory.GetCurrentDirectory();
         var srcDirectory = Path.GetFullPath(Path.Combine(projectDirectory, "..", "..", "..", ".."));
         var dataPath = Path.Combine(srcDirectory, "LangSchool.FileSystem");
@@ -28,21 +26,11 @@ public class CourseCsvRepository : ICourseCsvRepository
         var courses = new List<Course>();
         var lines = File.ReadAllLines(_filePath);
 
-        foreach (var line in lines.Skip(1))
-        {
+        foreach (var line in lines.Skip(1)) {
             if (string.IsNullOrWhiteSpace(line)) continue;
-
             var parts = line.Split(';');
             if (parts.Length < 11) continue;
-
-            var course = new Course(id: Convert.ToInt64(parts[0]), teacherId: Convert.ToInt64(parts[1]),
-                language: parts[2], languageLevel: Enum.Parse<LanguageLevel>(parts[3]),
-                durationInWeeks: Convert.ToInt32(parts[4]),
-                classDays: Enum.Parse<ClassDays>(parts[5]), startDate: DateOnly.Parse(parts[6]),
-                isOnline: Convert.ToBoolean(parts[7]),
-                maxStudents: string.IsNullOrEmpty(parts[8]) ? null : Convert.ToInt32(parts[8]),
-                status: Enum.Parse<CourseStatus>(parts[9]), directorCreated: Convert.ToBoolean(parts[10]));
-            
+            var course = new Course(id: Convert.ToInt64(parts[0]), teacherId: Convert.ToInt64(parts[1]), language: parts[2], languageLevel: Enum.Parse<LanguageLevel>(parts[3]), durationInWeeks: Convert.ToInt32(parts[4]), classDays: Enum.Parse<ClassDays>(parts[5]), startDate: DateOnly.Parse(parts[6]), isOnline: Convert.ToBoolean(parts[7]), maxStudents: string.IsNullOrEmpty(parts[8]) ? null : Convert.ToInt32(parts[8]), status: Enum.Parse<CourseStatus>(parts[9]), directorCreated: Convert.ToBoolean(parts[10]));
             courses.Add(course);
         }
         return courses;
@@ -127,6 +115,21 @@ public class CourseCsvRepository : ICourseCsvRepository
         if (index == -1) throw new Exception("Kurs nije pronađen!");
         var old = courses[index];
         courses[index] = new Course(old.Id, old.TeacherId, old.Language, old.LanguageLevel, old.DurationInWeeks, old.ClassDays, old.StartDate, old.IsOnline, old.MaxStudents, CourseStatus.Finished, old.DirectorCreated);
+        WriteAllToFile(courses);
+    }
+    public void UpdateCoursesForDeletedTeacher(Teacher teacher) {
+        var courses = ReadAllFromFile();
+        var teacherCourses = courses.Where(c => c.TeacherId == teacher.Id).ToList();
+        foreach (var course in teacherCourses){
+            if (course.DirectorCreated) {
+                var index = courses.FindIndex(c => c.Id == course.Id);
+                var old = courses[index];
+                courses[index] = new Course(old.Id, 0, old.Language, old.LanguageLevel, old.DurationInWeeks, old.ClassDays, old.StartDate, old.IsOnline, old.MaxStudents, old.Status, old.DirectorCreated);
+            }
+            else {
+                courses.Remove(course);
+            }
+        }
         WriteAllToFile(courses);
     }
     public void SynchronizeWithDatabase(List<Course> courses) {

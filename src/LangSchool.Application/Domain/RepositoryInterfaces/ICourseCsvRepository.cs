@@ -12,5 +12,6 @@ public interface ICourseCsvRepository
     void UndoTeacher(long courseId);
     int UpdateClassroomCount(int classroomNumber);
     void FinishCourse(long courseId);
+    void UpdateCoursesForDeletedTeacher(Teacher teacher);
     void SynchronizeWithDatabase(List<Course> courses);
 }
