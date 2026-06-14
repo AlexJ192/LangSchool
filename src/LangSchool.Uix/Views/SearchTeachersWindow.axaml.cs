@@ -24,61 +24,19 @@ public partial class SearchTeachersWindow : Window
         UpdatePageDisplay();
         _viewModel.LoadAllTeachers();
     }
-     private void UpdatePageDisplay() {
-           PageInfoTextBlock.Text = $"{_viewModel.Pagination.CurrentPage} / {_viewModel.Pagination.TotalPages}";
-     }
-     private void FirstPage_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.Pagination.FirstPage();
-         UpdatePageDisplay();
-     }
-     private void LastPage_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.Pagination.LastPage();
-         UpdatePageDisplay();
-     }
-     private void SortByName_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByName();
-         UpdatePageDisplay();
-     }
-     private void SortBySurname_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortBySurname();
-         UpdatePageDisplay();
-     }
-     private void SortByGender_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByGender();
-         UpdatePageDisplay();
-     }
-     private void SortByDateOfBirth_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByDate();
-         UpdatePageDisplay();
-     }
-     private void SortByPhone_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByPhoneNumber();
-         UpdatePageDisplay();
-     }
-     private void SortByEmail_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByEmailAddress();
-         UpdatePageDisplay();
-     }
-     private void SortByLanguage_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByLanguageTeacher();
-         UpdatePageDisplay();
-     }
-     private void SortByLevel_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByLanguageLevelTeacher();
-         UpdatePageDisplay();
-     }
-     private void SortByDateAdded_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.SortByDateAdded();
-         UpdatePageDisplay();
-     }
-     private void PreviousPage_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.Pagination.PreviousPage();
-         UpdatePageDisplay();
-     }
-     private void NextPage_Click(object? sender, RoutedEventArgs e) {
-         _viewModel.Pagination.NextPage();
-         UpdatePageDisplay();
-     }
+    private void SortByName_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByName();
+    private void SortBySurname_Click(object? sender, RoutedEventArgs e) => _viewModel.SortBySurname();
+    private void SortByGender_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByGender();
+    private void SortByDateOfBirth_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByDate();
+    private void SortByPhoneNumber_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByPhoneNumber();
+    private void SortByEmail_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByEmailAddress();
+    private void SortByLanguage_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageTeacher();
+    private void SortByLevel_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageLevelTeacher();
+    private void UpdatePageDisplay() => PageInfoTextBlock.Text = _viewModel.UpdatePageDisplay();
+    private void FirstPage_Click(object? sender, RoutedEventArgs e) => _viewModel.FirstPage();
+    private void LastPage_Click(object? sender, RoutedEventArgs e) => _viewModel.LastPage();
+    private void PreviousPage_Click(object? sender, RoutedEventArgs e) => _viewModel.PreviousPage();
+    private void NextPage_Click(object? sender, RoutedEventArgs e) => _viewModel.NextPage();
     private void SearchButton_Click(object? sender, RoutedEventArgs e) {
         try {
             _viewModel.LanguageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? "" : LanguageFilterBox.Text.Trim();

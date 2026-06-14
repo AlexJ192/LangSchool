@@ -26,10 +26,21 @@ public partial class ReleaseTeacherWindow : Window
         _courseQueryService= new CourseQueryService(new CourseDbRepository());
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
+        _viewModel.PaginationChanged += UpdatePageDisplay;
         TeachersGrid.ItemsSource = _viewModel.Teachers;
+        UpdatePageDisplay();
         _viewModel.LoadAllTeachers();
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
+    private void SortByName_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByName();
+    private void SortBySurname_Click(object? sender, RoutedEventArgs e) => _viewModel.SortBySurname();
+    private void SortByLanguage_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageTeacher();
+    private void SortByLevel_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageLevelTeacher();
+    private void UpdatePageDisplay() => PageInfoTextBlock.Text = _viewModel.UpdatePageDisplay();
+    private void FirstPage_Click(object? sender, RoutedEventArgs e) => _viewModel.FirstPage();
+    private void LastPage_Click(object? sender, RoutedEventArgs e) => _viewModel.LastPage();
+    private void PreviousPage_Click(object? sender, RoutedEventArgs e) => _viewModel.PreviousPage();
+    private void NextPage_Click(object? sender, RoutedEventArgs e) => _viewModel.NextPage();
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
         Teacher? selectedTeacher = TeachersGrid.SelectedItem as Teacher;
         if (selectedTeacher != null) TeacherIdBox.Text = selectedTeacher.Id.ToString();

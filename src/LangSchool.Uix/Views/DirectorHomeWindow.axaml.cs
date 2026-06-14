@@ -71,8 +71,8 @@ public partial class DirectorHomeWindow : HomeWindow {
         await window.ShowDialog(this);
     }
     private async void CreateExamButton_Click(object? sender, RoutedEventArgs e) {
-        var viewModel = new ExamSessionOverviewViewModel(_examSessionService, _userId, false, true);
-        var window = new ExamSessionOverview( _userId, false, true);
+        var viewModel = new ExamSessionOverviewViewModel( _userId, false, true);
+        var window = new ExamSessionOverview( viewModel);
         await window.ShowDialog(this);
     }
     private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e) {

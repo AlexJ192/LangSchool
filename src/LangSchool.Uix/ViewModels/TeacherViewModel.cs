@@ -32,9 +32,9 @@ public class TeacherViewModel :BaseViewModel
     public TeacherViewModel(TeacherService teacherService)
     {
         _teacherService = teacherService;
-        //Pagination.PageChanged += () => ApplyDisplay();
+        Pagination.PageChanged += () => ApplyDisplay();
         Sorting.SortChanged += () => ApplyDisplay();
-        Pagination.ItemsPerPage = 5;
+        Pagination.ItemsPerPage = 8;
     }
     public void LoadAllTeachers()
     {
@@ -57,14 +57,10 @@ public class TeacherViewModel :BaseViewModel
         
         if (EndDateFilter.HasValue) filtered = filtered.Where(t => t.DateAdded <= EndDateFilter.Value);
         
-        Teachers.Clear();
-        foreach (var teacher in filtered) {
-            Teachers.Add(teacher);
-        }
-        
         _filteredTeachers = filtered.ToList();
         Pagination.TotalItems = _filteredTeachers.Count;
         Pagination.CurrentPage = 1;
+        ApplyDisplay();
     
         StatusMessage = Teachers.Count == 0 ? "Nema predavača koji odgovaraju kriterijumima." : string.Empty;
     }
@@ -120,5 +116,27 @@ public class TeacherViewModel :BaseViewModel
         LoadAllTeachers();
         StatusMessage = string.Empty;
     }
-  
+    public string UpdatePageDisplay() {
+         return $"{Pagination.CurrentPage} / {Pagination.TotalPages}";
+    }
+    public void FirstPage() {
+        Pagination.FirstPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
+    public void LastPage() {
+        Pagination.LastPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
+    public void PreviousPage() {
+        Pagination.PreviousPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
+    public void NextPage() {
+        Pagination.NextPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
 }
