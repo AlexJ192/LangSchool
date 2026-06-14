@@ -17,7 +17,7 @@ public class StudentViewModel: BaseViewModel
     {
         _student = student;
         _courseEnrollment = courseEnrollment;
-        _enrollmentService = courses ?? new CourseEnrollmentService();
+        _enrollmentService = courses ?? Injector.CreateInstance<CourseEnrollmentService>();
         _courses = _enrollmentService.GetStudentsCourses(student.Id);
     }
     

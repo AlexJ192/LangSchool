@@ -14,8 +14,8 @@ public class WithdrawalOverviewViewModel : BaseViewModel
     {
         _withdrawalService = withdrawalService;
         _teacherId = teacherId;
-        _studentRepository = new StudentDbRepository();
-        _courseRepository = new CourseDbRepository();
+        _studentRepository = Injector.CreateInstance<StudentDbRepository>();
+        _courseRepository = Injector.CreateInstance<ICourseRepository>();
     }
     public List<WithdrawalItem> GetWithdrawalItems()
     {

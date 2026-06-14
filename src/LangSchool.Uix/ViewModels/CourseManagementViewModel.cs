@@ -24,7 +24,7 @@ public class CourseManagementViewModel : BaseViewModel {
     {
         _courseService = courseService;
         _userId = userId;
-        _courseQueryService = courseQueryService ?? new CourseQueryService();
+        _courseQueryService = courseQueryService ?? Injector.CreateInstance<ICourseQueryService>();
     }
     public async Task<bool> CancelCourse(long courseId)
     {
