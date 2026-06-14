@@ -104,7 +104,7 @@
                         Padding="16,8" 
                         Margin="5"/>
                 <Button Content="Izveštaj o uspehu na ispitima"
-                        Click="GenerateCourseQualityReport_Click"
+                        Click="GenerateExamSuccessReport_Click"
                         Background="#06402B" 
                         Foreground="White" 
                         CornerRadius="5" 
