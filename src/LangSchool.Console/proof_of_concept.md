@@ -1,0 +1,48 @@
+***Proof of concept***
+
+
+
+#### **Rad sa neprimitivnim tipovima u genričkim tabelama**
+
+
+
+
+
+Implementirana je generička klasa GenericTable<T>‚ koja pomoću refleksije dinamički prikazuje bilo koji primitivni tip podataka u obliku tabele. 
+
+Podržani su svi primitivni tipovi podataka: 
+
+* int, 
+* long, 
+* short, 
+* double,
+* float, 
+* string, 
+* bool, 
+* DateTime i 
+* DateOnly.
+
+
+
+Međutim, kada neki objekat u sebi sadrži druge objekte (kao što objekat Course ima svojstvo Teacher, koje je objekat klase Teacher) nailazi se na problem, jer će refleksija to svojstvo prepoznati, ali neće znati da ga prikaže, odnosno pozvaće *ToString()* metodu, koja će ispisati nešto slično *LangSchool.Domain.Teacher*, što korisniku ništa neće značiti. 
+
+Ovaj problem će se pojavljivati u svim entitetima u kojima se često pojavljuju neprimitivni tipovi, koji predstavljaju drugu klasu (kompoziciju).
+
+
+
+Problem rada sa neprimitivnim tipovima se može rešiti na više načina:
+
+
+
+1. **Odabirom najvažnijeg polja za prikaz** 
+
+     Ovaj pristup bi podrazumevao da se umesto prikazivanja celog objekta, refleksijom pronađe identifikaciono polje tog objekta ili ime. Na primer, ukoliko bi u pitanju bio predavač, za taj objekat bi bilo odabrano njegovo ime i prezime za prikaz pozivom *GetProperty("Name")*, umesto obične *ToString()* metode.
+2. **Dodavanjem oznake za atribut**
+
+     Ovaj pristup bi uključivao definisanje posebne oznake iznad tipa. Na primeru predavača, iznad public *Teacher Teacher {get; set;}* može se dodati atribut *\[DisplayInTable("FullName")]* koja bi generičkoj tabeli implicirala da umesto celog predavača prikaže samo njegovo puno ime.
+3. **Rekurzivnim prikazom**
+
+     Poslednji pristup bi podrazumevao da umesto pokušaja da složeni objekat ugradimo u jednu ćeliju tabele, rekurzivno pozovemo istu generičku tabelu za složeni tip i prikažemo njegove podatke odvojeno. Ovaj prikaz predstavlja najdetaljnije rešenje, ali nekad bi mogao da napravi tabelu prevelikom.
+
+
+
