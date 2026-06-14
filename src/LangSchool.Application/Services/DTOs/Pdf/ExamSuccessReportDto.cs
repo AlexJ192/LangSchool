@@ -4,14 +4,6 @@ public class ExamSuccessReportDto
     public string HardestCourseLanguage { get; set; } = string.Empty;
     public List<LevelPassRateDto> PassRatesByLevel { get; set; } = new();
     public List<ScoreDistributionDto> FinalScoreDistribution { get; set; } = new();
-
-    public String ToJson()
-    {
-        return System.Text.Json.JsonSerializer.Serialize(this, new System.Text.Json.JsonSerializerOptions
-        {
-            WriteIndented = true
-        });
-    }
 }
 
 public class ExamSuccessPerLanguageDto
