@@ -288,6 +288,34 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         command.ExecuteNonQuery();
     }
 
+    public List<ExamEnrollment> GetExamEnrollmentsForExams(List<long> examIds)
+    {
+        if (examIds == null || examIds.Count == 0)
+        {
+            return new List<ExamEnrollment>();
+        }
+
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        string examIdsParam = string.Join(",", examIds);
+        command.CommandText = $@"SELECT ee.student_id, ee.exam_id, ee.status,
+                                       ee.reading_exam_points, ee.writing_exam_points,
+                                       ee.listening_exam_points, ee.oral_exam_points
+                                FROM exam_enrollments ee
+                                INNER JOIN users u ON u.id = ee.student_id
+                                WHERE ee.exam_id IN ({examIdsParam})
+                                  AND u.is_deleted = false";
+
+        using IDataReader reader = command.ExecuteReader();
+        List<ExamEnrollment> enrollments = new();
+        while (reader.Read())
+        {
+            enrollments.Add(MapExamEnrollment(reader));
+        }
+
+        return enrollments;
+    }
+
     private static ExamEnrollment MapExamEnrollment(IDataRecord reader)
     {
         long studentId = Convert.ToInt64(reader["student_id"]);

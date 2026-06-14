@@ -35,6 +35,7 @@ public class ExamEnrollment
 
     public bool IsPending() => Status == ExamEnrollmentStatus.Pending;
     public bool HasFinished() => Status == ExamEnrollmentStatus.Passed || Status == ExamEnrollmentStatus.Failed;
+    public bool HasPassed() => Status == ExamEnrollmentStatus.Passed;
 
     public void GradeExam(ExamEnrollmentGrade grade)
     {

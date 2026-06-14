@@ -20,4 +20,5 @@ public interface IExamEnrollmentRepository
     int GetGradeForExam(long studentId, long examId);
     void DeleteStudentExamEnrollments(long studentId);
     void UpdateExamEnrollment(ExamEnrollment enrollment);
+    List<ExamEnrollment> GetExamEnrollmentsForExams(List<long> examIds);
 }

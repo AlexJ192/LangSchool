@@ -4,8 +4,6 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Services;
 using LangSchool.Uix.Views;
 
-using LangSchool.Application.Pdf;
-using LangSchool.Application.Services.DTOs.Pdf;
 using QuestPDF.Infrastructure;
 
 namespace LangSchool.Uix;
@@ -20,6 +18,14 @@ public partial class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         QuestPDF.Settings.License = LicenseType.Community;
+
+        var examSessionRepository = new ExamSessionDbRepository();
+        var examEnrollmentRepository = new ExamEnrollmentDbRepository();
+        var reportService = new ExamSuccessReportDataService(examSessionRepository, examEnrollmentRepository);
+        Console.WriteLine("Generating exam success report PDF...");
+        var reportData = reportService.GetExamSuccessReportData();
+        Console.WriteLine("Exam success report data generated.");
+        Console.WriteLine(reportData.ToJson());
 
         var backgroundService = new BackgroundService();
         ReduceMonthlyPenaltyPointsIfNeeded();
