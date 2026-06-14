@@ -261,21 +261,30 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
     {
         using IDbConnection connection = CreateConnection();
         using IDbCommand command = connection.CreateCommand();
+
         command.CommandText = @"UPDATE exam_enrollments
-                                SET status = @status,
-                                    reading_exam_points = @readingExamPoints,
-                                    writing_exam_points = @writingExamPoints,
-                                    listening_exam_points = @listeningExamPoints,
-                                    oral_exam_points = @oralExamPoints
-                                WHERE student_id = @studentId
-                                  AND exam_id = @examId";
+                            SET status = @status,
+                                reading_exam_points = @readingExamPoints,
+                                writing_exam_points = @writingExamPoints,
+                                listening_exam_points = @listeningExamPoints,
+                                oral_exam_points = @oralExamPoints
+                            WHERE student_id = @studentId
+                              AND exam_id = @examId";
+
         AddParameter(command, "@status", (int)enrollment.Status);
-        AddParameter(command, "@readingExamPoints", enrollment.ReadingExamPoints);
-        AddParameter(command, "@writingExamPoints", enrollment.WritingExamPoints);
-        AddParameter(command, "@listeningExamPoints", enrollment.ListeningExamPoints);
-        AddParameter(command, "@oralExamPoints", enrollment.OralExamPoints);
         AddParameter(command, "@studentId", enrollment.StudentId);
         AddParameter(command, "@examId", enrollment.ExamId);
+
+        object reading = enrollment.Grade != null ? enrollment.Grade.ReadingExamPoints : DBNull.Value;
+        object writing = enrollment.Grade != null ? enrollment.Grade.WritingExamPoints : DBNull.Value;
+        object listening = enrollment.Grade != null ? enrollment.Grade.ListeningExamPoints : DBNull.Value;
+        object oral = enrollment.Grade != null ? enrollment.Grade.OralExamPoints : DBNull.Value;
+
+        AddParameter(command, "@readingExamPoints", reading);
+        AddParameter(command, "@writingExamPoints", writing);
+        AddParameter(command, "@listeningExamPoints", listening);
+        AddParameter(command, "@oralExamPoints", oral);
+
         command.ExecuteNonQuery();
     }
 
