@@ -2,6 +2,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Console.NonprimitiveAttributes;
 using LangSchool.Console.Views;
 
 namespace LangSchool.Console.Menus;
@@ -25,6 +26,7 @@ public static class DirectorMenu
             System.Console.WriteLine("    5. Oslobodi predavača                                                    ");
             System.Console.WriteLine("    6. Pametni odabir predavača kursa                                  ");
             System.Console.WriteLine("    7. Pametni odabir ispitivača na ispitu                                       ");
+            System.Console.WriteLine("    8. Primer rada sa neprimitivnim tipovima prilikom generisanja tabela za prikaz ");
             System.Console.WriteLine("    0. Odjava                                                         ");
             System.Console.WriteLine("--------------------------------------------------------------------------");
             System.Console.Write("\n>>>> ");
@@ -67,6 +69,17 @@ public static class DirectorMenu
                     break;
                 case "7":
                     System.Console.WriteLine("\nPametni odabir ispitivača na ispitu");
+                    System.Console.WriteLine("\nPritisnite enter za nastavak");
+                    System.Console.ReadKey();
+                    break;
+                case "8":
+                    System.Console.WriteLine("\nDemonstracija rada tabela sa složenim tipovima");
+                    var demoCourses = new List<DemoCourse> {
+                        new DemoCourse { Id = 1, Name = "Engleski A1", DurationInWeeks = 8, Teacher = new DemoTeacher { Id = 101, FirstName = "Jovana", LastName = "Jovanovic" } },
+                        new DemoCourse { Id = 2, Name = "Nemacki B1", DurationInWeeks = 6, Teacher = new DemoTeacher { Id = 102, FirstName = "Nikola", LastName = "Nikolic" } },
+                        new DemoCourse { Id = 3, Name = "Francuski A2", DurationInWeeks = 4, Teacher = new DemoTeacher { Id = 103, FirstName = "Ana", LastName = "Anic" } }
+                    };
+                    GenericTable<DemoCourse>.Draw(demoCourses, "Test primer Kursevi");
                     System.Console.WriteLine("\nPritisnite enter za nastavak");
                     System.Console.ReadKey();
                     break;
