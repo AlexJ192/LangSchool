@@ -15,15 +15,18 @@ public partial class ExamSessionOverview : Window
     private readonly bool _isStudent;
     private readonly ExamSessionDbRepository _sessionRepository = new();
     private readonly ExamSessionService _examSessionService = new(new CourseCsvRepository());
+    private readonly SmartExaminerAssignmentService _smartExaminerAssignmentService = new();
     private readonly long _teacherId;
+    private readonly bool _isDirector;
     private long? _editingSessionId;
 
     public ObservableCollection<ExamSessionViewModel> Sessions { get; } = [];
 
-    public ExamSessionOverview(long teacherId, bool isStudent = false)
+    public ExamSessionOverview(long teacherId, bool isStudent = false, bool isDirector = false)
     {
         _isStudent = isStudent;
         _teacherId = teacherId;
+        _isDirector = isDirector;
         InitializeComponent();
         DataContext = this;
         LoadSessionsWraper();
@@ -40,6 +43,17 @@ public partial class ExamSessionOverview : Window
 
         try
         {
+            if (_isDirector && !_editingSessionId.HasValue)
+            {
+                var bestTeacher = _smartExaminerAssignmentService.FindBestExaminer(language, languageLevel, examDateTime);
+                if (bestTeacher == null)
+                {
+                    ShowMessage("Nije pronađen odgovarajući ispitivač za zadati termin.", isError: true);
+                    return;
+                }
+                _examSessionService.Create(bestTeacher.Id, language, languageLevel, examDateTime, maxStudents);
+                ShowMessage($"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen ispitu.", isError: true);
+            }
             if (_editingSessionId.HasValue)
             {
                 _examSessionService.Update(_editingSessionId.Value, _teacherId, language, languageLevel, examDateTime, maxStudents);
@@ -252,6 +266,11 @@ public partial class ExamSessionOverview : Window
                 startDateFilter, endDateFilter, maxStudentsFilter);
             HideComponents();
         }
+        else if (_isDirector)
+        {
+            LoadAllSessions(languageFilter, levelFilter, 
+                startDateFilter, endDateFilter, maxStudentsFilter);
+        }
         else
         {
             LoadSessions(languageFilter, levelFilter, startDateFilter,
@@ -406,5 +425,19 @@ public partial class ExamSessionOverview : Window
         ManagmentHeader.IsVisible = false;
         ManagmentHeader.IsVisible = false;
         ManagmentBlock.IsVisible = false;
+    }
+    private void LoadAllSessions(string? languageFilter = null, LanguageLevel? levelFilter = null, DateOnly? startDateFilter = null, DateOnly? endDateFilter = null, int? maxStudentsFilter = null)
+    {
+        Sessions.Clear();
+        var allSessions = _examSessionService.GetAll();  
+        var filteredSessions = FilterSessions(allSessions, languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
+
+        var teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+    
+        foreach (var session in filteredSessions)
+        {
+            Sessions.Add(new ExamSessionViewModel(session, showActions: true, teacherService));
+        }
+        ClearMessage();
     }
 }

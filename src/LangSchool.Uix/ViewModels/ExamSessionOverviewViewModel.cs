@@ -9,6 +9,7 @@ public class ExamSessionOverviewViewModel : BaseViewModel
     private readonly ExamSessionService _examSessionService;
     private readonly long _teacherId;
     private readonly bool _isStudent;
+    private readonly bool _isDirector;
     public ObservableCollection<ExamSessionViewModel> Sessions { get; } = [];
     public string LanguageFilter { get; set; } = string.Empty;
     public LanguageLevel? LevelFilter { get; set; }
@@ -16,16 +17,19 @@ public class ExamSessionOverviewViewModel : BaseViewModel
     public DateOnly? EndDateFilter { get; set; }
     public int? MaxStudentsFilter { get; set; }
     public bool IsStudentMode => _isStudent;
-    public bool IsTeacherMode => !_isStudent;
+    public bool IsTeacherMode => !_isStudent && !_isDirector;
+    public bool IsDirectorMode => _isDirector;
+    public bool IsNotDirectorMode => !_isDirector;
     public string Message { get; private set; } = string.Empty;
     public bool HasMessage => !string.IsNullOrEmpty(Message);
     public bool IsError { get; private set; }
 
-    public ExamSessionOverviewViewModel(ExamSessionService examSessionService, long teacherId, bool isStudent = false)
+    public ExamSessionOverviewViewModel(ExamSessionService examSessionService, long teacherId, bool isStudent = false, bool isDirector = false)
     {
         _examSessionService = examSessionService;
         _teacherId = teacherId;
         _isStudent = isStudent;
+        _isDirector = isDirector;
     }
     
     public void LoadSessions()
@@ -41,7 +45,9 @@ public class ExamSessionOverviewViewModel : BaseViewModel
     }
     private List<ExamSession> GetSessionsByRole()
     {
-        return _isStudent ? _examSessionService.GetAvailableSessions() : _examSessionService.GetByTeacherId(_teacherId);
+        if (_isStudent) return _examSessionService.GetAvailableSessions();
+        if (_isDirector) return _examSessionService.GetAll();
+        return _examSessionService.GetByTeacherId(_teacherId);
     }
     private List<ExamSession> FilterSessions(List<ExamSession> sessions)
     {
