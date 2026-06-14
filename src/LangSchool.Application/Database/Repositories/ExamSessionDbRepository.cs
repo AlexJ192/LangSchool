@@ -16,7 +16,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         using IDataReader reader = command.ExecuteReader();
         return reader.Read() ? MapExamSession(reader) : throw new InvalidOperationException($"Ispitni termin sa ID-jem {id} nije pronađen.");
     }
-
     public List<ExamSession> GetByTeacherId(long teacherId)
     {
         using IDbConnection connection = CreateConnection();
@@ -34,7 +33,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
 
         return sessions;
     }
-
     public List<ExamSession> GetAllSessions()
     {
         using IDbConnection connection = CreateConnection();
@@ -49,7 +47,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
 
         return sessions;
     }
-
     public int GetEnrollmentCount(long examId)
     {
         using IDbConnection connection = CreateConnection();
@@ -58,8 +55,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         AddParameter(command, "@examId", examId);
         return Convert.ToInt32(command.ExecuteScalar());
     }
-    
-
     public long Insert(ExamSession examSession)
     {
         using IDbConnection connection = CreateConnection();
@@ -79,7 +74,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         
         return Convert.ToInt64(result);
     }
-
     public int Update(ExamSession examSession)
     {
         using IDbConnection connection = CreateConnection();
@@ -101,7 +95,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
 
         return affectedRows;
     }
-
     public int Delete(long id)
     {
         using IDbConnection connection = CreateConnection();
@@ -115,7 +108,6 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
         
         return affectedRows;
     }
-
     public bool HasOverlappingSessions(DateTime start, DateTime end, long? excludeSessionId = null)
     {
         using IDbConnection connection = CreateConnection();
@@ -136,12 +128,18 @@ public class ExamSessionDbRepository : BaseRepository,IExamSessionDbRepository
 
         return Convert.ToInt32(result) > 0;
     }
-
+    public void UndoTeacher(long examId) {
+        using IDbConnection connection = CreateConnection();
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE exam_sessions SET teacher_id = null WHERE id = @id";
+        AddParameter(command, "@id", examId);
+        command.ExecuteNonQuery();
+    }
     public static ExamSession MapExamSession(IDataRecord row)
     {
         return new ExamSession(
             id: Convert.ToInt64(row["id"]),
-            teacherId: Convert.ToInt64(row["teacher_id"]),
+            teacherId: row["teacher_id"] == DBNull.Value ? 0 : Convert.ToInt64(row["teacher_id"]),
             language: Convert.ToString(row["language"])!,
             languageLevel: Enum.Parse<LanguageLevel>(Convert.ToString(row["language_level"])!),
             examDateTime: Convert.ToDateTime(row["exam_datetime"]),

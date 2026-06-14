@@ -32,6 +32,15 @@ public partial class ExamSessionOverview : Window
             await LoadSessions();
         }
     }
+    private async void UndoTeacherButton_Click(object? sender, RoutedEventArgs e) {
+        if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
+        var (success, message) = _viewModel.UndoTeacher(session);
+        UserViewModel.ShowStatusMessage(MessageTextBlock, message);
+        if (success) {
+            ClearForm();
+            await LoadSessions();
+        }
+    }
     private void EditSessionButton_Click(object? sender, RoutedEventArgs e) {
         if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
         PopulateForm(session);

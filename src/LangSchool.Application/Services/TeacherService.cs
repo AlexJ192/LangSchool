@@ -132,9 +132,12 @@ public class TeacherService : UserService,ITeacherService
         _courseCsvRepository.ReplaceTeacher(courseId, newTeacherId);
     }
     public void UndoTeacher(long courseId) {
-        var course = _courseQueryService.GetExistingCourse(courseId);
         _courseRepository.UndoTeacher(courseId);
         _courseCsvRepository.UndoTeacher(courseId);
+    }
+    public void UndoTeacherExam(long examId)
+    {
+        _examSessionRepository.UndoTeacher(examId);
     }
     private Teacher GetTeacher(long teacherId) {
         var teacherRepository = new TeacherDbRepository();

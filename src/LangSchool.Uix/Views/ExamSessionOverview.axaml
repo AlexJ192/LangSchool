@@ -84,9 +84,10 @@
                                         <TextBlock Grid.Column="3" Text="{Binding MaxStudents}"/>
                                         <TextBlock Grid.Column="4" Text="{Binding StatusDisplay}"/>
                                         <TextBlock Grid.Column="5" Text="{Binding TeacherInfo}" IsVisible="{Binding IsDirectorMode}"/>
-                                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowActions}">
-                                            <Button Content="Izmeni" Padding="10,5" Click="EditSessionButton_Click"/>
-                                            <Button Content="Otkaži" Padding="10,5" Click="CancelSessionButton_Click"/>
+                                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="6">
+                                            <Button Content="Izmeni" Padding="10,5" Click="EditSessionButton_Click" IsVisible="{Binding ShowActions}"/>
+                                            <Button Content="Otkaži" Padding="10,5" Click="CancelSessionButton_Click" IsVisible="{Binding ShowActions}"/>
+                                            <Button Content="Poništi ispitivača" Padding="10,5" Click="UndoTeacherButton_Click" IsVisible="{Binding IsDirectorMode}"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>

@@ -144,4 +144,16 @@ public class ExamSessionOverviewViewModel : BaseViewModel
             return (false, ex.Message);
         }
     }
+    public (bool success, string message) UndoTeacher(ExamSessionViewModel selectedSession) {
+        try
+        {
+            var teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+            teacherService.UndoTeacherExam(selectedSession.Id);
+            LoadSessions();
+            return (true, "Ispitivač više ne nadgleda ispit.");
+        }
+        catch (Exception ex) {
+            return (false, ex.Message);
+        }
+    }
 }
