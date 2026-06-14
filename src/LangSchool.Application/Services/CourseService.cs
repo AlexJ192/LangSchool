@@ -23,6 +23,7 @@ public class CourseService : ICourseService {
         var dateRangeValidator = new DateRangeValidator(_courseRepository, _examSessionRepository);
         var teacherValidator = new TeacherValidator();
         _validator = new CourseValidator(_courseRepository, dateRangeValidator, teacherValidator);
+        _courseCsvRepository.SynchronizeWithDatabase(_courseRepository.GetAllCourses());
     }
    
     public CourseDisplayDto CreateCourse(CourseInputDto dto) {

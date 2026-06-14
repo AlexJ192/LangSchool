@@ -129,4 +129,9 @@ public class CourseCsvRepository : ICourseCsvRepository
         courses[index] = new Course(old.Id, old.TeacherId, old.Language, old.LanguageLevel, old.DurationInWeeks, old.ClassDays, old.StartDate, old.IsOnline, old.MaxStudents, CourseStatus.Finished, old.DirectorCreated);
         WriteAllToFile(courses);
     }
+    public void SynchronizeWithDatabase(List<Course> courses) {
+        var allCourses = new List<Course>();
+        allCourses.AddRange(courses);
+        WriteAllToFile(allCourses);
+    }
 }

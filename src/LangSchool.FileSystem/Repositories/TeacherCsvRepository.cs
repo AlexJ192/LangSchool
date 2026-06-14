@@ -102,4 +102,9 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     {
         return ReadAllFromFile().Where(t => !t.IsDeleted).ToList();
     }
+    public void SynchronizeWithDatabase(List<Teacher> teachers) {
+        var allTeachers = new List<Teacher>();
+        allTeachers.AddRange(teachers);
+        WriteAllToFile(allTeachers);
+    }
 }

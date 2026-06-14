@@ -31,6 +31,7 @@ public class TeacherService : UserService,ITeacherService
         _dateRangeValidator=new DateRangeValidator(_courseRepository, _examSessionRepository);
         _teacherValidator = new TeacherValidator();
         _validator = courseValidator ?? new CourseValidator(_courseRepository,_dateRangeValidator,_teacherValidator);
+        _teacherCsvRepository.SynchronizeWithDatabase(_teacherRepository.GetAllTeachers());
     }
     public Teacher? GetById(long teacherId)=>_teacherRepository.GetById(teacherId);
     public void ValidateTeacher(Teacher teacher) {
@@ -40,17 +41,12 @@ public class TeacherService : UserService,ITeacherService
         ValidateLanguageLevels(teacher);
         ValidateLanguageAndLevelsMatch(teacher);
     }
-    private static void ValidateTeacherId(Teacher teacher) {
-        if (string.IsNullOrWhiteSpace(teacher.Id.ToString())) throw new Exception("Unesite ID predavača.");
-    }
-    private static void ValidateLanguages(Teacher teacher) {
-        if (string.IsNullOrWhiteSpace(teacher.Language)) throw new Exception("Jezik je obavezno polje.");
-    }
+    private static void ValidateTeacherId(Teacher teacher) { if (string.IsNullOrWhiteSpace(teacher.Id.ToString())) throw new Exception("Unesite ID predavača."); }
+    private static void ValidateLanguages(Teacher teacher) { if (string.IsNullOrWhiteSpace(teacher.Language)) throw new Exception("Jezik je obavezno polje."); }
     private static void ValidateLanguageLevels(Teacher teacher) {
         if(string.IsNullOrWhiteSpace(teacher.LanguageLevel)) throw new Exception("Nivo jezika je obavezno polje.");
         var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
-        foreach (var levelString in languageLevels)
-        {
+        foreach (var levelString in languageLevels) {
             if (!Enum.TryParse<LanguageLevel>(levelString, true, out _)) throw new Exception($"Nevažeći nivo: {levelString}. Dozvoljeni nivoi: {string.Join(", ", Enum.GetNames<LanguageLevel>())}");
         }
     }
@@ -95,8 +91,7 @@ public class TeacherService : UserService,ITeacherService
         var allTeachers = _teacherRepository.GetAllTeachers();
         var filteredTeachers = new List<Teacher>();
         var endDate = startDate.AddDays(durationInWeeks * 7);
-        foreach (var teacher in allTeachers)
-        {
+        foreach (var teacher in allTeachers) {
             if (IsTeacherQualified(teacher, language, level)) {
                 var range = DateRangeDto.Create(teacher.Id, startDate, endDate, days);
                 bool hasConflict = _dateRangeValidator.HasCourseConflict(range);
@@ -108,12 +103,10 @@ public class TeacherService : UserService,ITeacherService
     private bool IsTeacherQualified(Teacher teacher, string targetLanguage, LanguageLevel targetLevel) {
         var languages = teacher.Language?.Split(',').Select(l => l.Trim()).ToList() ?? new List<string>();
         var levels = teacher.LanguageLevel?.Split(',').Select(l => l.Trim().ToUpper()).ToList() ?? new List<string>();
-        for (int i = 0; i < languages.Count; i++)
-        {
+        for (int i = 0; i < languages.Count; i++) {
             if (i >= levels.Count) break;
             if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase)) {
                 if (IsLevelSufficient(levels[i], targetLevel.ToString())) return true;
-                
             }
         }
         return false;
@@ -121,9 +114,7 @@ public class TeacherService : UserService,ITeacherService
     private int GetTeacherLevelForLanguage(Teacher teacher, string targetLanguage) {
         var languages = teacher.Language?.Split(',').Select(l => l.Trim()).ToList() ?? new List<string>();
         var levels = teacher.LanguageLevel?.Split(',').Select(l => l.Trim().ToUpper()).ToList() ?? new List<string>();
-        
-        for (int i = 0; i < languages.Count; i++)
-        {
+        for (int i = 0; i < languages.Count; i++) {
             if (i >= levels.Count) break;
             if (languages[i].Equals(targetLanguage, StringComparison.OrdinalIgnoreCase)) return GetLevelValue(levels[i]);
         }

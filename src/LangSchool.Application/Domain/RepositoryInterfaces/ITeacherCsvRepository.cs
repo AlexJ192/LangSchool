@@ -10,4 +10,5 @@ public interface ITeacherCsvRepository
     int Update(Teacher teacher);
     int Delete(Teacher teacher);
     List<Teacher> GetAllTeachers();
+    void SynchronizeWithDatabase(List<Teacher> teachers);
 }
