@@ -12,10 +12,10 @@ public class ExamEnrollmentViewModel : BaseViewModel
         _enrollment = enrollment;
         _student = student;
         IsGradingMode = isGradingMode;
-        ReadingExamPointsInput = _enrollment.ReadingExamPoints?.ToString();
-        WritingExamPointsInput = _enrollment.WritingExamPoints?.ToString();
-        ListeningExamPointsInput = _enrollment.ListeningExamPoints?.ToString();
-        OralExamPointsInput = _enrollment.OralExamPoints?.ToString();
+        ReadingExamPointsInput = _enrollment.Grade?.ReadingExamPoints.ToString();
+        WritingExamPointsInput = _enrollment.Grade?.WritingExamPoints.ToString();
+        ListeningExamPointsInput = _enrollment.Grade?.ListeningExamPoints.ToString();
+        OralExamPointsInput = _enrollment.Grade?.OralExamPoints.ToString();
     }
 
     public bool IsGradingMode { get; }
@@ -52,38 +52,31 @@ public class ExamEnrollmentViewModel : BaseViewModel
         grade = null;
         errorMessage = null;
 
-        if (!TryParsePoints(ReadingExamPointsInput, ExamEnrollment.ReadingExamMaxPoints, out int reading))
+        if (!TryParsePoints(ReadingExamPointsInput, ExamEnrollmentGrade.ReadingExamMaxPoints, out int reading))
         {
             errorMessage = $"Neispravan unos bodova za čitanje za studenta {StudentFullName}.";
             return false;
         }
 
-        if (!TryParsePoints(WritingExamPointsInput, ExamEnrollment.WritingExamMaxPoints, out int writing))
+        if (!TryParsePoints(WritingExamPointsInput, ExamEnrollmentGrade.WritingExamMaxPoints, out int writing))
         {
             errorMessage = $"Neispravan unos bodova za pisanje za studenta {StudentFullName}.";
             return false;
         }
 
-        if (!TryParsePoints(ListeningExamPointsInput, ExamEnrollment.ListeningExamMaxPoints, out int listening))
+        if (!TryParsePoints(ListeningExamPointsInput, ExamEnrollmentGrade.ListeningExamMaxPoints, out int listening))
         {
             errorMessage = $"Neispravan unos bodova za slušanje za studenta {StudentFullName}.";
             return false;
         }
 
-        if (!TryParsePoints(OralExamPointsInput, ExamEnrollment.OralExamMaxPoints, out int oral))
+        if (!TryParsePoints(OralExamPointsInput, ExamEnrollmentGrade.OralExamMaxPoints, out int oral))
         {
             errorMessage = $"Neispravan unos bodova za usmeni deo za studenta {StudentFullName}.";
             return false;
         }
 
-        grade = new ExamEnrollmentGrade
-        {
-            StudentId = StudentId,
-            ReadingExamPoints = reading,
-            WritingExamPoints = writing,
-            ListeningExamPoints = listening,
-            OralExamPoints = oral
-        };
+        grade = new ExamEnrollmentGrade(StudentId, reading, writing, listening, oral);
         return true;
     }
 

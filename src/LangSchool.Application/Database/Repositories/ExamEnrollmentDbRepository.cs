@@ -281,13 +281,27 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
 
     private static ExamEnrollment MapExamEnrollment(IDataRecord reader)
     {
+        long studentId = Convert.ToInt64(reader["student_id"]);
+        long examId = Convert.ToInt64(reader["exam_id"]);
+        var status = (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]);
+
+        ExamEnrollmentGrade? grade = null;
+        if (reader["reading_exam_points"] is not DBNull)
+        {
+            grade = new ExamEnrollmentGrade(
+                            studentId: studentId,
+                            readingExamPoints: Convert.ToInt32(reader["reading_exam_points"]),
+                            writingExamPoints: Convert.ToInt32(reader["writing_exam_points"]),
+                            listeningExamPoints: Convert.ToInt32(reader["listening_exam_points"]),
+                            oralExamPoints: Convert.ToInt32(reader["oral_exam_points"])
+                        );
+        }
+
         return new ExamEnrollment(
-            studentId: Convert.ToInt64(reader["student_id"]),
-            examId: Convert.ToInt64(reader["exam_id"]),
-            status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]),
-            readingExamPoints: reader["reading_exam_points"] is DBNull ? null : Convert.ToInt32(reader["reading_exam_points"]),
-            writingExamPoints: reader["writing_exam_points"] is DBNull ? null : Convert.ToInt32(reader["writing_exam_points"]),
-            listeningExamPoints: reader["listening_exam_points"] is DBNull ? null : Convert.ToInt32(reader["listening_exam_points"]),
-            oralExamPoints: reader["oral_exam_points"] is DBNull ? null : Convert.ToInt32(reader["oral_exam_points"]));
+            studentId: studentId,
+            examId: examId,
+            status: status,
+            grade: grade
+        );
     }
 }
