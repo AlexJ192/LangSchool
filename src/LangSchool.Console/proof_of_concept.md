@@ -44,5 +44,9 @@ Problem rada sa neprimitivnim tipovima se može rešiti na više načina:
 
      Poslednji pristup bi podrazumevao da umesto pokušaja da složeni objekat ugradimo u jednu ćeliju tabele, rekurzivno pozovemo istu generičku tabelu za složeni tip i prikažemo njegove podatke odvojeno. Ovaj prikaz predstavlja najdetaljnije rešenje, ali nekad bi mogao da napravi tabelu prevelikom.
 
+Kako u projektu ne posedujemo klase koje sadrže neprimitivne tipove, biće implementirana demo klasa Kursa koja će služiti za demonstraciju rada sa složenim tipovima.
+Biće implementirana metoda *IsComplexType()* koja će proveravati da li je tip složen. Nakon toga biće implementirana metoda *GetComplexDisplayValue()* koja će za složeni tip dohvatiti vrednost za prikaz naveden unutar oznake *\[AttributeUsage(AttributeTargets.Property)]*. Ukoliko ne pronađe atribut, pokušaće da nađe Ime ili Id.
+
+
 
 
