@@ -39,7 +39,6 @@ public class ExamSuccessReportDataService
     {
         public required ExamSession Exam { get; init; }
         public required ExamEnrollment Enrollment { get; init; }
-        public double TotalPoints { get; set; }
     }
 
     private List<ValidEnrollmentModel> GetValidEnrollmentsFromPastYear()
@@ -85,7 +84,7 @@ public class ExamSuccessReportDataService
                     AverageWritingPoints = group.Average(x => x.Enrollment.Grade.WritingExamPoints),
                     AverageListeningPoints = group.Average(x => x.Enrollment.Grade.ListeningExamPoints),
                     AverageOralPoints = group.Average(x => x.Enrollment.Grade.OralExamPoints),
-                    AverageTotalPoints = group.Average(x => x.TotalPoints)
+                    AverageTotalPoints = group.Average(x => x.Enrollment.Grade.TotalPoints)
                 };
             })
             .ToList();
@@ -115,7 +114,7 @@ public class ExamSuccessReportDataService
     private List<ScoreDistributionDto> CalculateScoreDistribution(List<ValidEnrollmentModel> enrollments)
     {
         var distribution = enrollments
-            .GroupBy(x => x.TotalPoints switch
+            .GroupBy(x => x.Enrollment.Grade.TotalPoints switch
             {
                 <= 50 => "0–50",
                 <= 100 => "51–100",
