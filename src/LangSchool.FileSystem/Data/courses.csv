@@ -1,0 +1,83 @@
+Id;TeacherId;Language;LanguageLevel;DurationInWeeks;ClassDays;StartDate;IsOnline;MaxStudents;Status;DirectorCreated
+11;2;Kineski;A1;8;Tuesday, Friday;2026-01-01;False;12;Finished;False
+12;16;Engleski;B2;6;Monday, Tuesday;2026-01-10;False;20;Closing;False
+17;21;Engleski;C1;6;Monday, Friday;2026-01-22;False;22;Closing;False
+18;22;Nemački;A2;4;Tuesday, Saturday;2026-01-25;False;20;Closing;False
+19;23;Ruski;B1;6;Monday, Wednesday;2026-01-28;True;0;Closing;False
+20;24;Kineski;A1;8;Thursday, Friday;2026-02-01;False;15;Closing;False
+21;25;Engleski;B1;6;Tuesday, Wednesday;2026-02-03;False;20;Closing;False
+22;26;Francuski;C1;8;Monday, Thursday;2026-02-05;True;0;Closing;False
+23;27;Španski;B2;6;Tuesday, Friday;2026-02-07;False;25;Closing;False
+24;28;Italijanski;A1;4;Wednesday, Thursday;2026-02-09;False;18;Closing;False
+25;0;Nemački;B2;6;Monday, Friday;2026-02-11;True;0;Closing;False
+26;30;Engleski;A2;8;Tuesday, Saturday;2026-02-13;False;22;Closing;False
+27;31;Ruski;C1;6;Monday, Wednesday;2026-02-15;False;20;Closing;False
+28;32;Kineski;B1;4;Thursday, Friday;2026-02-17;True;0;Closing;False
+29;33;Francuski;A2;6;Tuesday, Wednesday;2026-02-19;False;25;Closing;False
+30;0;Španski;C1;8;Monday, Thursday;2026-02-21;False;18;Closing;False
+31;35;Engleski;B2;6;Tuesday, Friday;2026-02-23;True;0;Closing;False
+33;37;Italijanski;C1;8;Monday, Friday;2026-02-27;False;22;Closing;False
+34;38;Ruski;A2;6;Tuesday, Saturday;2026-03-01;True;0;Closing;False
+35;39;Kineski;B2;6;Monday, Wednesday;2026-03-03;False;18;Closing;False
+36;40;Francuski;B1;8;Thursday, Friday;2026-03-05;False;25;Closing;False
+3;7;Španski;A1;4;Tuesday, Saturday;2026-03-05;False;30;Finished;False
+37;41;Engleski;A1;6;Tuesday, Wednesday;2026-03-07;True;0;Closing;False
+38;42;Španski;B1;4;Monday, Thursday;2026-03-09;False;20;Closing;False
+39;43;Nemački;C1;6;Tuesday, Friday;2026-03-11;False;22;Closing;False
+40;44;Italijanski;B1;8;Monday, Wednesday;2026-03-13;True;0;Closing;False
+41;45;Ruski;A1;6;Tuesday, Thursday;2026-03-15;False;18;Closing;False
+42;46;Kineski;C1;4;Monday, Friday;2026-03-17;False;20;Closing;False
+43;47;Engleski;B2;8;Tuesday, Saturday;2026-03-19;True;0;Closing;False
+4;10;Francuski;B2;6;Monday, Thursday;2026-03-20;False;20;Finished;False
+44;48;Francuski;A1;6;Monday, Wednesday;2026-03-21;False;25;Closing;False
+45;49;Španski;C1;6;Tuesday, Thursday;2026-03-23;False;18;Closing;False
+46;50;Nemački;B2;8;Monday, Friday;2026-03-25;True;0;Closing;False
+47;51;Italijanski;A2;6;Tuesday, Saturday;2026-03-27;False;20;Closing;False
+48;52;Ruski;B2;4;Monday, Wednesday;2026-03-29;False;22;Closing;False
+49;53;Kineski;A2;8;Tuesday, Thursday;2026-03-31;True;0;Closing;False
+50;54;Engleski;C1;6;Monday, Friday;2026-04-02;False;18;Closing;False
+51;55;Francuski;B2;6;Tuesday, Saturday;2026-04-04;False;25;Closing;False
+52;56;Španski;A1;8;Monday, Wednesday;2026-04-06;True;0;Closing;False
+53;57;Nemački;B1;6;Tuesday, Thursday;2026-04-08;False;20;Closing;False
+54;58;Italijanski;C1;4;Monday, Friday;2026-04-10;False;22;Closing;False
+55;59;Ruski;B2;8;Tuesday, Saturday;2026-04-12;True;0;Closing;False
+56;60;Kineski;B1;6;Monday, Wednesday;2026-04-14;False;18;Closing;False
+1;2;Engleski;A2;6;Monday, Wednesday;2026-04-16;False;25;Closing;False
+57;61;Engleski;A2;6;Tuesday, Thursday;2026-04-16;False;25;Closing;False
+58;62;Francuski;C1;8;Monday, Friday;2026-04-18;True;0;Closing;False
+59;63;Španski;B2;6;Tuesday, Saturday;2026-04-20;False;20;Closing;False
+60;64;Nemački;A2;4;Monday, Wednesday;2026-04-22;False;22;Closing;False
+61;65;Italijanski;B1;8;Tuesday, Thursday;2026-04-24;True;0;Active;False
+62;16;Engleski;A1;4;Monday, Tuesday;2026-05-01;False;20;Closing;False
+2;4;Nemački;B1;8;Tuesday, Thursday, Friday;2026-05-02;False;15;Active;False
+63;16;Engleski;A2;6;Tuesday, Wednesday;2026-05-05;False;20;Active;False
+64;16;Engleski;B1;8;Wednesday, Thursday;2026-05-10;False;20;Active;False
+65;16;Engleski;B2;6;Monday, Wednesday;2026-05-15;False;20;Active;False
+66;16;Engleski;C1;8;Tuesday, Thursday;2026-05-20;False;20;Active;False
+67;16;Engleski;A1;4;Monday, Friday;2026-06-01;True;0;Active;False
+5;2;Italijanski;A2;4;Wednesday, Friday;2026-06-01;True;0;Active;False
+68;16;Engleski;A2;6;Tuesday, Friday;2026-06-05;True;0;Active;False
+69;16;Engleski;B1;8;Wednesday, Friday;2026-06-10;True;0;Active;False
+70;16;Engleski;B2;6;Monday, Saturday;2026-06-15;True;0;Active;False
+71;16;Engleski;C1;8;Tuesday, Saturday;2026-06-20;True;0;Scheduled;False
+6;4;Engleski;C1;8;Tuesday, Saturday;2026-07-01;True;0;Scheduled;False
+72;16;Engleski;A1;4;Monday, Tuesday;2026-07-01;False;25;Scheduled;False
+73;16;Engleski;A2;6;Tuesday, Wednesday;2026-07-05;False;25;Scheduled;False
+74;16;Engleski;B1;8;Wednesday, Thursday;2026-07-10;False;25;Scheduled;False
+75;16;Engleski;B2;6;Monday, Wednesday;2026-07-15;False;25;Scheduled;False
+8;52;Ruski;B1;4;Thursday, Friday;2026-07-15;True;0;Scheduled;False
+76;16;Engleski;C1;8;Tuesday, Thursday;2026-07-20;False;25;Scheduled;False
+9;0;Kineski;A1;8;Tuesday, Friday;2026-08-01;False;12;Scheduled;False
+77;16;Engleski;A1;4;Monday, Friday;2026-08-01;True;0;Scheduled;False
+78;16;Engleski;A2;6;Tuesday, Friday;2026-08-05;True;0;Scheduled;False
+79;16;Engleski;B1;8;Wednesday, Friday;2026-08-10;True;0;Scheduled;False
+82;2;Engleski;B1;6;Wednesday, Saturday, Sunday;2026-08-13;True;0;Scheduled;False
+80;16;Engleski;B2;6;Monday, Saturday;2026-08-15;True;0;Scheduled;False
+81;16;Engleski;C1;8;Tuesday, Saturday;2026-08-20;True;0;Scheduled;False
+10;21;Engleski;A2;8;Tuesday, Friday;2026-10-01;False;12;Scheduled;False
+85;0;dada;A2;4;Thursday;2028-06-13;True;0;Scheduled;False
+90;71;ADADAD;C1;4;Wednesday, Friday;2028-06-14;True;0;Cancelled;False
+87;26;Francuski;B1;4;Tuesday, Wednesday, Thursday;2028-06-14;True;0;Scheduled;False
+83;2;Engleski;B1;5;Tuesday, Wednesday, Thursday, Friday;2028-08-13;False;20;Scheduled;False
+84;2;dajkl;A1;4;Monday;2029-06-15;True;0;Cancelled;False
+91;37;Italijanski;A1;4;Tuesday;2030-06-14;True;0;Scheduled;False

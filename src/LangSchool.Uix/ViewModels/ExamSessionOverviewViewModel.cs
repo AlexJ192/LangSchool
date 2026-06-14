@@ -156,4 +156,19 @@ public class ExamSessionOverviewViewModel : BaseViewModel
             return (false, ex.Message);
         }
     }
+    public (bool success, string message) RedoTeacher(ExamSessionViewModel selectedSession, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents) {
+        try
+        {
+            var bestTeacher = _smartExaminerAssignmentService.FindBestExaminer(language, languageLevel, examDateTime);
+            if (bestTeacher == null) {
+                return (false, "Nije pronađen odgovarajući ispitivač za zadati termin.");
+            }
+            _examSessionService.Update(selectedSession.Id, bestTeacher.Id, language, languageLevel, examDateTime, maxStudents);
+            LoadSessions();
+            return (true, $"Ispitivač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen ispitu.");
+        }
+        catch (Exception ex) {
+            return (false, ex.Message);
+        }
+    }
 }

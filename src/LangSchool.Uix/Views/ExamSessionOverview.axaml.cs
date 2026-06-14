@@ -41,6 +41,19 @@ public partial class ExamSessionOverview : Window
             await LoadSessions();
         }
     }
+    private async void RedoTeacherButton_Click(object? sender, RoutedEventArgs e) {
+        if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
+        if (session.TeacherId != 0) {
+            UserViewModel.ShowStatusMessage(MessageTextBlock, "Već postoji ispitivač za ispit!");
+            return;
+        }
+        var (success, message) = _viewModel.RedoTeacher(session, session.Language, Enum.Parse<LanguageLevel>(session.LanguageLevel), session.ExamDateTimeValue, session.MaxStudents);
+        UserViewModel.ShowStatusMessage(MessageTextBlock, message);
+        if (success) {
+            ClearForm();
+            await LoadSessions();
+        }
+    }
     private void EditSessionButton_Click(object? sender, RoutedEventArgs e) {
         if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
         PopulateForm(session);

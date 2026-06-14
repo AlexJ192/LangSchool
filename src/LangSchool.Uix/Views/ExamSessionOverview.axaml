@@ -88,6 +88,7 @@
                                             <Button Content="Izmeni" Padding="10,5" Click="EditSessionButton_Click" IsVisible="{Binding ShowActions}"/>
                                             <Button Content="Otkaži" Padding="10,5" Click="CancelSessionButton_Click" IsVisible="{Binding ShowActions}"/>
                                             <Button Content="Poništi ispitivača" Padding="10,5" Click="UndoTeacherButton_Click" IsVisible="{Binding IsDirectorMode}"/>
+                                            <Button Content="Dodeli ispitivača" Padding="10,5" Click="RedoTeacherButton_Click" IsVisible="{Binding IsDirectorMode}"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>

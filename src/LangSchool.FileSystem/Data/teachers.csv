@@ -1,0 +1,56 @@
+Id;Name;Surname;Gender;DateOfBirth;PhoneNumber;EmailAdress;Password;Language;LanguageLevel;DateAdded;IsDeleted
+7;Nikola;Nikolić;0;1997-12-18;+381-60-1234573;nikola@example.com;nikola123;Španski, Nemački;A1, A1;2026-01-01;False
+10;Teacher;Test;1;1995-01-01;+381-60-1234577;teacher@example.com;teacher123;Francuski, Ruski;B2, B1;2025-12-12;False
+16;Teacher1;Test;0;1990-01-01;+381-60-1000001;teacher1@example.com;pass123;Engleski;B2;2025-01-01;False
+21;Teacher6;Test;1;1990-01-01;+381-60-1000006;teacher6@example.com;pass123;Engleski;C1;2025-01-06;False
+22;Teacher7;Test;0;1990-01-01;+381-60-1000007;teacher7@example.com;pass123;Nemački;A2;2025-01-07;False
+23;Teacher8;Test;1;1990-01-01;+381-60-1000008;teacher8@example.com;pass123;Ruski;B1;2025-01-08;False
+24;Teacher9;Test;0;1990-01-01;+381-60-1000009;teacher9@example.com;pass123;Kineski;A1;2025-01-09;False
+25;Teacher10;Test;1;1990-01-01;+381-60-1000010;teacher10@example.com;pass123;Engleski;B1;2025-01-10;False
+26;Teacher11;Test;0;1990-01-01;+381-60-1000011;teacher11@example.com;pass123;Francuski;C1;2025-01-11;False
+27;Teacher12;Test;1;1990-01-01;+381-60-1000012;teacher12@example.com;pass123;Španski;B2;2025-01-12;False
+28;Teacher13;Test;0;1990-01-01;+381-60-1000013;teacher13@example.com;pass123;Italijanski;A1;2025-01-13;False
+29;Teacher14;Test;1;1990-01-01;+381-60-1000014;teacher14@example.com;pass123;Nemački;B2;2025-01-14;False
+30;Teacher15;Test;0;1990-01-01;+381-60-1000015;teacher15@example.com;pass123;Engleski;A2;2025-01-15;False
+31;Teacher16;Test;1;1990-01-01;+381-60-1000016;teacher16@example.com;pass123;Ruski;C1;2025-01-16;False
+32;Teacher17;Test;0;1990-01-01;+381-60-1000017;teacher17@example.com;pass123;Kineski;B1;2025-01-17;False
+33;Teacher18;Test;1;1990-01-01;+381-60-1000018;teacher18@example.com;pass123;Francuski;A2;2025-01-18;False
+34;Teacher19;Test;0;1990-01-01;+381-60-1000019;teacher19@example.com;pass123;Španski;C1;2025-01-19;False
+35;Teacher20;Test;1;1990-01-01;+381-60-1000020;teacher20@example.com;pass123;Engleski;B2;2025-01-20;False
+37;Teacher22;Test;1;1990-01-01;+381-60-1000022;teacher22@example.com;pass123;Italijanski;C1;2025-01-22;False
+38;Teacher23;Test;0;1990-01-01;+381-60-1000023;teacher23@example.com;pass123;Ruski;A2;2025-01-23;False
+39;Teacher24;Test;1;1990-01-01;+381-60-1000024;teacher24@example.com;pass123;Kineski;B2;2025-01-24;False
+40;Teacher25;Test;0;1990-01-01;+381-60-1000025;teacher25@example.com;pass123;Francuski;B1;2025-01-25;False
+41;Teacher26;Test;1;1990-01-01;+381-60-1000026;teacher26@example.com;pass123;Engleski;A1;2025-01-26;False
+42;Teacher27;Test;0;1990-01-01;+381-60-1000027;teacher27@example.com;pass123;Španski;B1;2025-01-27;False
+43;Teacher28;Test;1;1990-01-01;+381-60-1000028;teacher28@example.com;pass123;Nemački;C1;2025-01-28;False
+44;Teacher29;Test;0;1990-01-01;+381-60-1000029;teacher29@example.com;pass123;Italijanski;B1;2025-01-29;False
+45;Teacher30;Test;1;1990-01-01;+381-60-1000030;teacher30@example.com;pass123;Ruski;A1;2025-01-30;False
+46;Teacher31;Test;0;1990-01-01;+381-60-1000031;teacher31@example.com;pass123;Kineski;C1;2025-01-31;False
+47;Teacher32;Test;1;1990-01-01;+381-60-1000032;teacher32@example.com;pass123;Engleski;B2;2025-02-01;False
+48;Teacher33;Test;0;1990-01-01;+381-60-1000033;teacher33@example.com;pass123;Francuski;A1;2025-02-02;False
+49;Teacher34;Test;1;1990-01-01;+381-60-1000034;teacher34@example.com;pass123;Španski;C1;2025-02-03;False
+50;Teacher35;Test;0;1990-01-01;+381-60-1000035;teacher35@example.com;pass123;Nemački;B2;2025-02-04;False
+51;Teacher36;Test;1;1990-01-01;+381-60-1000036;teacher36@example.com;pass123;Italijanski;A2;2025-02-05;False
+52;Teacher37;Test;0;1990-01-01;+381-60-1000037;teacher37@example.com;pass123;Ruski;B2;2025-02-06;False
+53;Teacher38;Test;1;1990-01-01;+381-60-1000038;teacher38@example.com;pass123;Kineski;A2;2025-02-07;False
+54;Teacher39;Test;0;1990-01-01;+381-60-1000039;teacher39@example.com;pass123;Engleski;C1;2025-02-08;False
+55;Teacher40;Test;1;1990-01-01;+381-60-1000040;teacher40@example.com;pass123;Francuski;B2;2025-02-09;False
+56;Teacher41;Test;0;1990-01-01;+381-60-1000041;teacher41@example.com;pass123;Španski;A1;2025-02-10;False
+57;Teacher42;Test;1;1990-01-01;+381-60-1000042;teacher42@example.com;pass123;Nemački;B1;2025-02-11;False
+58;Teacher43;Test;0;1990-01-01;+381-60-1000043;teacher43@example.com;pass123;Italijanski;C1;2025-02-12;False
+59;Teacher44;Test;1;1990-01-01;+381-60-1000044;teacher44@example.com;pass123;Ruski;B2;2025-02-13;False
+60;Teacher45;Test;0;1990-01-01;+381-60-1000045;teacher45@example.com;pass123;Kineski;B1;2025-02-14;False
+61;Teacher46;Test;1;1990-01-01;+381-60-1000046;teacher46@example.com;pass123;Engleski;A2;2025-02-15;False
+62;Teacher47;Test;0;1990-01-01;+381-60-1000047;teacher47@example.com;pass123;Francuski;C1;2025-02-16;False
+63;Teacher48;Test;1;1990-01-01;+381-60-1000048;teacher48@example.com;pass123;Španski;B2;2025-02-17;False
+64;Teacher49;Test;0;1990-01-01;+381-60-1000049;teacher49@example.com;pass123;Nemački;A2;2025-02-18;False
+65;Teacher50;Test;1;1990-01-01;+381-60-1000050;teacher50@example.com;pass123;Italijanski;B1;2025-02-19;False
+66;jdakl;dsadaj;0;1972-06-13;454545454;dsajaj@djaklj.dsa;jdksajdl456;Jakla;A1;2026-06-13;False
+67;Anaa;Anic;0;1970-06-26;45645465465465;anaa@example.com;ana123;Engleski, Nemacki;A1, B2;2026-06-13;False
+4;Jovana;Jovanovidsaaaaaaa;1;1999-11-30;+381-60-1234570;jovana@example.com;jovana123;Nemački, Engleski;B1, C1;2026-02-02;False
+68;dasjkl;dsajkl;0;1992-06-13;45455452333;dhsakj@dsa.dsa;jdaskljasl456;dsjal;A1;2026-06-13;False
+69;Adkl;ASJkl;2;1989-06-13;142342424;daj@fdkl.das;dsajklajskl23;jsakl;a1;2026-06-13;False
+70;dasjkla;djksala;0;1994-06-13;324234242;djal@fkal.dsajkl;djsaklas;djaskl;A1;2026-06-13;False
+71;Jovan;Jovanovic;0;1988-06-14;065874123546;jovan@example.com;jovan123;Engleski, Francuski;A2, B2;2026-06-14;False
+2;Ana;Anic;1;1998-08-22;+381-60-1234568;ana@example.com;ana123;Engleski, Italijanski, Kineski;A2, A2, A1;2026-03-03;False
