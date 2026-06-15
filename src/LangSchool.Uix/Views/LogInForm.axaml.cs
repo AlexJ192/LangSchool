@@ -26,7 +26,7 @@ public partial class LogInForm : Window
         InitializeComponent();
         _enrollmentRepository = new CourseEnrollmentDbRepository();
         _courseService = new CourseService(new CourseCsvRepository());
-        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         _studentService = new StudentService();                   
         _enrollmentService = new CourseEnrollmentService();        
         _emailService = new EmailService();  

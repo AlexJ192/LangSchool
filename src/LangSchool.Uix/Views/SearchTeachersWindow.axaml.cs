@@ -16,7 +16,7 @@ public partial class SearchTeachersWindow : Window
     public SearchTeachersWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
         _viewModel.PaginationChanged += UpdatePageDisplay;

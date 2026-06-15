@@ -21,7 +21,7 @@ public partial class ReleaseTeacherWindow : Window
     private readonly TeacherViewModel _viewModel;
     public ReleaseTeacherWindow() {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         _courseService = new CourseService(new CourseCsvRepository(), new CourseDbRepository());
         _courseQueryService= new CourseQueryService(new CourseDbRepository());
         _viewModel = new TeacherViewModel(_teacherService);

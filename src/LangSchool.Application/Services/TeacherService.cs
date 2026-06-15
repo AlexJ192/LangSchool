@@ -16,13 +16,15 @@ public class TeacherService : UserService,ITeacherService
     private readonly ICourseCsvRepository _courseCsvRepository;
     private readonly IExamSessionDbRepository _examSessionRepository;
     private readonly ITeacherRatingRepository _teacherRatingRepository;
+    private readonly IUndoRedoActionCsvRepository _undoRedoActionCsvRepository;
     private readonly DateRangeValidator _dateRangeValidator;
     private readonly ICourseQueryService _courseQueryService;
     private readonly CourseValidator _validator;
     private readonly TeacherValidator _teacherValidator;
-    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseCsvRepository courseCsvRepository, ICourseQueryService? courseQueryService=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
+    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseCsvRepository courseCsvRepository, IUndoRedoActionCsvRepository undoRedoActionCsvRepository, ICourseQueryService? courseQueryService=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
         _teacherRepository = teacherRepository;
         _teacherCsvRepository = teacherCsvRepository;
+        _undoRedoActionCsvRepository = undoRedoActionCsvRepository;
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _courseCsvRepository = courseCsvRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
@@ -132,12 +134,18 @@ public class TeacherService : UserService,ITeacherService
         _courseCsvRepository.ReplaceTeacher(courseId, newTeacherId);
     }
     public void UndoTeacher(long courseId) {
+        var oldTeacher = _courseQueryService.GetCourseById(courseId).TeacherId;
         _courseRepository.UndoTeacher(courseId);
         _courseCsvRepository.UndoTeacher(courseId);
+        var action = new UndoRedoAction("AssignTeacherToCourse", "Course", courseId, oldTeacher, 0, true, DateTime.Now);
+        _undoRedoActionCsvRepository.InsertAction(action);
     }
     public void UndoTeacherExam(long examId)
     {
+        var oldTeacher = _examSessionRepository.GetById(examId).TeacherId;
         _examSessionRepository.UndoTeacher(examId);
+        var action = new UndoRedoAction("AssignTeacherToExam", "ExamSession", examId, oldTeacher, 0, true, DateTime.Now);
+        _undoRedoActionCsvRepository.InsertAction(action);
     }
     private Teacher GetTeacher(long teacherId) {
         var teacherRepository = new TeacherDbRepository();

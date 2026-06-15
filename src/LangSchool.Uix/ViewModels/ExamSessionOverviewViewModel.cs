@@ -55,7 +55,7 @@ public class ExamSessionOverviewViewModel : BaseViewModel
         Sessions.Clear();
         var allSessions = GetSessionsByRole();
         var filteredSessions = FilterSessions(allSessions);
-        var teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+        var teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         foreach (var session in filteredSessions) {
             var showActions = !_isDirector && !_isStudent;
             Sessions.Add(new ExamSessionViewModel(session, showActions, teacherService));
@@ -147,7 +147,7 @@ public class ExamSessionOverviewViewModel : BaseViewModel
     public (bool success, string message) UndoTeacher(ExamSessionViewModel selectedSession) {
         try
         {
-            var teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+            var teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
             teacherService.UndoTeacherExam(selectedSession.Id);
             LoadSessions();
             return (true, "Ispitivač više ne nadgleda ispit.");
@@ -164,6 +164,9 @@ public class ExamSessionOverviewViewModel : BaseViewModel
                 return (false, "Nije pronađen odgovarajući ispitivač za zadati termin.");
             }
             _examSessionService.Update(selectedSession.Id, bestTeacher.Id, language, languageLevel, examDateTime, maxStudents);
+            var undoRedoActionCsvRepository = new UndoRedoActionCsvRepository();
+            var action = new UndoRedoAction("AssignTeacherToExam", "ExamSession", selectedSession.Id, 0, bestTeacher.Id, false, DateTime.Now);
+            undoRedoActionCsvRepository.InsertAction(action);
             LoadSessions();
             return (true, $"Ispitivač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen ispitu.");
         }
