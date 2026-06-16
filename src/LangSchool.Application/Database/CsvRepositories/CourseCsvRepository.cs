@@ -15,7 +15,7 @@ public class CourseCsvRepository
         
         if (!Directory.Exists(dataPath))
             Directory.CreateDirectory(dataPath);
-        _filePath = Path.Combine(dataPath, "teachers.csv");
+        _filePath = Path.Combine(dataPath, "courses.csv");
         if (!File.Exists(_filePath)) 
             File.WriteAllText(_filePath, Header + Environment.NewLine);
     }
@@ -30,7 +30,7 @@ public class CourseCsvRepository
             if (string.IsNullOrWhiteSpace(line)) continue;
 
             var parts = line.Split(';');
-            if (parts.Length < 12) continue;
+            if (parts.Length < 11) continue;
 
             var course = Course.LoadFromDatabase(
                 Convert.ToInt64(parts[0]),
