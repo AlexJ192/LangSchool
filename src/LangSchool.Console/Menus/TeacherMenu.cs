@@ -3,6 +3,7 @@ using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.DTOs.ExamSession;
 using LangSchool.Application.Services.Mappers;
+using LangSchool.Console.Views;
 
 namespace LangSchool.Console.Menus;
 
@@ -46,8 +47,10 @@ public static class TeacherMenu
 
                 case "2": // Dodaj novi kurs
                     var newCourseDto = new CourseInputDto { TeacherId = userId };
-                    var filledCourse = MenuHelpers.ShowForm(newCourseDto,
-                        nameof(CourseInputDto.TeacherId));
+                    var filledCourse = new FormBuilder<CourseInputDto>(newCourseDto)
+                        .ReadOnly(nameof(CourseInputDto.Id))
+                        .ReadOnly(nameof(CourseInputDto.TeacherId))
+                        .Show();
                     MenuHelpers.ExecuteWithErrorHandling(
                         () => courseService.CreateCourse(filledCourse),
                         "Kurs je uspešno dodat.");
@@ -64,9 +67,11 @@ public static class TeacherMenu
                         break;
                     }
                     var updateDto = CourseMapper.ToInputDto(selectedCourse);
-                    var updated = MenuHelpers.ShowForm(updateDto,
-                        nameof(CourseInputDto.Id),
-                        nameof(CourseInputDto.TeacherId));
+                    var updated = new FormBuilder<CourseInputDto>(updateDto)
+                        .ReadOnly(nameof(CourseInputDto.Id))
+                        .ReadOnly(nameof(CourseInputDto.TeacherId))
+                        .EditMode()
+                        .Show();
                     MenuHelpers.ExecuteWithErrorHandling(
                         () => courseService.UpdateCourse(updated),
                         "Kurs je uspešno izmenjen.");
@@ -106,10 +111,10 @@ public static class TeacherMenu
 
                 case "7": // Dodaj ispitni termin
                     var newExamDto = new ExamSessionInputDto { TeacherId = userId };
-                    var filledExam = MenuHelpers.ShowForm(newExamDto,
-                        nameof(ExamSessionInputDto.Id),
-                        nameof(ExamSessionInputDto.TeacherId),
-                        nameof(ExamSessionInputDto.Status));
+                    var filledExam = new FormBuilder<ExamSessionInputDto>(newExamDto)
+                        .ReadOnly(nameof(ExamSessionInputDto.Id))
+                        .ReadOnly(nameof(ExamSessionInputDto.TeacherId))
+                        .Show();
                     MenuHelpers.ExecuteWithErrorHandling(
                         () => examSessionService.Create(filledExam),
                         "Ispitni termin je uspešno dodat.");
@@ -131,10 +136,11 @@ public static class TeacherMenu
                         MaxStudents = selectedExam.MaxStudents,
                         Status = selectedExam.Status
                     };
-                    var updatedExam = MenuHelpers.ShowForm(editExamDto,
-                        nameof(ExamSessionInputDto.Id),
-                        nameof(ExamSessionInputDto.TeacherId),
-                        nameof(ExamSessionInputDto.Status));
+                    var updatedExam = new FormBuilder<ExamSessionInputDto>(editExamDto)
+                        .ReadOnly(nameof(ExamSessionInputDto.Id))
+                        .ReadOnly(nameof(ExamSessionInputDto.TeacherId))
+                        .EditMode()
+                        .Show();
                     MenuHelpers.ExecuteWithErrorHandling(
                         () => examSessionService.Update(updatedExam),
                         "Ispitni termin je izmenjen.");

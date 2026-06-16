@@ -2,12 +2,18 @@ namespace LangSchool.Console.Views;
 
 public class FormBuilder<T> where T : new()
 {
-    private T? _initialData;
+    private T _initialData;
     private readonly HashSet<string> _readOnlyProperties = new();
+    private bool _isEditMode = false;
 
-    public FormBuilder<T> WithInitialData(T data)
+    public FormBuilder(T initialData)
     {
-        _initialData = data;
+        _initialData = initialData;
+    }
+
+    public FormBuilder<T> EditMode(bool isEditMode = true)
+    {
+        _isEditMode = isEditMode;
         return this;
     }
 
@@ -19,7 +25,7 @@ public class FormBuilder<T> where T : new()
 
     public T Show()
     {
-        var form = new GenericForm<T>(_initialData, _readOnlyProperties);
+        var form = new GenericForm<T>(_initialData, _readOnlyProperties, _isEditMode);
         return form.Show();
     }
 }

@@ -11,18 +11,10 @@ namespace LangSchool.Console.Views
         private readonly bool _isEditMode;
         private readonly HashSet<string> _readOnlyProperties = new HashSet<string>();
 
-        public GenericForm(T? initialData = default, HashSet<string>? readOnlyProperties = null)
+        public GenericForm(T initialData, HashSet<string>? readOnlyProperties = null, bool isEditMode = false)
         {
-            if (initialData is not null)
-            {
-                _entity = initialData;
-                _isEditMode = true;
-            }
-            else
-            {
-                _entity = new T();
-                _isEditMode = false;
-            }
+            _isEditMode = isEditMode;
+            _entity = initialData;
             if (readOnlyProperties is not null)
             {
                 _readOnlyProperties = readOnlyProperties;
@@ -103,7 +95,6 @@ namespace LangSchool.Console.Views
 
         private static object ConvertValue(string input, Type targetType)
         {
-
             Type actualType = Nullable.GetUnderlyingType(targetType) ?? targetType;
 
             if (actualType == typeof(string))
@@ -142,15 +133,14 @@ namespace LangSchool.Console.Views
             {
                 return (ClassDays)numericValue;
             }
+
             var result = ClassDays.None;
             var parts = input.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-
             foreach (var part in parts)
             {
                 var cleaned = part.Trim().ToLowerInvariant();
                 var day = cleaned switch
                 {
-
                     "monday" or "mon" => ClassDays.Monday,
                     "tuesday" or "tue" => ClassDays.Tuesday,
                     "wednesday" or "wed" => ClassDays.Wednesday,

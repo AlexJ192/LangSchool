@@ -63,14 +63,6 @@ namespace LangSchool.Console.Menus
             }
         }
 
-        public static T ShowForm<T>(T initialData, params string[] readOnlyProperties) where T : new()
-        {
-            var builder = new FormBuilder<T>().WithInitialData(initialData);
-            foreach (var prop in readOnlyProperties)
-                builder.ReadOnly(prop);
-            return builder.Show();
-        }
-
         private static long GetId<T>(T entity)
         {
             var prop = typeof(T).GetProperty("Id");
