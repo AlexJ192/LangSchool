@@ -136,7 +136,9 @@ INSERT INTO exam_sessions (teacher_id, language, language_level, exam_datetime, 
 (7, 'Španski', 'A1', '2027-02-21 10:00:00', 24, 0),
 (44, 'Francuski', 'B2', '2027-02-15 10:00:00', 20, 0),
 (44, 'Francuski', 'B2', '2027-02-23 10:00:00', 1, 0),
-(41, 'Kineski', 'A1', '2027-02-03 15:00:00', 10, 0);
+(34, 'Korejski', 'B1', '2026-05-23 10:00:00', 1, 3),
+(41, 'Kineski', 'A1', '2027-02-03 15:00:00', 10, 0),
+(50, 'Japanski', 'B1', '2026-05-25 10:00:00', 1, 3);
 
 -- Seed data for courses table
 INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_days,start_date,is_online,max_students,status,director_created) VALUES
@@ -163,9 +165,9 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (null,'Engleski','A2',8,2|16,'2027-10-01',false,12,0, true),
 (50,'Japanski','A1',8,2|16,'2026-06-12',false,12,1, false),
 (50,'Japanski','B1',8,2|16,'2027-02-01',false,12,0, false),
-(50,'Japanski','C1',8,2|16,'2027-06-01',false,12,0, false),
+(50,'Japanski','C1',8,2|16,'2026-02-01',false,12,2, false),
 (34,'Korejski','A1',8,2|16,'2026-06-12',false,12,1, false),
-(34,'Korejski','B1',8,2|16,'2027-02-01',false,12,0, false),
+(34,'Korejski','B1',8,2|16,'2025-11-01',false,12,2, false),
 (34,'Korejski','C1',8,2|16,'2027-06-01',false,12,0, false),
 (37,'Turski','A1',8,2|16,'2026-06-12',false,12,1, false),
 (37,'Turski','B1',8,2|16,'2027-02-01',false,12,0, false),
@@ -187,7 +189,7 @@ INSERT INTO course_enrollments (student_id, course_id, status, request_date, rej
 (1, 8, 0,'2026-10-01 10:00:00', NULL, FALSE, NULL),
 (1, 6, 0,'2027-02-01 10:00:00', NULL, FALSE, NULL),
 (3, 5, 0,'2027-07-01 10:00:00', NULL, FALSE, NULL),
-(5, 9, 0,'2026-07-01 10:00:00', NULL, FALSE, NULL),
+(5, 9, 4,'2026-07-01 10:00:00', NULL, FALSE, 6),
 (5, 2, 0,'2026-08-01 10:00:00', NULL, FALSE, NULL),
 (6, 2, 0,'2026-07-01 10:00:00', NULL, FALSE, NULL),
 (6, 4, 0,'2026-08-01 10:00:00', NULL, FALSE, NULL),
@@ -196,6 +198,15 @@ INSERT INTO course_enrollments (student_id, course_id, status, request_date, rej
 (8, 4, 0,'2026-07-01 10:00:00', NULL, FALSE, NULL),
 (9, 1, 0,'2026-12-01 10:00:00', NULL, FALSE, NULL),
 (9, 2, 0,'2026-07-15 10:00:00', NULL, FALSE, NULL),
+(9, 31, 4,'2026-03-20 10:00:00', NULL, FALSE, 6),
+(15, 31, 4,'2026-03-17 10:00:00', NULL, FALSE, 8),
+(12, 31, 4,'2026-05-15 10:00:00', NULL, FALSE, NULL),
+(9, 26, 4,'2026-03-15 10:00:00', NULL, FALSE, 9),
+(15, 26, 4,'2026-03-23 10:00:00', NULL, FALSE, 7),
+(12, 24, 4,'2026-03-17 10:00:00', NULL, FALSE, 10),
+(18, 24, 4,'2026-03-29 10:00:00', NULL, FALSE, 6),
+(13, 24, 3,'2026-05-27 10:00:00', NULL, FALSE, NULL),
+(17, 24, 3,'2026-05-25 10:00:00', NULL, FALSE, NULL),
 (9, 6, 0,'2026-07-20 10:00:00', NULL, FALSE, NULL);
 
 -- Seed data for exam_enrollments table
@@ -235,6 +246,12 @@ INSERT INTO exam_enrollments (
 (3, 3, 3, 45, 44, 30, 38),
 (3, 10, 4, 16, 18, 12, 14),
 (1, 1, 4, 16, 18, 12, 14),
+(9, 30, 3, 51, 49, 34, 37),
+(12, 30, 3, 51, 52, 35, 34),
+(15, 30, 4, 21, 19, 20, 5),
+(9, 29, 3, 51, 45, 38, 46),
+(18, 31, 3, 52, 54, 39, 44),
+(12, 31, 4, 20, 14, 32, 7),
 (3, 4, 4, 19, 20, 15, 13);
 
 
