@@ -33,7 +33,12 @@ namespace LangSchool.Console.Views
             }
 
             Console.Clear();
-            Console.WriteLine($"--- {(_isEditMode ? "PROMENI" : "DODAJ")} {typeof(T).Name.ToUpper()} ---\n");
+            var typeName = typeof(T).Name;
+            if (typeName.EndsWith("InputDto"))
+            {
+                typeName = typeName.Substring(0, typeName.Length - "InputDto".Length);
+            }
+            Console.WriteLine($"--- {(_isEditMode ? "PROMENI" : "DODAJ")} {typeName.ToUpper()} ---\n");
 
             foreach (var prop in properties)
             {
@@ -73,8 +78,29 @@ namespace LangSchool.Console.Views
         {
             object? currentValue = prop.GetValue(_entity);
             string displayValue = currentValue?.ToString() ?? "";
+            Type actualType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
 
-            Console.Write($"{prop.Name} [{displayValue}]: ");
+            string formatHint = "";
+            if (actualType == typeof(DateTime))
+            {
+                formatHint = " (dd.MM.yyyy HH:mm)";
+                if (currentValue is DateTime dt)
+                    displayValue = dt.ToString("dd.MM.yyyy HH:mm");
+                else
+                    displayValue = "";
+            }
+            else if (actualType == typeof(DateOnly))
+            {
+                formatHint = " (dd.MM.yyyy)";
+                if (currentValue is DateOnly d)
+                    displayValue = d.ToString("dd.MM.yyyy");
+                else
+                    displayValue = "";
+            }
+            else if (actualType == typeof(ClassDays))
+                formatHint = " (npr. pon sre)";
+
+            Console.Write($"{prop.Name} [{displayValue}]{formatHint}: ");
             string? input = Console.ReadLine();
 
             if (string.IsNullOrWhiteSpace(input))
@@ -82,14 +108,20 @@ namespace LangSchool.Console.Views
                 return;
             }
 
-            try
+            while (true)
             {
-                object converted = ConvertValue(input, prop.PropertyType);
-                prop.SetValue(_entity, converted);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Invalid input for {prop.Name}: {ex.Message}. Keeping original value.");
+                try
+                {
+                    object converted = ConvertValue(input, prop.PropertyType);
+                    prop.SetValue(_entity, converted);
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Neispravan unos za {prop.Name}: {ex.Message}. Pokušajte ponovo.");
+                    Console.Write($"{prop.Name} [{displayValue}]{formatHint}: ");
+                    input = Console.ReadLine();
+                }
             }
         }
 
@@ -114,13 +146,15 @@ namespace LangSchool.Console.Views
             if (actualType == typeof(bool))
                 return bool.Parse(input);
             if (actualType == typeof(DateTime))
-                return DateTime.Parse(input);
+                return DateTime.ParseExact(input, "dd.MM.yyyy HH:mm", null);
             if (actualType == typeof(DateOnly))
-                return DateOnly.Parse(input);
+                return DateOnly.ParseExact(input, "dd.MM.yyyy", null);
             if (actualType == typeof(ClassDays))
                 return ParseClassDays(input);
+            if (actualType.IsEnum)
+                return Enum.Parse(actualType, input, true);
 
-            throw new NotSupportedException($"Type {actualType.Name} is not supported for editing.");
+            throw new NotSupportedException($"Tip {actualType.Name} nije podržan za unos.");
         }
 
         private static ClassDays ParseClassDays(string input)
@@ -136,6 +170,7 @@ namespace LangSchool.Console.Views
 
             var result = ClassDays.None;
             var parts = input.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
             foreach (var part in parts)
             {
                 var cleaned = part.Trim().ToLowerInvariant();
