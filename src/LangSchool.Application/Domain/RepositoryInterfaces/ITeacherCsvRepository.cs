@@ -1,6 +1,6 @@
 using LangSchool.Application.Domain;
 
-namespace LangSchool.Application.Database.Repositories;
+namespace LangSchool.Application.Domain.RepositoryInterfaces;
 
 public interface ITeacherCsvRepository
 {
@@ -10,4 +10,5 @@ public interface ITeacherCsvRepository
     int Update(Teacher teacher);
     int Delete(Teacher teacher);
     List<Teacher> GetAllTeachers();
+    void SynchronizeWithDatabase(List<Teacher> teachers);
 }

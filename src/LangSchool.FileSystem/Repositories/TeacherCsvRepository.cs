@@ -1,7 +1,8 @@
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using Microsoft.Extensions.Logging;
 
-namespace LangSchool.Application.Database.Repositories;
+namespace LangSchool.FileSystem.Repositories;
 
 public class TeacherCsvRepository : ITeacherCsvRepository
 {
@@ -12,11 +13,11 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     {
         var projectDirectory = Directory.GetCurrentDirectory();
         var srcDirectory = Path.GetFullPath(Path.Combine(projectDirectory, "..", "..", "..", ".."));
-        var dataPath = Path.Combine(srcDirectory, "Data");
+        var dataPath = Path.Combine(srcDirectory, "LangSchool.FileSystem");
         
         if (!Directory.Exists(dataPath))
             Directory.CreateDirectory(dataPath);
-        _filePath = Path.Combine(dataPath, "teachers.csv");
+        _filePath = Path.Combine(dataPath,"Data", "teachers.csv");
         if (!File.Exists(_filePath)) 
             File.WriteAllText(_filePath, Header + Environment.NewLine);
     }
@@ -46,9 +47,9 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     {
         var lines = new List<string> { Header };
 
-        foreach (var t in teachers)
+        foreach (var teacher in teachers)
         {
-            var line = $"{t.Id};" + $"{t.Name};" + $"{t.Surname};" + $"{(int)t.Gender};" + $"{t.DateOfBirth:yyyy-MM-dd};" + $"{t.PhoneNumber};" + $"{t.EmailAddress};" + $"{t.Password};" + $"{t.Language};" + $"{t.LanguageLevel};" + $"{t.DateAdded:yyyy-MM-dd};" + $"{t.IsDeleted}";
+            var line = $"{teacher.Id};" + $"{teacher.Name};" + $"{teacher.Surname};" + $"{(int)teacher.Gender};" + $"{teacher.DateOfBirth:yyyy-MM-dd};" + $"{teacher.PhoneNumber};" + $"{teacher.EmailAddress};" + $"{teacher.Password};" + $"{teacher.Language};" + $"{teacher.LanguageLevel};" + $"{teacher.DateAdded:yyyy-MM-dd};" + $"{teacher.IsDeleted}";
             lines.Add(line);
         }
 
@@ -100,5 +101,10 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     public List<Teacher> GetAllTeachers()
     {
         return ReadAllFromFile().Where(t => !t.IsDeleted).ToList();
+    }
+    public void SynchronizeWithDatabase(List<Teacher> teachers) {
+        var allTeachers = new List<Teacher>();
+        allTeachers.AddRange(teachers);
+        WriteAllToFile(allTeachers);
     }
 }

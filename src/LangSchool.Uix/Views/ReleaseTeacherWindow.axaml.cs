@@ -7,6 +7,7 @@ using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 
@@ -20,8 +21,8 @@ public partial class ReleaseTeacherWindow : Window
     private readonly TeacherViewModel _viewModel;
     public ReleaseTeacherWindow() {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository());
-        _courseService = new CourseService(new CourseDbRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository());
+        _courseService = new CourseService(new CourseCsvRepository(), new CourseDbRepository());
         _courseQueryService= new CourseQueryService(new CourseDbRepository());
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
