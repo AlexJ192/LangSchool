@@ -169,9 +169,14 @@ INSERT INTO courses (teacher_id,language,language_level,duration_in_weeks,class_
 (34,'Korejski','A1',8,2|16,'2026-06-12',false,12,1, false),
 (34,'Korejski','B1',8,2|16,'2025-11-01',false,12,2, false),
 (34,'Korejski','C1',8,2|16,'2027-06-01',false,12,0, false),
+(34,'Korejski','B1',8,2|16,'2028-11-01',false,12,0, false),
+(34,'Korejski','C1',8,2|16,'2028-06-01',false,12,0, false),
 (37,'Turski','A1',8,2|16,'2026-06-12',false,12,1, false),
 (37,'Turski','B1',8,2|16,'2027-02-01',false,12,0, false),
 (37,'Turski','C1',8,2|16,'2027-06-01',false,12,0, false),
+(37,'Turski','A1',8,2|16,'2028-06-12',false,12,0, false),
+(37,'Turski','B1',8,2|16,'2028-02-01',false,12,0, false),
+(37,'Turski','C1',8,2|16,'2028-10-01',false,12,0, false),
 (2,'Kineski','A1',8,2|16,'2027-03-01',false,12,2, false);
 
 -- Seed data for course_enrollments table
