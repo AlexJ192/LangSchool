@@ -1,7 +1,7 @@
 using LangSchool.Application.Database.Repositories;
-using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
-using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.DTOs.Teacher;
+using LangSchool.Application.Services.Mappers;
 using LangSchool.Console.NonprimitiveAttributes;
 using LangSchool.Console.Views;
 
@@ -11,22 +11,20 @@ public static class DirectorMenu
 {
     public static void Show(long userId)
     {
-        bool exit = false;
+        var teacherService = new TeacherService(new TeacherDbRepository());
 
+        bool exit = false;
         while (!exit)
         {
             System.Console.Clear();
             System.Console.WriteLine("--------------------------------------------------------------------------");
-            System.Console.WriteLine($"                         Direktor meni                                 ");
+            System.Console.WriteLine("                         Direktor meni                                 ");
             System.Console.WriteLine("--------------------------------------------------------------------------");
             System.Console.WriteLine("    1. Pregled svih predavača                                       ");
             System.Console.WriteLine("    2. Dodaj novog predavača                                                 ");
             System.Console.WriteLine("    3. Izmeni predavača                                                  ");
             System.Console.WriteLine("    4. Obriši predavača                                                    ");
-            System.Console.WriteLine("    5. Oslobodi predavača                                                    ");
-            System.Console.WriteLine("    6. Pametni odabir predavača kursa                                  ");
-            System.Console.WriteLine("    7. Pametni odabir ispitivača na ispitu                                       ");
-            System.Console.WriteLine("    8. Primer rada sa neprimitivnim tipovima prilikom generisanja tabela za prikaz ");
+            System.Console.WriteLine("    5. Primer rada sa neprimitivnim tipovima prilikom generisanja tabela za prikaz ");
             System.Console.WriteLine("    0. Odjava                                                         ");
             System.Console.WriteLine("--------------------------------------------------------------------------");
             System.Console.Write("\n>>>> ");
@@ -35,44 +33,62 @@ public static class DirectorMenu
             switch (choice)
             {
                 case "1":
-                    var teacherService = new TeacherService(new TeacherDbRepository());
                     var teachers = teacherService.GetAllTeachers();
-                    if (teachers.Any()) GenericTable<Teacher>.Draw(teachers, "Svi predavači");
-                    else System.Console.WriteLine("Nema predavača u sistemu.");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+                    MenuHelpers.DisplayTable(teachers, "Svi predavači", "Nema predavača u sistemu.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "2":
-                    System.Console.WriteLine("\nDodaj novog predavača");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "2": // Dodaj predavača
+                    var newDto = new TeacherInputDto
+                    {
+                        DateAdded = DateTime.Now,
+                    };
+                    var filledDto = new FormBuilder<TeacherInputDto>(newDto)
+                        .ReadOnly(nameof(TeacherInputDto.Id))
+                        .ReadOnly(nameof(TeacherInputDto.DateAdded))
+                        .ReadOnly(nameof(TeacherInputDto.Password))
+                        .Show();
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => teacherService.CreateTeacher(filledDto),
+                        "Predavač je uspešno dodat.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "3":
-                    System.Console.WriteLine("\nIzmeni predavača  ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "3": // Izmeni predavača
+                    var allTeachers = teacherService.GetAllTeachers();
+                    MenuHelpers.DisplayTable(allTeachers, "Izaberite predavača za izmenu");
+                    var selected = MenuHelpers.SelectById(allTeachers);
+                    if (selected == null)
+                    {
+                        MenuHelpers.WaitForEnter();
+                        break;
+                    }
+                    var editDto = TeacherMapper.MapToDto(selected);
+                    var updatedDto = new FormBuilder<TeacherInputDto>(editDto)
+                        .ReadOnly(nameof(TeacherInputDto.Id))
+                        .ReadOnly(nameof(TeacherInputDto.DateAdded))
+                        .ReadOnly(nameof(TeacherInputDto.Password))
+                        .EditMode()
+                        .Show();
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => teacherService.UpdateTeacher(updatedDto),
+                        "Predavač je izmenjen.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "4":
-                    System.Console.WriteLine("\nObriši predavača ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "4": // Obriši predavača (soft delete)
+                    var activeTeachers = teacherService.GetAllTeachers().Where(t => !t.IsDeleted).ToList();
+                    MenuHelpers.DisplayTable(activeTeachers, "Aktivni predavači", "Nema aktivnih predavača za brisanje.");
+                    var deleteTeacher = MenuHelpers.SelectById(activeTeachers);
+                    if (deleteTeacher == null || !MenuHelpers.Confirm($"Obrisati predavača '{deleteTeacher.Name} {deleteTeacher.Surname}'?"))
+                        break;
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => teacherService.DeleteTeacher(deleteTeacher.Id),
+                        "Predavač je obrisan.");
+                    MenuHelpers.WaitForEnter();
                     break;
+
                 case "5":
-                    System.Console.WriteLine("\nOslobodi predavača ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
-                    break;
-                case "6":
-                    System.Console.WriteLine("\nPametni odabir predavača kursa ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
-                    break;
-                case "7":
-                    System.Console.WriteLine("\nPametni odabir ispitivača na ispitu");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
-                    break;
-                case "8":
                     System.Console.WriteLine("\nDemonstracija rada tabela sa složenim tipovima");
                     var demoCourses = new List<DemoCourse> {
                         new DemoCourse { Id = 1, Name = "Engleski A1", DurationInWeeks = 8, Teacher = new DemoTeacher { Id = 101, FirstName = "Jovana", LastName = "Jovanovic" } },
@@ -80,16 +96,16 @@ public static class DirectorMenu
                         new DemoCourse { Id = 3, Name = "Francuski A2", DurationInWeeks = 4, Teacher = new DemoTeacher { Id = 103, FirstName = "Ana", LastName = "Anic" } }
                     };
                     GenericTable<DemoCourse>.Draw(demoCourses, "Test primer Kursevi");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+                    MenuHelpers.WaitForEnter();
                     break;
+
                 case "0":
                     exit = true;
                     break;
+
                 default:
-                    System.Console.WriteLine("\nIzbarali ste nepostojeću opciju");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+                    System.Console.WriteLine("\nIzabrali ste nepostojeću opciju");
+                    MenuHelpers.WaitForEnter();
                     break;
             }
         }
