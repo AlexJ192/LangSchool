@@ -1,6 +1,4 @@
-using LangSchool.Application.Domain;
-
-namespace LangSchool.Application.Domain.RepositoryInterfaces;
+namespace LangSchool.Application.Domain.CsvRepositoryInterfaces;
 
 public interface ICourseCsvRepository
 {

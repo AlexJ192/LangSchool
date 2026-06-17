@@ -1,5 +1,5 @@
 using LangSchool.Application.Database.Repositories;
-using LangSchool.Application.Domain.RepositoryInterfaces;
+using LangSchool.Application.Domain.CsvRepositoryInterfaces;
 using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Application.Services;

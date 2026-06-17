@@ -1,21 +1,22 @@
-using LangSchool.Application.Domain;
-using Microsoft.Extensions.Logging;
+using LangSchool.Application.Domain.CsvRepositoryInterfaces;
+using CourseEnrollment = LangSchool.Application.Domain.CourseEnrollment;
+using CourseEnrollmentStatus = LangSchool.Application.Domain.CourseEnrollmentStatus;
 
 namespace LangSchool.Application.Database.CsvRepositories;
 
-public class CourseEnrollmentCsvRepository
+public class CourseEnrollmentCsvRepository:ICourseEnrollmentCsvRepository
 {
     private readonly string _filePath;
-    private const string Header = "Student_id, Course_id, Status, Grade";
+    private const string Header = "StudentId,CourseId,Status,Grade";
 
     public CourseEnrollmentCsvRepository() {
         var projectDirectory = Directory.GetCurrentDirectory();
         var srcDirectory = Path.GetFullPath(Path.Combine(projectDirectory, "..", "..", "..", ".."));
-        var dataPath = Path.Combine(srcDirectory, "Data");
+        var dataPath = Path.Combine(srcDirectory, "LangSchool.FileSystem");
         
         if (!Directory.Exists(dataPath))
             Directory.CreateDirectory(dataPath);
-        _filePath = Path.Combine(dataPath, "course_enrollments.csv");
+        _filePath = Path.Combine(dataPath, "Data", "course_enrollments.csv");
         if (!File.Exists(_filePath)) 
             File.WriteAllText(_filePath, Header + Environment.NewLine);
     }
@@ -98,10 +99,27 @@ public class CourseEnrollmentCsvRepository
         return 1;
     }
 
-    public List<CourseEnrollment> GetAllTeachers()
+    public List<CourseEnrollment> GetAllCourseEnrollments()
     {
         return ReadAllFromFile();
     }
 
-
+    public void CancelCourseEnrollment(long studentId, long courseId) {
+        Update(new CourseEnrollment(studentId, courseId, CourseEnrollmentStatus.Withdrawn, 0));
+    }
+    
+    public void DeleteCourseEnrollments(long studentId, long courseId) {
+        Delete(new CourseEnrollment(studentId, courseId, CourseEnrollmentStatus.Deleted, 0));
+    }
+    public void AcceptCourseEnrollment(long studentId, long courseId) {
+        Update(new CourseEnrollment(studentId, courseId, CourseEnrollmentStatus.Accepted, 0));
+    }
+    public void RejectCourseEnrollment(long studentId, long courseId) {
+        Update(new CourseEnrollment(studentId, courseId, CourseEnrollmentStatus.Rejected, 0));
+    }
+    public void SynchronizeWithDatabase(List<CourseEnrollment> enrollments) {
+        var allEnrollments = new List<CourseEnrollment>();
+        allEnrollments.AddRange(enrollments);
+        WriteAllToFile(allEnrollments);
+    }
 }

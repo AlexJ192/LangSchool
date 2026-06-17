@@ -1,5 +1,7 @@
+using LangSchool.Application.Database.CsvRepositories;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.CsvRepositoryInterfaces;
 using LangSchool.Application.Services.ServiceInterfaces;
 using CourseEnrollment = LangSchool.Application.Domain.CourseEnrollment;
 
@@ -13,8 +15,9 @@ public class CourseEnrollmentService : ICourseEnrollmentService
     private readonly ICourseQueryService _courseQueryService;
     private readonly CourseValidator _validator;
     private readonly IGradingRepository _gradingRepository;
+    private readonly ICourseEnrollmentCsvRepository _enrollmentCsvRepository;
     
-    public CourseEnrollmentService(ICourseRepository? courseRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null, ICourseQueryService? courseQueryService = null,ICourseEnrollmentQueryRepository? enrollmentQueryRepository = null,IGradingRepository? gradingRepository=null) {
+    public CourseEnrollmentService(ICourseEnrollmentCsvRepository? enrollmentCsvRepository = null, ICourseRepository? courseRepository = null, ICourseEnrollmentRepository? enrollmentRepository = null, ICourseQueryService? courseQueryService = null,ICourseEnrollmentQueryRepository? enrollmentQueryRepository = null,IGradingRepository? gradingRepository=null) {
         _courseRepository = courseRepository ?? new CourseDbRepository();
         _enrollmentRepository = enrollmentRepository ?? new CourseEnrollmentDbRepository();
         _courseQueryService = courseQueryService ?? new CourseQueryService();
@@ -23,6 +26,8 @@ public class CourseEnrollmentService : ICourseEnrollmentService
         var dateRangeValidator = new DateRangeValidator(_courseRepository, new ExamSessionDbRepository());
         var teacherValidator = new TeacherValidator();
         _validator = new CourseValidator(_courseRepository, dateRangeValidator, teacherValidator);
+        _enrollmentCsvRepository = enrollmentCsvRepository ?? new CourseEnrollmentCsvRepository();
+        _enrollmentCsvRepository.SynchronizeWithDatabase(_enrollmentQueryRepository.GetAllEnrollments());
     }
     
     public List<Student> GetCourseEnrolledStudents(long courseId) {
@@ -66,6 +71,7 @@ public class CourseEnrollmentService : ICourseEnrollmentService
         _validator.ValidateNoExistingActiveRequest(_enrollmentQueryRepository,studentId, courseId);
         _validator.ValidateCourseIsNotFull(course);
         _enrollmentRepository.RequestCourseEnrollment(studentId, courseId);
+        _enrollmentCsvRepository.Insert(new CourseEnrollment(studentId, courseId, CourseEnrollmentStatus.Pending, 0));
     }
     public void CancelEnrollmentRequest(long studentId, long courseId) {
         var course = _courseQueryService.GetExistingCourse(courseId);
@@ -73,6 +79,7 @@ public class CourseEnrollmentService : ICourseEnrollmentService
         _validator.ValidateEnrollmentRequestIsPending(_enrollmentQueryRepository,studentId, courseId);
         _validator.ValidateCancellationIsAllowed(course);
         _enrollmentRepository.CancelCourseEnrollmentRequest(studentId, courseId);
+        _enrollmentCsvRepository.CancelCourseEnrollment(studentId, courseId);
     }
     public void AcceptStudentToCourse(long teacherId, long studentId, long courseId) {
         var course = _courseQueryService.GetExistingCourse(courseId);
@@ -81,11 +88,13 @@ public class CourseEnrollmentService : ICourseEnrollmentService
         _validator.ValidateCourseIsNotFull(course);
         _enrollmentRepository.AcceptCourseEnrollment(studentId, courseId);
         _enrollmentRepository.RejectOverlappingCourseEnrollmentRequests(studentId, course.StartDate, course.EndDate, courseId);
+        _enrollmentCsvRepository.AcceptCourseEnrollment(studentId, courseId);
     }
     public void RejectStudentFromCourse(long teacherId, long studentId, long courseId, string reason) {
         var course =_courseQueryService.GetExistingCourse(courseId);
         _validator.ValidateTeacherIsOwner(course, teacherId);
         _validator.ValidateEnrollmentRequestIsPending(_enrollmentQueryRepository,studentId, courseId);
         _enrollmentRepository.RejectCourseEnrollment(studentId, courseId, reason);
+        _enrollmentCsvRepository.RejectCourseEnrollment(studentId, courseId);
     }
 }

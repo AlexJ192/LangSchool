@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Domain.RepositoryInterfaces;
+using LangSchool.Application.Domain.CsvRepositoryInterfaces;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;

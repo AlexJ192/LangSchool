@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Folder Include="Repositories\" />
         <ProjectReference Include="..\LangSchool.Application\LangSchool.Application.csproj" />
       <Folder Include="Data\" />
     </ItemGroup>

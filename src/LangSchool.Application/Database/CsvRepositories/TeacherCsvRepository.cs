@@ -1,8 +1,7 @@
 using LangSchool.Application.Domain;
-using LangSchool.Application.Domain.RepositoryInterfaces;
-using Microsoft.Extensions.Logging;
+using LangSchool.Application.Domain.CsvRepositoryInterfaces;
 
-namespace LangSchool.FileSystem.Repositories;
+namespace LangSchool.Application.Database.CsvRepositories;
 
 public class TeacherCsvRepository : ITeacherCsvRepository
 {
