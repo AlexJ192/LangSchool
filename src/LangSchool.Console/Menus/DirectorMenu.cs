@@ -46,7 +46,6 @@ public static class DirectorMenu
                     var filledDto = new FormBuilder<TeacherInputDto>(newDto)
                         .ReadOnly(nameof(TeacherInputDto.Id))
                         .ReadOnly(nameof(TeacherInputDto.DateAdded))
-                        .ReadOnly(nameof(TeacherInputDto.Password))
                         .Show();
                     MenuHelpers.ExecuteWithErrorHandling(
                         () => teacherService.CreateTeacher(filledDto),
@@ -67,7 +66,6 @@ public static class DirectorMenu
                     var updatedDto = new FormBuilder<TeacherInputDto>(editDto)
                         .ReadOnly(nameof(TeacherInputDto.Id))
                         .ReadOnly(nameof(TeacherInputDto.DateAdded))
-                        .ReadOnly(nameof(TeacherInputDto.Password))
                         .EditMode()
                         .Show();
                     MenuHelpers.ExecuteWithErrorHandling(

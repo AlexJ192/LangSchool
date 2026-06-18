@@ -24,7 +24,7 @@ namespace LangSchool.Console.Views
 
         public T Show()
         {
-            var properties = ReflectionHelper.GetPropertiesForDisplay<T>();
+            var properties = ReflectionHelper.GetPropertiesForInput<T>();
 
             if (!properties.Any() || properties.All(p => _readOnlyProperties.Contains(p.Name)))
             {
