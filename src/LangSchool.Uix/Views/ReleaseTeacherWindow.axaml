@@ -4,7 +4,16 @@
         Title="Oslobodi predavača" Height="700" Width="800"
         WindowStartupLocation="CenterOwner">
     
-    <Grid RowDefinitions="Auto,*,Auto,*,Auto,Auto,Auto,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <Border Grid.Row="0" Background="#F0F0F0" Padding="10" Margin="0,0,0,5">
+            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center">
+                <TextBlock Text="Sortiraj po:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <Button x:Name="SortByNameBtn" Content="Imenu" Click="SortByName_Click" Padding="8,4"/>
+                <Button x:Name="SortBySurnameBtn" Content="Prezimenu" Click="SortBySurname_Click" Padding="8,4"/>
+                <Button x:Name="SortByLanguageBtn" Content="Jeziku" Click="SortByLanguage_Click" Padding="8,4"/>
+                <Button x:Name="SortByLevelBtn" Content="Nivou" Click="SortByLevel_Click" Padding="8,4"/>
+            </StackPanel>
+        </Border>
         <DataGrid x:Name="TeachersGrid"
                   Grid.Row="1"
                   AutoGenerateColumns="False"
@@ -18,7 +27,16 @@
             </DataGrid.Columns>
         </DataGrid>
         
-        <Border Grid.Row="2" 
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+            <Button x:Name="FirstPageBtn" Content="&#171;" Click="FirstPage_Click" Width="40"/>
+            <Button x:Name="PreviousPageBtn" Content="&#8249;" Click="PreviousPage_Click" Width="40"/>
+            <TextBlock x:Name="PageInfoTextBlock" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center"/>
+            <Button x:Name="NextPageBtn" Content="&#8250;" Click="NextPage_Click" Width="40"/>
+            <Button x:Name="LastPageBtn" Content="&#187;" Click="LastPage_Click" Width="40"/>
+            <Separator Width="1" Background="Gray" Margin="5,0"/>
+        </StackPanel>
+        
+        <Border Grid.Row="3" 
                 Margin="10" 
                 Padding="10">
             <StackPanel Spacing="10">
@@ -31,7 +49,7 @@
             </StackPanel>
         </Border>
         
-        <Border Grid.Row="3" Margin="10" Padding="10">
+        <Border Grid.Row="4" Margin="10" Padding="10">
             <StackPanel Spacing="10">
                 <TextBlock Text="Aktivni kursevi predavača:" FontWeight="Bold"/>
                 <Border Padding="10" MinHeight="120">
@@ -44,7 +62,7 @@
             </StackPanel>
         </Border>
         
-        <Border Grid.Row="4" Margin="10" Padding="10">
+        <Border Grid.Row="5" Margin="10" Padding="10">
             <StackPanel Spacing="10">
                 <TextBlock Text="Zameni predavača na kursu:" FontWeight="Bold"/>
                 
@@ -64,9 +82,9 @@
             </StackPanel>
         </Border>
         
-        <TextBlock x:Name="StatusMessage" Grid.Row="5" TextWrapping="Wrap" IsVisible="False" HorizontalAlignment="Center" Margin="10"/>
+        <TextBlock x:Name="StatusMessage" Grid.Row="6" TextWrapping="Wrap" IsVisible="False" HorizontalAlignment="Center" Margin="10"/>
         
-        <StackPanel Grid.Row="6" 
+        <StackPanel Grid.Row="7" 
                     Orientation="Horizontal" 
                     HorizontalAlignment="Center" 
                     Spacing="10" 

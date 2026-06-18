@@ -111,6 +111,14 @@
                         Background="#06402B"
                         Foreground="White"
                         CornerRadius="6"/>
+                <Button Content="Kreiraj ispit"
+                        Click="CreateExamButton_Click"
+                        Width="200"
+                        Height="40"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"/>
                 <Button Content="Obaveštenja za ispite"
                         Click="ExamSessionNotificationsButton_Click"
                         Padding="15,8"

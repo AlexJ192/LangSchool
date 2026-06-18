@@ -32,7 +32,7 @@ public partial class TeacherHomeWindow : Window
     }
     private async void MyExamsButton_Click(object? sender, RoutedEventArgs e)
     {
-        var examSessionOverview = new ExamSessionOverview(_userId);
+        var examSessionOverview = new ExamSessionOverview(new ExamSessionOverviewViewModel(_userId));
         await examSessionOverview.ShowDialog(this);
     }
     private async void CoursesButton_Click(object? sender, RoutedEventArgs e)

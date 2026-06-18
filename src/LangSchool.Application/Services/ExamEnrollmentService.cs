@@ -1,5 +1,6 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Application.Services;
@@ -9,9 +10,9 @@ public class ExamEnrollmentService : IExamEnrollmentService
     private readonly IExamEnrollmentRepository _repository;
     private readonly ExamSessionService _examSessionService;
     private readonly ICourseEnrollmentQueryRepository _courseEnrollmentQueryRepository;
-    public ExamEnrollmentService(IExamEnrollmentRepository? repository = null, ExamSessionService? examSessionService = null, ICourseEnrollmentQueryRepository? courseEnrollmentQueryRepository = null) {
+    public ExamEnrollmentService(ICourseCsvRepository courseCsvRepository, IExamEnrollmentRepository? repository = null, ExamSessionService? examSessionService = null, ICourseEnrollmentQueryRepository? courseEnrollmentQueryRepository = null) {
         _repository = repository ?? new ExamEnrollmentDbRepository();
-        _examSessionService = examSessionService ?? new ExamSessionService();
+        _examSessionService = examSessionService ?? new ExamSessionService(courseCsvRepository);
         _courseEnrollmentQueryRepository = courseEnrollmentQueryRepository ?? new CourseEnrollmentQueryRepository();
     }
     public bool IsStudentEnrolledInExam(long studentId, long examId) {

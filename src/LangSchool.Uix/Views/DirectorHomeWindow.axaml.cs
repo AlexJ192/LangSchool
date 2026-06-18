@@ -3,6 +3,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Pdf;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 
@@ -15,8 +16,9 @@ public partial class DirectorHomeWindow : HomeWindow {
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseEnrollmentService _enrollmentService;
     private readonly EmailService _emailService;
+    private readonly ExamSessionService _examSessionService;
     private readonly TopStudentsNotificationService _topStudentsService;
-    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository,TopStudentsNotificationService topStudentsService, IClassroomConfigService classroomConfigService) : base(userId) {
+    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository,TopStudentsNotificationService topStudentsService, IClassroomConfigService classroomConfigService, ExamSessionService? examSessionService = null) : base(userId) {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
@@ -27,6 +29,7 @@ public partial class DirectorHomeWindow : HomeWindow {
         _enrollmentRepository = enrollmentRepository;
         _classroomConfigService = classroomConfigService;
         _topStudentsService = topStudentsService;
+        _examSessionService = examSessionService ?? new ExamSessionService(new CourseCsvRepository());
     }
     private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e) {
         CreateTeacherWindow window = new CreateTeacherWindow();
@@ -65,6 +68,11 @@ public partial class DirectorHomeWindow : HomeWindow {
     private async void CreateCourseButton_Click(object? sender, RoutedEventArgs e) {
         var viewModel = new CourseOverviewViewModel(_courseService, _teacherService, _studentService, _enrollmentService, _emailService, _userId, false, true);
         var window = new CourseOverviewWindow(viewModel);
+        await window.ShowDialog(this);
+    }
+    private async void CreateExamButton_Click(object? sender, RoutedEventArgs e) {
+        var viewModel = new ExamSessionOverviewViewModel( _userId, false, true);
+        var window = new ExamSessionOverview( viewModel);
         await window.ShowDialog(this);
     }
     private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e) {

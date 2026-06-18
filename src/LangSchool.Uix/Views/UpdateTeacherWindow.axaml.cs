@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -18,13 +19,28 @@ public partial class UpdateTeacherWindow : Window
     public UpdateTeacherWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         _viewModel=new TeacherViewModel(_teacherService);
         DataContext = _viewModel;
+        _viewModel.PaginationChanged += UpdatePageDisplay;
         TeachersGrid.ItemsSource = _viewModel.Teachers;
+        UpdatePageDisplay();
         _viewModel.LoadAllTeachers();
         TeachersGrid.SelectionChanged += TeachersGrid_SelectionChanged;
     }
+    private void SortByName_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByName();
+    private void SortBySurname_Click(object? sender, RoutedEventArgs e) => _viewModel.SortBySurname();
+    private void SortByGender_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByGender();
+    private void SortByDateOfBirth_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByDate();
+    private void SortByPhoneNumber_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByPhoneNumber();
+    private void SortByEmail_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByEmailAddress();
+    private void SortByLanguage_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageTeacher();
+    private void SortByLevel_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageLevelTeacher();
+    private void UpdatePageDisplay() => PageInfoTextBlock.Text = _viewModel.UpdatePageDisplay();
+    private void FirstPage_Click(object? sender, RoutedEventArgs e) => _viewModel.FirstPage();
+    private void LastPage_Click(object? sender, RoutedEventArgs e) => _viewModel.LastPage();
+    private void PreviousPage_Click(object? sender, RoutedEventArgs e) => _viewModel.PreviousPage();
+    private void NextPage_Click(object? sender, RoutedEventArgs e) => _viewModel.NextPage();
 
     private void TeachersGrid_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {

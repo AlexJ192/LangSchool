@@ -305,6 +305,9 @@
                         Click="AssignTeacherButton_Click"/>
                 <Button x:Name="UndoTeacherButton"
                         Content="Poništi predavača"
+                        MinWidth="120"
+                        Height="35"
+                        FontSize="13"
                         Padding="16,8"
                         IsVisible="{Binding IsDirectorMode}"
                         Click="UndoTeacherButton_Click"/>

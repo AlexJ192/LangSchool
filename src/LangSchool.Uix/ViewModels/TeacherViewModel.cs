@@ -56,12 +56,7 @@ public class TeacherViewModel :BaseViewModel
         if (StartDateFilter.HasValue) filtered = filtered.Where(t => t.DateAdded >= StartDateFilter.Value);
         
         if (EndDateFilter.HasValue) filtered = filtered.Where(t => t.DateAdded <= EndDateFilter.Value);
-    
-        Teachers.Clear();
-        foreach (var teacher in filtered) {
-            Teachers.Add(teacher);
-        }
-
+        
         _filteredTeachers = filtered.ToList();
         Pagination.TotalItems = _filteredTeachers.Count;
         Pagination.CurrentPage = 1;
@@ -84,10 +79,9 @@ public class TeacherViewModel :BaseViewModel
     private void ApplyDisplay()
     {
         IEnumerable<Teacher> sortedTeachers = _filteredTeachers;
-        if (Sorting.CurrentSort != null) {
-            sortedTeachers = Sorting.CurrentSort.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSortTeacher.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSortTeacher.Field));
+        if (Sorting.CurrentSortTeacher != null) {
+            sortedTeachers = Sorting.CurrentSortTeacher.Direction == SortDirection.Ascending ? _filteredTeachers.OrderBy(GetKeySelector(Sorting.CurrentSortTeacher.Field)) : _filteredTeachers.OrderByDescending(GetKeySelector(Sorting.CurrentSortTeacher.Field));
         }
-        Pagination.TotalItems = sortedTeachers.Count();
         var pagedTeachers = Pagination.Apply(sortedTeachers);
     
         Teachers.Clear();
@@ -95,6 +89,7 @@ public class TeacherViewModel :BaseViewModel
         {
             Teachers.Add(teacher);
         }
+        PaginationChanged?.Invoke();
     }
     private Func<Teacher, object> GetKeySelector(TeacherSortField field)
     {
@@ -121,5 +116,27 @@ public class TeacherViewModel :BaseViewModel
         LoadAllTeachers();
         StatusMessage = string.Empty;
     }
-  
+    public string UpdatePageDisplay() {
+         return $"{Pagination.CurrentPage} / {Pagination.TotalPages}";
+    }
+    public void FirstPage() {
+        Pagination.FirstPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
+    public void LastPage() {
+        Pagination.LastPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
+    public void PreviousPage() {
+        Pagination.PreviousPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
+    public void NextPage() {
+        Pagination.NextPage();
+        ApplyDisplay();
+        UpdatePageDisplay();
+    }
 }
