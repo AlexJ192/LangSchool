@@ -1,9 +1,11 @@
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.DTOs.ExamSession;
 using LangSchool.Application.Services.Mappers;
 using LangSchool.Console.Views;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Console.Menus;
 
@@ -11,9 +13,10 @@ public static class TeacherMenu
 {
     public static void Show(long userId)
     {
+        var courseCsvRepository = new CourseCsvRepository();
         var courseQueryService = new CourseQueryService();
-        var courseService = new CourseService();
-        var examSessionService = new ExamSessionService();
+        var courseService = new CourseService(courseCsvRepository);
+        var examSessionService = new ExamSessionService(courseCsvRepository);
 
         bool exit = false;
         while (!exit)

@@ -4,6 +4,7 @@ using LangSchool.Application.Services.DTOs.Teacher;
 using LangSchool.Application.Services.Mappers;
 using LangSchool.Console.NonprimitiveAttributes;
 using LangSchool.Console.Views;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Console.Menus;
 
@@ -11,7 +12,7 @@ public static class DirectorMenu
 {
     public static void Show(long userId)
     {
-        var teacherService = new TeacherService(new TeacherDbRepository());
+        var teacherService = new TeacherService(new TeacherDbRepository(),new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
 
         bool exit = false;
         while (!exit)
