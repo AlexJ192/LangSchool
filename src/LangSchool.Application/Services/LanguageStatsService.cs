@@ -99,7 +99,7 @@ public class LanguageStatsService : ILanguageStatsService
             examEnrollments.AddRange(enrollments);
         }
         if (!examEnrollments.Any()) return 0;
-        var validEnrollments = examEnrollments.Where(e => e.TotalPoints.HasValue).ToList();
-        return validEnrollments.Any() ? validEnrollments.Average(e => e.TotalPoints ?? 0) : 0;
+        var validEnrollments = examEnrollments.Where(e => e.HasFinished()).ToList();
+        return validEnrollments.Any() ? validEnrollments.Average(e => e.Grade?.TotalPoints ?? 0) : 0;
     }
 }

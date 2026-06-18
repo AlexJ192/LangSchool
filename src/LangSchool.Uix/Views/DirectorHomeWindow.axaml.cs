@@ -163,7 +163,7 @@ public partial class DirectorHomeWindow : HomeWindow
             string directorEmail = "director@langschool.com";
             var emailService = new EmailService();
             string fileName = $"Izvestaj_AktivnostiSistema_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName, "aktivnosti sistema");
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
             string filePath = Path.Combine(desktopPath, fileName);
             await File.WriteAllBytesAsync(filePath, pdfBytes);
