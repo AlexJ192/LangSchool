@@ -41,3 +41,6 @@ U okviru demonstracije, implementiran je atribut `[TableDisplayProperty("Propert
 Biće implementirana metoda `IsComplexType()` koja će proveravati da li je tip složen. Nakon toga biće implementirana metoda `GetComplexDisplayValue()` koja će za složeni tip dohvatiti vrednost za prikaz naveden unutar oznake `[TableDisplayProperty("PropertyName")]`. Ukoliko ne pronađe atribut, pokušaće da nađe Ime ili Id.
 Refleksija potom čita ovaj atribut i umesto `ToString()` prikazuje traženo polje složenog tipa.
 Primer je realizovan preko klasa `DemoCourse` i `DemoTeache` i pokreće se unutar direktorovog konzolnog menija.
+
+### Rad sa neprimitivnim tipovima u generičkim formama
+Prilokom stvaranja novog entiteta ili menjanja postojećeg, nailaskom na složeni tip, generička forma bi trebala prikazati sve entitete tog tipa u svrhu lakšeg odabira. Na primer, prilikom kreiranja kursa, korisnik bi trebao da izabere predavača iz liste svih predavača. Eventualno, ukoliko entitet ne postoji, korisnik bi trebao da ima mogućnost da ga kreira.
