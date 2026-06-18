@@ -2,6 +2,7 @@ using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Uix.ViewModels;
 
@@ -19,7 +20,7 @@ public class CourseClosingViewModel : BaseViewModel
         _queryService = queryService  ?? new CourseQueryService();
         Course = _queryService.GetExistingCourse(courseId);
         SelectedDate = DateTime.Today.AddDays(7);
-        _closureService=closureService ?? new CourseClosureService();
+        _closureService=closureService ?? new CourseClosureService(new CourseCsvRepository());
     }
     public bool CanClose()
     {

@@ -3,6 +3,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Pdf;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 
@@ -16,9 +17,9 @@ public partial class DirectorHomeWindow : HomeWindow
     private readonly ICourseEnrollmentRepository _enrollmentRepository;
     private readonly CourseEnrollmentService _enrollmentService;
     private readonly EmailService _emailService;
+    private readonly ExamSessionService _examSessionService;
     private readonly TopStudentsNotificationService _topStudentsService;
-    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository, TopStudentsNotificationService topStudentsService, IClassroomConfigService classroomConfigService) : base(userId)
-    {
+    public DirectorHomeWindow(long userId, ICourseService courseService, ITeacherService teacherService, StudentService studentService, CourseEnrollmentService enrollmentService, EmailService emailService, ICourseEnrollmentRepository enrollmentRepository,TopStudentsNotificationService topStudentsService, IClassroomConfigService classroomConfigService, ExamSessionService? examSessionService = null) : base(userId) {
         InitializeComponent();
         _userId = userId;
         _courseService = courseService;
@@ -29,6 +30,7 @@ public partial class DirectorHomeWindow : HomeWindow
         _enrollmentRepository = enrollmentRepository;
         _classroomConfigService = classroomConfigService;
         _topStudentsService = topStudentsService;
+        _examSessionService = examSessionService ?? new ExamSessionService(new CourseCsvRepository());
     }
     private async void CreateTeacherButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -78,8 +80,12 @@ public partial class DirectorHomeWindow : HomeWindow
         var window = new CourseOverviewWindow(viewModel);
         await window.ShowDialog(this);
     }
-    private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e)
-    {
+    private async void CreateExamButton_Click(object? sender, RoutedEventArgs e) {
+        var viewModel = new ExamSessionOverviewViewModel( _userId, false, true);
+        var window = new ExamSessionOverview( viewModel);
+        await window.ShowDialog(this);
+    }
+    private async void ExamSessionNotifierButton_Click(object? sender, RoutedEventArgs e) {
         var window = new ExamSessionNotifier();
         await window.ShowDialog(this);
     }
@@ -144,5 +150,26 @@ public partial class DirectorHomeWindow : HomeWindow
         {
             ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
         }
+    }
+    
+    private async void GenerateSystemActivityReportButton_Click(object? sender, RoutedEventArgs e) {
+        try
+        {
+            var languageStatsService = new LanguageStatsService(new CourseDbRepository(), new CourseEnrollmentQueryRepository(), new ExamEnrollmentDbRepository(), new ExamSessionDbRepository(), new StudentDbRepository());
+            var systemActivityDataService = new SystemActivityDataService(languageStatsService, new MonthlyCourseStatsService(languageStatsService));
+            var reportData = systemActivityDataService.GetSystemActivityReport();
+            var pdfBuilder = new SystemActivityPdfBuilder();
+            var pdfBytes = pdfBuilder.Build(reportData);
+            string directorEmail = "director@langschool.com";
+            var emailService = new EmailService();
+            string fileName = $"Izvestaj_AktivnostiSistema_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string filePath = Path.Combine(desktopPath, fileName);
+            await File.WriteAllBytesAsync(filePath, pdfBytes);
+            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName} i poslat je na Vas mejl: 'director@example.com'");
+        }catch (Exception ex) {
+            ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
+        } 
     }
 }

@@ -15,7 +15,7 @@ public class Course
     public bool DirectorCreated { get; private set; }
     public bool CanBeUpdated => StartDate.ToDateTime(TimeOnly.MinValue) > DateTime.Today.AddDays(7);
     public DateOnly EndDate => StartDate.AddDays(DurationInWeeks * 7);
-    private Course(long id, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status, bool directorCreated) {
+    public Course(long id, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status, bool directorCreated) {
         Id = id; TeacherId = teacherId; Language = language; LanguageLevel = languageLevel; DurationInWeeks = durationInWeeks; ClassDays = classDays; StartDate = startDate; IsOnline = isOnline; MaxStudents = maxStudents; Status = status; DirectorCreated = directorCreated;
     }
     public static Course LoadFromDatabase(long id, long teacherId, string language, LanguageLevel languageLevel, int durationInWeeks, ClassDays classDays, DateOnly startDate, bool isOnline, int? maxStudents, CourseStatus status, bool directorCreated = false)=>new Course(id, teacherId, language, languageLevel, durationInWeeks, classDays, startDate, isOnline, maxStudents, status, directorCreated);

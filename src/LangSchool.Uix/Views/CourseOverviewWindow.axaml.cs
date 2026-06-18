@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 public partial class CourseOverviewWindow : Window {
@@ -115,6 +116,9 @@ public partial class CourseOverviewWindow : Window {
         var bestTeacher = _viewModel.GetTeacherService().GetTeachersByLanguageAndLevel(course.Language, course.LanguageLevel, course.ClassDays,course.StartDate, course.DurationInWeeks).FirstOrDefault();
         if (bestTeacher != null) {
             _viewModel.GetTeacherService().ReplaceTeacher(course.Id, bestTeacher.Id);
+            var undoRedoActionCsvRepository = new UndoRedoActionCsvRepository();
+            var action = new UndoRedoAction("AssignTeacherToCourse", "Course", course.Id, 0, bestTeacher.Id, false, DateTime.Now);
+            undoRedoActionCsvRepository.InsertAction(action);
             await LoadCourses();
             UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen kursu.", isError: false);
         }else { UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true); } }
@@ -139,5 +143,14 @@ public partial class CourseOverviewWindow : Window {
         LastPageBtn.IsEnabled = _viewModel.Pagination.CanGoNext;
         UpdatePageInfo(); }
     private void UpdatePageInfo() {
-        PageInfoTextBlock.Text = $"Strana {_viewModel.Pagination.CurrentPage} od {_viewModel.Pagination.TotalPages}"; }
+        PageInfoTextBlock.Text = $"Strana {_viewModel.Pagination.CurrentPage} od {_viewModel.Pagination.TotalPages}"; } 
+    private async void UndoTeacherButton_Click(object? sender, RoutedEventArgs e) {
+        if (_viewModel.SelectedCourse == null) return;
+        if (!_viewModel.SelectedCourse.HasTeacher) return;
+        var course = _viewModel.GetCourseById(_viewModel.SelectedCourse.Id);
+        if (course == null) return;
+        _viewModel.GetTeacherService().UndoTeacher(course.Id);
+        await LoadCourses();
+        UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač više ne predaje kursu.", isError: false);
+    }
 }

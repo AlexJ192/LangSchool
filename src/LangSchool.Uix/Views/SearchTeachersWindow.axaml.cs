@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -12,101 +13,47 @@ public partial class SearchTeachersWindow : Window
 {
     private readonly TeacherViewModel _viewModel;
     private TeacherService _teacherService;
-    private ObservableCollection<Teacher> _teachers;
-    private List<Teacher> _allTeachers;
-
     public SearchTeachersWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         _viewModel = new TeacherViewModel(_teacherService);
-        _teachers = new ObservableCollection<Teacher>();
-        _allTeachers = new List<Teacher>();
-        _allTeachers = _teacherService.GetAllTeachers();
-
+        DataContext = _viewModel;
+        _viewModel.PaginationChanged += UpdatePageDisplay;
         TeachersGrid.ItemsSource = _viewModel.Teachers;
-
+        UpdatePageDisplay();
         _viewModel.LoadAllTeachers();
     }
-
-    public static List<Teacher> FilterTeachers(List<Teacher> allTeachers, string? language, string? languageLevel, DateOnly? dateFrom, DateOnly? dateTo)
-    {
-        IEnumerable<Teacher> filtered = allTeachers.AsEnumerable();
-        if (!string.IsNullOrWhiteSpace(language) && !string.IsNullOrWhiteSpace(languageLevel))
-        {
-            string searchLanguage = language.Trim().ToLower();
-            string searchLevel = languageLevel.Trim().ToUpper();
-
-            filtered = filtered.Where(teacher =>
-            {
-                string[] teacherLanguages = teacher.Language.Split(',');
-                string[] teacherLevels = teacher.LanguageLevel.Split(',');
-
-                for (int i = 0; i < teacherLanguages.Length && i < teacherLevels.Length; i++)
-                {
-                    if (teacherLanguages[i].Trim().ToLower().Contains(searchLanguage) &&
-                        teacherLevels[i].Trim().ToUpper().Contains(searchLevel))
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            });
-        }
-        if (!string.IsNullOrWhiteSpace(language))
-        {
-            string searchText = language.Trim().ToLower();
-            filtered = filtered.Where(teacher => teacher.Language.ToLower().Contains(searchText));
-        }
-
-        if (!string.IsNullOrWhiteSpace(languageLevel))
-        {
-            string searchLevels = languageLevel.Trim().ToUpper();
-            filtered = filtered.Where(teacher => teacher.LanguageLevel.ToUpper().Contains(searchLevels));
-        }
-
-        if (dateFrom.HasValue && dateTo.HasValue)
-        {
-            filtered = filtered.Where(t =>
-                DateOnly.FromDateTime(t.DateAdded) >= dateFrom.Value &&
-                DateOnly.FromDateTime(t.DateAdded) <= dateTo.Value);
-        }
-        else if (dateFrom.HasValue && !dateTo.HasValue)
-        {
-            filtered = filtered.Where(t => DateOnly.FromDateTime(t.DateAdded) >= dateFrom.Value);
-        }
-        else if (!dateFrom.HasValue && dateTo.HasValue)
-        {
-            filtered = filtered.Where(t => DateOnly.FromDateTime(t.DateAdded) <= dateTo.Value);
-        }
-
-        return filtered.ToList();
-    }
-
-    private void SearchButton_Click(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
+    private void SortByName_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByName();
+    private void SortBySurname_Click(object? sender, RoutedEventArgs e) => _viewModel.SortBySurname();
+    private void SortByGender_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByGender();
+    private void SortByDateOfBirth_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByDate();
+    private void SortByPhoneNumber_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByPhoneNumber();
+    private void SortByEmail_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByEmailAddress();
+    private void SortByLanguage_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageTeacher();
+    private void SortByLevel_Click(object? sender, RoutedEventArgs e) => _viewModel.SortByLanguageLevelTeacher();
+    private void UpdatePageDisplay() => PageInfoTextBlock.Text = _viewModel.UpdatePageDisplay();
+    private void FirstPage_Click(object? sender, RoutedEventArgs e) => _viewModel.FirstPage();
+    private void LastPage_Click(object? sender, RoutedEventArgs e) => _viewModel.LastPage();
+    private void PreviousPage_Click(object? sender, RoutedEventArgs e) => _viewModel.PreviousPage();
+    private void NextPage_Click(object? sender, RoutedEventArgs e) => _viewModel.NextPage();
+    private void SearchButton_Click(object? sender, RoutedEventArgs e) {
+        try {
             _viewModel.LanguageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? "" : LanguageFilterBox.Text.Trim();
-            
             _viewModel.LevelFilter = string.IsNullOrWhiteSpace(LevelFilterBox.Text) ? "" : LevelFilterBox.Text.Trim();
-            
             _viewModel.StartDateFilter = DateFromPicker.SelectedDate?.DateTime;
             _viewModel.EndDateFilter = DateToPicker.SelectedDate?.DateTime;
-       
             _viewModel.SearchTeachers();
+            UpdatePageDisplay();
             
-            if (_viewModel.Teachers.Count == 0)
-            {
+            if (_viewModel.Teachers.Count == 0) {
                 UserViewModel.ShowStatusMessage(StatusMessage, "Ne postoji predavač koji odgovara kriterijumima", false);
             }
-            else
-            {
+            else {
                 StatusMessage.IsVisible = false;
             }
         }
-        catch (Exception ex)
-        {
+        catch (Exception ex) {
             UserViewModel.ShowStatusMessage(StatusMessage, ex.Message, true);
         }
     }
@@ -117,7 +64,8 @@ public partial class SearchTeachersWindow : Window
         LevelFilterBox.Text = "";
         DateFromPicker.SelectedDate = null;
         DateToPicker.SelectedDate = null;
-        _viewModel.LoadAllTeachers();
+        _viewModel.ClearFilters();
+        UpdatePageDisplay();
         StatusMessage.IsVisible = false;
     }
 

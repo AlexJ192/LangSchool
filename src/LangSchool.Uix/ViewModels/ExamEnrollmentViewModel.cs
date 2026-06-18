@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Services;
+using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Uix.ViewModels;
 
@@ -6,7 +9,23 @@ public class ExamEnrollmentViewModel : BaseViewModel
 {
     private readonly ExamEnrollment _enrollment;
     private readonly Student _student;
-
+    private readonly IExamEnrollmentService _examEnrollmentService;
+    private readonly long _studentId;
+    private ExamSessionViewModel? _selectedExam;
+    public ExamSessionViewModel? SelectedExam
+    {
+        get => _selectedExam;
+        set
+        {
+            _selectedExam = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasPassedExam));
+            OnPropertyChanged(nameof(HasFailedThisExam));
+            OnPropertyChanged(nameof(IsAlreadyEnrolled));
+        }
+    }
+    public ObservableCollection<ExamSessionViewModel> AvailableExams { get; } = new();
+    
     public ExamEnrollmentViewModel(ExamEnrollment enrollment, Student student, bool isGradingMode = false)
     {
         _enrollment = enrollment;
@@ -17,7 +36,11 @@ public class ExamEnrollmentViewModel : BaseViewModel
         ListeningExamPointsInput = _enrollment.Grade?.ListeningExamPoints.ToString();
         OralExamPointsInput = _enrollment.Grade?.OralExamPoints.ToString();
     }
-
+    public ExamEnrollmentViewModel(long studentId, IExamEnrollmentService examEnrollmentService)
+    {
+        _studentId = studentId;
+        _examEnrollmentService = examEnrollmentService;
+    }
     public bool IsGradingMode { get; }
     public bool CanRemoveStudent => !IsGradingMode;
     public long StudentId => _enrollment.StudentId;
@@ -46,7 +69,10 @@ public class ExamEnrollmentViewModel : BaseViewModel
     public string? WritingExamPointsInput { get; set; }
     public string? ListeningExamPointsInput { get; set; }
     public string? OralExamPointsInput { get; set; }
-
+    public bool HasPassedExam => SelectedExam != null && _examEnrollmentService.HasStudentPassedExam( _studentId, SelectedExam.Language, Enum.Parse<LanguageLevel>(SelectedExam.LanguageLevel));
+    public bool HasFailedThisExam => SelectedExam != null && _examEnrollmentService.HasStudentFailedThisExam(_studentId, SelectedExam.Id);
+    public bool IsAlreadyEnrolled => SelectedExam != null && _examEnrollmentService.HasStudentPassedLanguageLevel(_studentId, SelectedExam.Language, Enum.Parse<LanguageLevel>(SelectedExam.LanguageLevel));
+    public bool HasAvailableExams => AvailableExams.Count > 0;
     public bool TryBuildGrade(out ExamEnrollmentGrade? grade, out string? errorMessage)
     {
         grade = null;
@@ -79,13 +105,36 @@ public class ExamEnrollmentViewModel : BaseViewModel
         grade = new ExamEnrollmentGrade(StudentId, reading, writing, listening, oral);
         return true;
     }
-
     private static bool TryParsePoints(string? value, int max, out int parsed)
     {
-        if (!int.TryParse(value, out parsed))
-        {
+        if (!int.TryParse(value, out parsed)) {
             return false;
         }
         return parsed >= 0 && parsed <= max;
+    }
+    public async Task LoadData() {
+        var exams = _examEnrollmentService.GetAvailableExamsForStudent(_studentId);
+        AvailableExams.Clear();
+        foreach (var exam in exams) {
+            bool hasPassed = _examEnrollmentService.HasStudentPassedExam(_studentId, exam.Language, exam.LanguageLevel); 
+            if (hasPassed) continue;
+            var enrolledCount = _examEnrollmentService.GetEnrolledCountForExam(exam.Id); 
+            var isEnrolled = _examEnrollmentService.IsStudentEnrolledInExam(_studentId, exam.Id); 
+            if (!isEnrolled && (exam.MaxStudents - enrolledCount) > 0) { 
+                exam.CurrentEnrolled = enrolledCount; 
+                var viewModel = new ExamSessionViewModel(exam); 
+                viewModel.AvailableSpots = exam.MaxStudents - enrolledCount; 
+                AvailableExams.Add(viewModel); 
+            }
+        }
+        OnPropertyChanged(nameof(HasAvailableExams));
+    }
+    public async Task EnrollStudentToExam(long examId) {
+        _examEnrollmentService.EnrollStudentToExam(_studentId, examId);
+        await LoadData();
+        SelectedExam = null;
+    }
+    public void ClearSelection() {
+        SelectedExam = null;
     }
 }
