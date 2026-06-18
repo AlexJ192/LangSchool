@@ -1,5 +1,6 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
+using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.DTOs.ExamSession;
 
@@ -11,10 +12,10 @@ public class ExamSessionService
     private readonly CourseService _courseService;
     private readonly DateRangeValidator _validator;
     private static readonly TimeSpan MIN_UPDATE_NOTICE = TimeSpan.FromDays(14);
-    public ExamSessionService(ExamSessionDbRepository? examSessionRepository = null, CourseService? courseService = null, ICourseRepository? courseRepository = null, IExamSessionDbRepository? examSessionRepositoryForValidator = null)
+    public ExamSessionService(ICourseCsvRepository courseCsvRepository, ExamSessionDbRepository? examSessionRepository = null, CourseService? courseService = null,ICourseRepository? courseRepository = null, IExamSessionDbRepository? examSessionRepositoryForValidator = null)
     {
         _sessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
-        _courseService = courseService ?? new CourseService(new CourseDbRepository());
+        _courseService = courseService ?? new CourseService(courseCsvRepository, new CourseDbRepository());
         var courseRepo = courseRepository ?? new CourseDbRepository();
         var examSessionRepo = examSessionRepositoryForValidator ?? new ExamSessionDbRepository();
         _validator = new DateRangeValidator(courseRepo, examSessionRepo);

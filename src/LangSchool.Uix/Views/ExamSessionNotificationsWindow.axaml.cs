@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Uix.Views;
 
@@ -14,7 +15,7 @@ public partial class ExamSessionNotificationsWindow : Window
     public ExamSessionNotificationsWindow()
     {
         InitializeComponent();
-        _notificationService = new ExamSessionNotificationService(new ExamSessionService(), new ExamEnrollmentDbRepository());
+        _notificationService = new ExamSessionNotificationService(new ExamSessionService(new CourseCsvRepository()), new ExamEnrollmentDbRepository());
         LoadSessions();
     }
 

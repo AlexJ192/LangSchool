@@ -8,10 +8,26 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        
+        <Border Grid.Row="0" Background="#F0F0F0" Padding="10" Margin="0,0,0,5">
+            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center">
+                <TextBlock Text="Sortiraj po:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <Button x:Name="SortByNameBtn" Content="Imenu" Click="SortByName_Click" Padding="8,4"/>
+                <Button x:Name="SortBySurnameBtn" Content="Prezimenu" Click="SortBySurname_Click" Padding="8,4"/>
+                <Button x:Name="SortByGenderBtn" Content="Polu" Click="SortByGender_Click" Padding="8,4"/>
+                <Button x:Name="SortByDateOfBirthBtn" Content="Datumu rodjenja" Click="SortByDateOfBirth_Click" Padding="8,4"/>
+                <Button x:Name="SortByPhoneNumberBtn" Content="Broju telefona" Click="SortByPhoneNumber_Click" Padding="8,4"/>
+                <Button x:Name="SortByEmailBtn" Content="Email" Click="SortByEmail_Click" Padding="8,4"/>
+                <Button x:Name="SortByLanguageBtn" Content="Jeziku" Click="SortByLanguage_Click" Padding="8,4"/>
+                <Button x:Name="SortByLevelBtn" Content="Nivou" Click="SortByLevel_Click" Padding="8,4"/>
+            </StackPanel>
+        </Border>
         <DataGrid x:Name="TeachersGrid"
-                  Grid.Row="0"
+                  Grid.Row="1"
+                  MaxHeight="400"
                   AutoGenerateColumns="False"
                   HorizontalAlignment="Stretch"
                   VerticalAlignment="Stretch">
@@ -23,15 +39,23 @@
                 <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy'}" Width="100"/>
                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="100"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding EmailAddress}" Width="150"/>
-                <DataGridTextColumn Header="Lozinka" Binding="{Binding Password}" Width="100"/>
                 <DataGridTextColumn Header="Jezik" Binding="{Binding Language}" Width="200"/>
                 <DataGridTextColumn Header="Nivo" Binding="{Binding LanguageLevel}" Width="100"/>
             </DataGrid.Columns>
         </DataGrid>
         
-        <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Grid.Row="1"/>
+        <TextBlock x:Name="StatusMessage" Foreground="Red" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" Grid.Row="2"/>
         
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Grid.Row="1">
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+            <Button x:Name="FirstPageBtn" Content="&#171;" Click="FirstPage_Click" Width="40"/>
+            <Button x:Name="PreviousPageBtn" Content="&#8249;" Click="PreviousPage_Click" Width="40"/>
+            <TextBlock x:Name="PageInfoTextBlock" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center"/>
+            <Button x:Name="NextPageBtn" Content="&#8250;" Click="NextPage_Click" Width="40"/>
+            <Button x:Name="LastPageBtn" Content="&#187;" Click="LastPage_Click" Width="40"/>
+            <Separator Width="1" Background="Gray" Margin="5,0"/>
+        </StackPanel>
+        
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Grid.Row="4">
             <Button x:Name="DeleteButton" Content="Obriši predavača" Click="DeleteTeacherButton_Click" Width="200"></Button>
             <Button Content="Zatvori" Click="CloseButton_Click" Width="200"></Button>
         </StackPanel>

@@ -12,6 +12,7 @@ public interface ICourseRepository
     List<Course> GetAllCourses();
     int GetTotalClassroomCount();
     void ReplaceTeacher(long courseId, long teacherId);
+    void UndoTeacher(long courseId);
     int UpdateClassroomCount(int classroomNumber);
     int GetEnrollmentCount(long courseId);
     void FinishCourse(long courseId);

@@ -4,6 +4,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services.DTOs.Teacher;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -16,7 +17,7 @@ public partial class CreateTeacherWindow : Window
     public CreateTeacherWindow()
     {
         InitializeComponent();
-        _teacherService = new TeacherService(new TeacherDbRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
         GenderBox.SelectedIndex = 0;
     }
 
@@ -45,6 +46,8 @@ public partial class CreateTeacherWindow : Window
                 DateAdded = DateTime.Now
             };
             _teacherService.CreateTeacher(inputDto);
+            Teacher teacher = new Teacher(NameBox.Text ?? "", SurnameBox.Text ?? "", gender,DatePicker.SelectedDate?.DateTime ?? DateTime.Now, PhoneBox.Text ?? "", EmailBox.Text ?? "", PasswordBox.Text ?? "", LanguageBox.Text ?? "",LanguageLevelBox.Text ?? "", DateTime.Now);
+            _teacherService.CreateTeacher(teacher);
             UserViewModel.ShowStatusMessage(StatusMessage, "Predavač  je uspešno dodat!", isError: false);
             _viewModel.CleanForm(NameBox, SurnameBox, GenderBox, DatePicker, PhoneBox, EmailBox, PasswordBox, LanguageBox, LanguageLevelBox);
         }

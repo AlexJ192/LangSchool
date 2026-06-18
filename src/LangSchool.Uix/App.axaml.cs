@@ -4,6 +4,8 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Services;
 using LangSchool.Uix.Views;
 
+using QuestPDF.Infrastructure;
+
 namespace LangSchool.Uix;
 
 public partial class App : Avalonia.Application
@@ -15,13 +17,11 @@ public partial class App : Avalonia.Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        QuestPDF.Settings.License = LicenseType.Community;
+
         var backgroundService = new BackgroundService();
         ReduceMonthlyPenaltyPointsIfNeeded();
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            desktop.MainWindow = new LogInForm();
-        }
-
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = new LogInForm();
         base.OnFrameworkInitializationCompleted();
     }
 
