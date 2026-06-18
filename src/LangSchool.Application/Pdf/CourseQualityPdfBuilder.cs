@@ -1,11 +1,12 @@
 using LangSchool.Application.Services.DTOs.Pdf;
+using LangSchool.Application.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 namespace LangSchool.Application.Pdf;
 
-public class CourseQualityPdfBuilder
+public class CourseQualityPdfBuilder : IPdfBuilder<CourseQualityReportDto>
 {
     public byte[] Build(CourseQualityReportDto data)=> Document.Create(container => { container.ApplyReportLayout(reportTitle: "IZVEŠTAJ O KVALITETU KURSEVA", generationDate: data.GenerationDate, contentAction: content => RenderContent(content, data)); }).GeneratePdf();
     

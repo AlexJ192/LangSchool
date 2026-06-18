@@ -94,10 +94,10 @@ public class ExamSessionNotificationService
 {passFail}
 
 Detaljni bodovi:
-- Čitanje: {FormatPoints(enrollment.ReadingExamPoints)}
-- Pisanje: {FormatPoints(enrollment.WritingExamPoints)}
-- Slušanje: {FormatPoints(enrollment.ListeningExamPoints)}
-- Usmeni: {FormatPoints(enrollment.OralExamPoints)}
+- Čitanje: {FormatPoints(enrollment.Grade.ReadingExamPoints)}
+- Pisanje: {FormatPoints(enrollment.Grade.WritingExamPoints)}
+- Slušanje: {FormatPoints(enrollment.Grade.ListeningExamPoints)}
+- Usmeni: {FormatPoints(enrollment.Grade.OralExamPoints)}
 
 Ispit: {session.Language} ({session.LanguageLevel})
 Datum održavanja: {session.ExamDateTime:dd.MM.yyyy HH:mm}

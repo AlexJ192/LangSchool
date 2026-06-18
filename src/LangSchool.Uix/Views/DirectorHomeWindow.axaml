@@ -103,6 +103,13 @@
                         CornerRadius="5" 
                         Padding="16,8" 
                         Margin="5"/>
+                <Button Content="Izveštaj o uspehu na ispitima"
+                        Click="GenerateExamSuccessReport_Click"
+                        Background="#06402B" 
+                        Foreground="White" 
+                        CornerRadius="5" 
+                        Padding="16,8" 
+                        Margin="5"/>
                 <Button Content="Kreiraj kurs"
                         Click="CreateCourseButton_Click"
                         Width="200"
