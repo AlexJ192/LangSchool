@@ -7,7 +7,7 @@ namespace LangSchool.Application.Services;
 public class EmailService
 {
     private const string SmtpHost = "localhost";
-    private const int SmtpPort = 25;
+    private const int SmtpPort = 1025;
     public async Task SendEmailAsync(string fromEmail, string toEmail, string subject, string body) {
         var message = new MimeMessage(); message.From.Add(new MailboxAddress("Lang School", fromEmail));
         message.To.Add(MailboxAddress.Parse(toEmail));

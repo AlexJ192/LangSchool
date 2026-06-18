@@ -1,0 +1,5 @@
+Id;Name;Surname;Gender;DateOfBirth;PhoneNumber;EmailAdress;Password;Language;LanguageLevel;DateAdded;IsDeleted
+2;Ana;Anić;1;1998-08-22;+381-60-1234568;ana@example.com;ana123;Engleski, Italijanski, Kineski;A2, A2, A1;2026-03-03;False
+4;Jovana;Jovanović;1;1999-11-30;+381-60-1234570;jovana@example.com;jovana123;Nemački, Engleski;B1, C1;2026-02-02;False
+7;Nikola;Nikolić;0;1997-12-18;+381-60-1234573;nikola@example.com;nikola123;Španski, Nemački;A1, A1;2026-01-01;False
+10;Teacher;Test;1;1995-01-01;+381-60-1234577;teacher@example.com;teacher123;Francuski, Ruski;B2, B1;2025-12-12;False

@@ -18,4 +18,8 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\DTOs\Student\" />
+  </ItemGroup>
+
 </Project>
