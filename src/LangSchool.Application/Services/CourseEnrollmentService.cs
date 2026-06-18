@@ -32,7 +32,7 @@ public class CourseEnrollmentService : ICourseEnrollmentService
     
     public List<Student> GetCourseEnrolledStudents(long courseId) {
         List<Student?> students = _enrollmentQueryRepository.GetCourseEnrollmentStudents(courseId);
-        students.RemoveAll(student => student == null && student.IsDeleted == false);
+        students.RemoveAll(student => student == null && student.IsDeleted);
         return students;
     }
 

@@ -23,7 +23,8 @@ public class CourseDetailsViewModel : CourseBaseViewModel
     public void LoadStudents() {
         Students.Clear();
         var students = _enrollmentService.GetCourseEnrolledStudents(Course.Id);
-        foreach (var student in students) {
+        foreach (var student in students)
+        {
             var enrollment = _enrollmentService.GetEnrollment(student.Id, Course.Id);
             if (enrollment?.Status == CourseEnrollmentStatus.Deleted || enrollment?.Status == CourseEnrollmentStatus.Withdrawn) continue;
             Students.Add(new CourseEnrollmentViewModel(student, enrollment));
