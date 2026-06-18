@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.ExamSession;
 
 namespace LangSchool.Uix.Views;
 
@@ -41,12 +42,27 @@ public partial class ExamSessionOverview : Window
         {
             if (_editingSessionId.HasValue)
             {
-                _examSessionService.Update(_editingSessionId.Value, _teacherId, language, languageLevel, examDateTime, maxStudents);
+                _examSessionService.Update(new ExamSessionInputDto
+                {
+                    Id = _editingSessionId.Value,
+                    TeacherId = _teacherId,
+                    Language = language,
+                    LanguageLevel = languageLevel,
+                    ExamDateTime = examDateTime,
+                    MaxStudents = maxStudents
+                });
                 ShowMessage("Termin je uspešno ažuriran.", isError: false);
             }
             else
             {
-                _examSessionService.Create(_teacherId, language, languageLevel, examDateTime, maxStudents);
+                _examSessionService.Create(new ExamSessionInputDto
+                {
+                    TeacherId = _teacherId,
+                    Language = language,
+                    LanguageLevel = languageLevel,
+                    ExamDateTime = examDateTime,
+                    MaxStudents = maxStudents
+                });
                 ShowMessage("Termin je uspešno dodat.", isError: false);
             }
 
@@ -213,7 +229,7 @@ public partial class ExamSessionOverview : Window
 
         foreach (var session in filteredSessions)
         {
-            Sessions.Add(new ExamSessionViewModel(session,showActions:true));
+            Sessions.Add(new ExamSessionViewModel(session, showActions: true));
         }
 
         ClearMessage();
@@ -232,9 +248,9 @@ public partial class ExamSessionOverview : Window
 
         foreach (var session in filteredSessions)
         {
-            Sessions.Add(new ExamSessionViewModel(session,showActions:false));
+            Sessions.Add(new ExamSessionViewModel(session, showActions: false));
         }
-        
+
         ClearMessage();
     }
 
@@ -348,13 +364,13 @@ public partial class ExamSessionOverview : Window
             ShowMessage("Maksimalan broj učenika mora biti pozitivan broj.", isError: true);
             return false;
         }
-        
+
         if (examDateTime <= DateTime.Now)
         {
             ShowMessage("Datum i vreme ispita moraju biti u budućnosti.", isError: true);
             return false;
         }
-        
+
         return true;
     }
 

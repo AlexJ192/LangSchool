@@ -1,6 +1,8 @@
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.DTOs.ExamSession;
+using LangSchool.Application.Services.Mappers;
 using LangSchool.Console.Views;
 
 namespace LangSchool.Console.Menus;
@@ -9,13 +11,16 @@ public static class TeacherMenu
 {
     public static void Show(long userId)
     {
-        bool exit = false;
+        var courseQueryService = new CourseQueryService();
+        var courseService = new CourseService();
+        var examSessionService = new ExamSessionService();
 
+        bool exit = false;
         while (!exit)
         {
             System.Console.Clear();
             System.Console.WriteLine("--------------------------------------------------------------------------");
-            System.Console.WriteLine($"                         Predavac meni                                 ");
+            System.Console.WriteLine("                         Predavac meni                                 ");
             System.Console.WriteLine("--------------------------------------------------------------------------");
             System.Console.WriteLine("    1. Pregled svih kurseva                                       ");
             System.Console.WriteLine("    2. Dodaj novi kurs                                                 ");
@@ -35,69 +40,145 @@ public static class TeacherMenu
             switch (choice)
             {
                 case "1":
-                    var courseQueryService = new CourseQueryService();
                     var courses = courseQueryService.GetCoursesByTeacher(userId);
-                    if (courses.Any()) GenericTable<CourseDisplayDto>.Draw(courses, "Moji kursevi");
-                    else System.Console.WriteLine("Nemate nijedan kurs.");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+                    MenuHelpers.DisplayTable(courses, "Moji kursevi", "Nemate nijedan kurs.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "2":
-                    System.Console.WriteLine("\nDodaj novi kurs");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "2": // Dodaj novi kurs
+                    var newCourseDto = new CourseInputDto { TeacherId = userId };
+                    var filledCourse = new FormBuilder<CourseInputDto>(newCourseDto)
+                        .ReadOnly(nameof(CourseInputDto.Id))
+                        .ReadOnly(nameof(CourseInputDto.TeacherId))
+                        .Show();
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => courseService.CreateCourse(filledCourse),
+                        "Kurs je uspešno dodat.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "3":
-                    System.Console.WriteLine("\nIzmeni kurs ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "3": // Izmeni kurs
+                    var teacherCourses = courseQueryService.GetCoursesByTeacher(userId);
+                    MenuHelpers.DisplayTable(teacherCourses, "Izaberite kurs za izmenu");
+                    var selectedCourse = MenuHelpers.SelectById(teacherCourses);
+                    if (selectedCourse == null)
+                    {
+                        MenuHelpers.WaitForEnter();
+                        break;
+                    }
+                    var updateDto = CourseMapper.ToInputDto(selectedCourse);
+                    var updated = new FormBuilder<CourseInputDto>(updateDto)
+                        .ReadOnly(nameof(CourseInputDto.Id))
+                        .ReadOnly(nameof(CourseInputDto.TeacherId))
+                        .EditMode()
+                        .Show();
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => courseService.UpdateCourse(updated),
+                        "Kurs je uspešno izmenjen.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "4":
-                    System.Console.WriteLine("\nOtkaži kurs ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "4": // Otkaži kurs
+                    var activeCourses = courseQueryService.GetCoursesByTeacher(userId)
+                        .Where(c => c.Status != CourseStatus.Cancelled).ToList();
+                    MenuHelpers.DisplayTable(activeCourses, "Aktivni kursevi", "Nema aktivnih kurseva za otkazivanje.");
+                    var cancelCourse = MenuHelpers.SelectById(activeCourses);
+                    if (cancelCourse == null || !MenuHelpers.Confirm($"Otkaži ovaj kurs?"))
+                        break;
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => courseService.CancelCourse(cancelCourse.Id),
+                        "Kurs je otkazan.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "5":
-                    System.Console.WriteLine("\nObriši kurs");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "5": // Obriši kurs
+                    var allCourses = courseQueryService.GetCoursesByTeacher(userId);
+                    MenuHelpers.DisplayTable(allCourses, "Svi kursevi", "Nemate nijedan kurs za brisanje.");
+                    var deleteCourse = MenuHelpers.SelectById(allCourses);
+                    if (deleteCourse == null || !MenuHelpers.Confirm($"Obrisati ovaj kurs?"))
+                        break;
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => courseService.DeleteCourse(deleteCourse.Id),
+                        "Kurs je obrisan.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "6":
-                    System.Console.WriteLine("\nPregled svih ispitnih termina ");
-                    var examSessionService = new ExamSessionService();
+
+                case "6": // Pregled ispitnih termina
                     var exams = examSessionService.GetByTeacherId(userId);
-                    if (exams.Any()) GenericTable<ExamSession>.Draw(exams, "Moji ispitni termini");
-                    else System.Console.WriteLine("Nemate nijedan ispitni termin.");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+                    MenuHelpers.DisplayTable(exams, "Moji ispitni termini", "Nemate nijedan ispitni termin.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "7":
-                    System.Console.WriteLine("\nDodaj novi ispitni termin");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "7": // Dodaj ispitni termin
+                    var newExamDto = new ExamSessionInputDto { TeacherId = userId };
+                    var filledExam = new FormBuilder<ExamSessionInputDto>(newExamDto)
+                        .ReadOnly(nameof(ExamSessionInputDto.Id))
+                        .ReadOnly(nameof(ExamSessionInputDto.TeacherId))
+                        .Show();
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => examSessionService.Create(filledExam),
+                        "Ispitni termin je uspešno dodat.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "8":
-                    System.Console.WriteLine("\nIzmeni ispitni termin ");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "8": // Izmeni ispitni termin
+                    var myExams = examSessionService.GetByTeacherId(userId);
+                    MenuHelpers.DisplayTable(myExams, "Izaberite termin za izmenu");
+                    var selectedExam = MenuHelpers.SelectById(myExams);
+                    if (selectedExam == null) break;
+                    var editExamDto = new ExamSessionInputDto
+                    {
+                        Id = selectedExam.Id,
+                        TeacherId = selectedExam.TeacherId,
+                        Language = selectedExam.Language,
+                        LanguageLevel = selectedExam.LanguageLevel,
+                        ExamDateTime = selectedExam.ExamDateTime,
+                        MaxStudents = selectedExam.MaxStudents,
+                        Status = selectedExam.Status
+                    };
+                    var updatedExam = new FormBuilder<ExamSessionInputDto>(editExamDto)
+                        .ReadOnly(nameof(ExamSessionInputDto.Id))
+                        .ReadOnly(nameof(ExamSessionInputDto.TeacherId))
+                        .EditMode()
+                        .Show();
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => examSessionService.Update(updatedExam),
+                        "Ispitni termin je izmenjen.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "9":
-                    System.Console.WriteLine("\nOtkaži ispitni termin");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "9": // Otkaži ispitni termin
+                    var activeExams = examSessionService.GetByTeacherId(userId)
+                        .Where(e => e.Status != ExamSessionStatus.Cancelled).ToList();
+                    MenuHelpers.DisplayTable(activeExams, "Aktivni termini", "Nema aktivnih termina za otkazivanje.");
+                    var cancelExam = MenuHelpers.SelectById(activeExams);
+                    if (cancelExam == null || !MenuHelpers.Confirm($"Otkaži termin za {cancelExam.ExamDateTime:dd.MM.yyyy HH:mm}?"))
+                        break;
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => examSessionService.Cancel(cancelExam.Id),
+                        "Termin je otkazan.");
+                    MenuHelpers.WaitForEnter();
                     break;
-                case "10":
-                    System.Console.WriteLine("\n Obriši ispitni termin");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+
+                case "10": // Obriši ispitni termin
+                    var allExams = examSessionService.GetByTeacherId(userId);
+                    MenuHelpers.DisplayTable(allExams, "Svi termini", "Nema termina za brisanje.");
+                    var deleteExam = MenuHelpers.SelectById(allExams);
+                    if (deleteExam == null || !MenuHelpers.Confirm($"Obrisati termin za {deleteExam.ExamDateTime:dd.MM.yyyy HH:mm}?"))
+                        break;
+                    MenuHelpers.ExecuteWithErrorHandling(
+                        () => examSessionService.Delete(deleteExam.Id),
+                        "Termin je obrisan.");
+                    MenuHelpers.WaitForEnter();
                     break;
+
                 case "0":
                     exit = true;
                     break;
+
                 default:
-                    System.Console.WriteLine("\nIzbarali ste nepostojecu opciju");
-                    System.Console.WriteLine("\nPritisnite enter za nastavak");
-                    System.Console.ReadKey();
+                    System.Console.WriteLine("\nIzabrali ste nepostojeću opciju");
+                    MenuHelpers.WaitForEnter();
                     break;
             }
         }
