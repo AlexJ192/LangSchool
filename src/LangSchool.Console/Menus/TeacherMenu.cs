@@ -45,7 +45,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "2": // Dodaj novi kurs
+                case "2": 
                     var newCourseDto = new CourseInputDto { TeacherId = userId };
                     var filledCourse = new FormBuilder<CourseInputDto>(newCourseDto)
                         .ReadOnly(nameof(CourseInputDto.Id))
@@ -57,7 +57,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "3": // Izmeni kurs
+                case "3": 
                     var teacherCourses = courseQueryService.GetCoursesByTeacher(userId);
                     MenuHelpers.DisplayTable(teacherCourses, "Izaberite kurs za izmenu");
                     var selectedCourse = MenuHelpers.SelectById(teacherCourses);
@@ -78,7 +78,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "4": // Otkaži kurs
+                case "4": 
                     var activeCourses = courseQueryService.GetCoursesByTeacher(userId)
                         .Where(c => c.Status != CourseStatus.Cancelled).ToList();
                     MenuHelpers.DisplayTable(activeCourses, "Aktivni kursevi", "Nema aktivnih kurseva za otkazivanje.");
@@ -91,7 +91,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "5": // Obriši kurs
+                case "5": 
                     var allCourses = courseQueryService.GetCoursesByTeacher(userId);
                     MenuHelpers.DisplayTable(allCourses, "Svi kursevi", "Nemate nijedan kurs za brisanje.");
                     var deleteCourse = MenuHelpers.SelectById(allCourses);
@@ -103,13 +103,13 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "6": // Pregled ispitnih termina
+                case "6": 
                     var exams = examSessionService.GetByTeacherId(userId);
                     MenuHelpers.DisplayTable(exams, "Moji ispitni termini", "Nemate nijedan ispitni termin.");
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "7": // Dodaj ispitni termin
+                case "7": 
                     var newExamDto = new ExamSessionInputDto { TeacherId = userId };
                     var filledExam = new FormBuilder<ExamSessionInputDto>(newExamDto)
                         .ReadOnly(nameof(ExamSessionInputDto.Id))
@@ -121,7 +121,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "8": // Izmeni ispitni termin
+                case "8": 
                     var myExams = examSessionService.GetByTeacherId(userId);
                     MenuHelpers.DisplayTable(myExams, "Izaberite termin za izmenu");
                     var selectedExam = MenuHelpers.SelectById(myExams);
@@ -147,7 +147,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "9": // Otkaži ispitni termin
+                case "9": 
                     var activeExams = examSessionService.GetByTeacherId(userId)
                         .Where(e => e.Status != ExamSessionStatus.Cancelled).ToList();
                     MenuHelpers.DisplayTable(activeExams, "Aktivni termini", "Nema aktivnih termina za otkazivanje.");
@@ -160,7 +160,7 @@ public static class TeacherMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "10": // Obriši ispitni termin
+                case "10": 
                     var allExams = examSessionService.GetByTeacherId(userId);
                     MenuHelpers.DisplayTable(allExams, "Svi termini", "Nema termina za brisanje.");
                     var deleteExam = MenuHelpers.SelectById(allExams);

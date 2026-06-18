@@ -38,7 +38,7 @@ public static class DirectorMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "2": // Dodaj predavača
+                case "2": 
                     var newDto = new TeacherInputDto
                     {
                         DateAdded = DateTime.Now,
@@ -53,7 +53,7 @@ public static class DirectorMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "3": // Izmeni predavača
+                case "3": 
                     var allTeachers = teacherService.GetAllTeachers();
                     MenuHelpers.DisplayTable(allTeachers, "Izaberite predavača za izmenu");
                     var selected = MenuHelpers.SelectById(allTeachers);
@@ -74,7 +74,7 @@ public static class DirectorMenu
                     MenuHelpers.WaitForEnter();
                     break;
 
-                case "4": // Obriši predavača (soft delete)
+                case "4": 
                     var activeTeachers = teacherService.GetAllTeachers().Where(t => !t.IsDeleted).ToList();
                     MenuHelpers.DisplayTable(activeTeachers, "Aktivni predavači", "Nema aktivnih predavača za brisanje.");
                     var deleteTeacher = MenuHelpers.SelectById(activeTeachers);
