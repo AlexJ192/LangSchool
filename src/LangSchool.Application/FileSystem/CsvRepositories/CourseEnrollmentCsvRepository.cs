@@ -1,8 +1,8 @@
-using LangSchool.Application.Domain.CsvRepositoryInterfaces;
+using LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 using CourseEnrollment = LangSchool.Application.Domain.CourseEnrollment;
 using CourseEnrollmentStatus = LangSchool.Application.Domain.CourseEnrollmentStatus;
 
-namespace LangSchool.Application.Database.CsvRepositories;
+namespace LangSchool.Application.FileSystem.CsvRepositories;
 
 public class CourseEnrollmentCsvRepository:ICourseEnrollmentCsvRepository
 {

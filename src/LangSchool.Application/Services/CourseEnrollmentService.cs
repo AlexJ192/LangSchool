@@ -1,7 +1,7 @@
-using LangSchool.Application.Database.CsvRepositories;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Domain.CsvRepositoryInterfaces;
+using LangSchool.Application.FileSystem.CsvRepositories;
+using LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 using LangSchool.Application.Services.ServiceInterfaces;
 using CourseEnrollment = LangSchool.Application.Domain.CourseEnrollment;
 

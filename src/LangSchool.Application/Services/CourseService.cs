@@ -1,6 +1,6 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Domain.CsvRepositoryInterfaces;
+using LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.Mappers;
 using LangSchool.Application.Services.ServiceInterfaces;
