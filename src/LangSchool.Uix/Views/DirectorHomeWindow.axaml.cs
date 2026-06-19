@@ -161,7 +161,7 @@ public partial class DirectorHomeWindow : HomeWindow
             var pdfBuilder = new SystemActivityPdfBuilder();
             var pdfBytes = pdfBuilder.Build(reportData);
             string directorEmail = "director@langschool.com";
-            var emailService = new EmailService();
+            var emailService = Injector.CreateInstance<EmailService>();
             string fileName = $"Izvestaj_AktivnostiSistema_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             await emailService.SendReportEmail(directorEmail, pdfBytes, fileName, "aktivnosti sistema");
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);

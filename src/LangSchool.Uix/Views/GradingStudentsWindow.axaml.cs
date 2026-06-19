@@ -24,10 +24,10 @@ public partial class GradingStudentsWindow : Window
     public GradingStudentsWindow(CourseViewModel course, long teacherId, ICourseService courseService, StudentService? studentService = null, ICourseQueryService? courseQueryService = null, ICourseEnrollmentService? enrollmentService = null)
     {
         _course = course;
-        _enrollmentService = new CourseEnrollmentService();
-        _studentService = studentService ?? new StudentService();
+        _enrollmentService = Injector.CreateInstance<ICourseEnrollmentService>();
+        _studentService = studentService ?? Injector.CreateInstance<StudentService>();
         _courseService = courseService;
-        _courseClosureService = new CourseClosureService(new CourseCsvRepository());
+        _courseClosureService=Injector.CreateInstance<ICourseClosureService>();
         _courseQueryService = courseQueryService;
         InitializeComponent();
     }

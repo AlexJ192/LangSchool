@@ -27,7 +27,7 @@ public class CourseOverviewViewModel:CourseBaseViewModel {
     public CourseOverviewViewModel(ICourseService courseService, ITeacherService teacherService, StudentService studentService, ICourseEnrollmentService enrollmentService, EmailService emailService, long userId, bool isStudent = false, bool isDirector = false,ICourseQueryService? courseQueryService=null) : base(courseService, teacherService, studentService, enrollmentService, emailService, userId) {
         _isStudent = isStudent;
         _isDirector = isDirector;
-        _courseQueryService = courseQueryService ??  new CourseQueryService();
+        _courseQueryService = courseQueryService ??  Injector.CreateInstance<ICourseQueryService>();
         Management = new CourseManagementViewModel(courseService, userId);
         Enrollment = new CourseEnrollmentViewModel(courseService, userId);
         Filters.PropertyChanged += (_, _) => LoadCourses();

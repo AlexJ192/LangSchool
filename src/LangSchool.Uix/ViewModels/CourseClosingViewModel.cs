@@ -17,10 +17,11 @@ public class CourseClosingViewModel : BaseViewModel
     
     public CourseClosingViewModel(long courseId,ICourseQueryService? queryService=null,ICourseClosureService? closureService=null)
     {
-        _queryService = queryService  ?? new CourseQueryService();
+        _queryService = queryService  ?? Injector.CreateInstance<ICourseQueryService>();
         Course = _queryService.GetExistingCourse(courseId);
         SelectedDate = DateTime.Today.AddDays(7);
-        _closureService=closureService ?? new CourseClosureService(new CourseCsvRepository());
+        _closureService=closureService ?? Injector.CreateInstance<ICourseClosureService>();
+       
     }
     public bool CanClose()
     {

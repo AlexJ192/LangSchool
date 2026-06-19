@@ -14,7 +14,7 @@ public class TeacherHomeWindowViewModel : BaseViewModel
 
     public TeacherHomeWindowViewModel(long teacherId)
     {
-        var examEnrollmentRepository = new ExamEnrollmentDbRepository();
+        var examEnrollmentRepository = Injector.CreateInstance<IExamEnrollmentRepository>();
         _examEnrollmentService = new ExamEnrollmentService(new CourseCsvRepository(), examEnrollmentRepository);
         _examSessionService = new ExamSessionService(new CourseCsvRepository());
         _studentService = new StudentService(examEnrollmentRepository: examEnrollmentRepository);

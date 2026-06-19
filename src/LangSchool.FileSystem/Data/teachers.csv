@@ -23,4 +23,3 @@ Id;Name;Surname;Gender;DateOfBirth;PhoneNumber;EmailAdress;Password;Language;Lan
 48;Zoran;Zorić;0;2001-04-12;+381-60-1234610;zoran2@example.com;zoran123;Italijanski, Španski;C1, C2;2025-04-15;False
 49;Dragana;Dragić;1;2002-10-26;+381-60-1234611;dragana2@example.com;dragana123;Nemački, Francuski;B2, C2;2025-04-18;False
 50;Ivan;Ilić;0;1999-06-15;+381-60-1234612;ivan2@example.com;ivan123;Japanski, Ruski;C1, B2;2025-04-20;False
-53;ALEKSA;PERIC;0;2005-12-15;+3815383949;perica@example.com;PERIC123;LATINSKI;A2;2026-06-19;True

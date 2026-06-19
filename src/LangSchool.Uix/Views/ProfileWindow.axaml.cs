@@ -24,7 +24,7 @@ public partial class ProfileWindow : Window
         _courseService = courseService;
         _teacherService = teacherService;
         _enrollmentRepository = enrollmentRepository;
-        var service= studentService ?? new StudentService();
+        var service= studentService ?? Injector.CreateInstance<StudentService>();
         _viewModel = new ProfileViewModel(service, studentId);
         DataContext = _viewModel;
         this.Opened += (_, _) => SetUpPage();

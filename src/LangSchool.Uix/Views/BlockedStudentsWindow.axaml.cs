@@ -16,7 +16,7 @@ public partial class BlockedStudentsWindow : Window
     {
         InitializeComponent();
 
-        _studentService = new StudentService(new StudentDbRepository());
+        _studentService = Injector.CreateInstance<StudentService>();
         _viewModel = new StudentViewModel(_studentService);
         DataContext = _viewModel;
         _viewModel.LoadBlockedStudents();

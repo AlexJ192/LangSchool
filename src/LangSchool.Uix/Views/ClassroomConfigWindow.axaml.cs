@@ -8,7 +8,6 @@ public partial class ClassroomConfigWindow : Window {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
-      
     }
     private void SaveClassroomCountButton_Click(object? sender, RoutedEventArgs e)
     {
