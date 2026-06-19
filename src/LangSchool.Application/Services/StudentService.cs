@@ -60,9 +60,10 @@ public class StudentService : UserService
         if (hasThreeOrMorePenaltyPoints) _studentRepository.BlockStudent(studentId);
         return _studentRepository.GetById(studentId);
     }
-    public void PenalizeStudent(long studentId)
+    public void PenalizeStudent(long studentId, long courseId)
     {
-        _studentRepository.IncrementPenaltyPoints(studentId);
-       _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
+        _studentRepository.IncrementPenaltyPoints(studentId); 
+        _studentRepository.HasThreeOrMorePenaltyPoints(studentId);
+        PenaltyPointsRepository.AddPenaltyPoint(studentId, courseId);
     }
 }

@@ -41,7 +41,7 @@ public class CourseDetailsViewModel : CourseBaseViewModel
         _emailService.SendDeclinedEnrollmentMessage(_teacherId, studentId, Course.Id, reason);
     }
     public void PenalizeStudent(long studentId, string reason) {
-        _studentService.PenalizeStudent(studentId);
+        _studentService.PenalizeStudent(studentId, Course.Id);
         _emailService.SendPenalizedMessage(_teacherId, studentId, Course.Id, reason);
         LoadStudents();
     }
