@@ -2,11 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-<<<<<<< HEAD
 using LangSchool.Application.FileSystem.CsvRepositories;
-=======
 using LangSchool.Application.Services.DTOs.Teacher;
->>>>>>> origin/main
 using LangSchool.Application.Services;
 using LangSchool.Uix.ViewModels;
 

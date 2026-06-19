@@ -1,9 +1,9 @@
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.FileSystem.CsvRepositories;
 using LangSchool.Application.Pdf;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
-using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 
@@ -184,7 +184,7 @@ public partial class DirectorHomeWindow : HomeWindow
             string directorEmail = "director@langschool.com";
             var emailService = new EmailService();
             string fileName = $"Izvestaj_PenalnihPoenaKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName);
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName, "penalnih poena");
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
             string filePath = Path.Combine(desktopPath, fileName);
             await File.WriteAllBytesAsync(filePath, pdfBytes);
