@@ -34,11 +34,12 @@ public class Injector
         { typeof(EmailService), new EmailService() },
         { typeof(ICourseQueryService), new CourseQueryService() },
         { typeof(ICourseService), new CourseService(new CourseCsvRepository()) },
+        
         { typeof(ICourseEnrollmentService), new CourseEnrollmentService() },
         { typeof(CourseEnrollmentService), new CourseEnrollmentService() },
         { typeof(ICourseClosureService), new CourseClosureService(new CourseCsvRepository()) },
         { typeof(ITeacherService), new TeacherService(new TeacherDbRepository(),new TeacherCsvRepository(),new CourseCsvRepository(),new UndoRedoActionCsvRepository()) },
-        {typeof(TeacherService), new TeacherService(new TeacherDbRepository(),new TeacherCsvRepository(),new CourseCsvRepository(),new UndoRedoActionCsvRepository()) },
+        { typeof(TeacherService), new TeacherService(new TeacherDbRepository(),new TeacherCsvRepository(),new CourseCsvRepository(),new UndoRedoActionCsvRepository()) },
         { typeof(StudentService), new StudentService() },
         { typeof(ExamSessionService), new ExamSessionService(new CourseCsvRepository()) },
         { typeof(ExamEnrollmentService), new ExamEnrollmentService(new CourseCsvRepository()) },
@@ -47,7 +48,9 @@ public class Injector
         { typeof(CourseRecommendationService), new CourseRecommendationService(new CourseDbRepository()) },
         { typeof(TopStudentsNotificationService), new TopStudentsNotificationService(new StudentPerformanceRepository(), new CourseDbRepository()) },
         { typeof(WithdrawalService), new WithdrawalService(new WithdrawalDbRepository(), new CourseDbRepository(), new StudentDbRepository(), new CourseEnrollmentQueryRepository()) },
-        { typeof(CourseQualityReportDataService), new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository()) }
+        { typeof(CourseQualityReportDataService), new CourseQualityReportDataService(new CourseDbRepository(), new StudentPerformanceRepository(), new TeacherRatingDbRepository(), new WithdrawalDbRepository()) },
+        { typeof(CourseService), new CourseService(new CourseCsvRepository()) },
+        { typeof(ClassroomConfigService), new ClassroomConfigService(new CourseCsvRepository()) },
     };
 
     public static T CreateInstance<T>()
