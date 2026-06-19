@@ -27,7 +27,7 @@ INSERT INTO students (id, education_level, penalty_points, is_blocked) VALUES
     (12, 2, 0, FALSE),
     (13, 3, 0, FALSE),
     (14, 1, 0, FALSE),
-    (15, 4, 1, FALSE);
+    (15, 4, 0, FALSE);
 
 -- Seed data for teachers table (role = 1)
 INSERT INTO teachers (id, language, language_level, date_added) VALUES
@@ -144,3 +144,10 @@ INSERT INTO course_enrollments(student_id, course_id, status) VALUES
 UPDATE course_enrollments
 SET status = 1
 WHERE course_id IN (1, 2);
+
+
+INSERT INTO penalty_points (course_id, student_id) VALUES
+(3, 1),
+(4, 1),
+(2, 5),
+(2, 6);

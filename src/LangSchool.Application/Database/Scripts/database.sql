@@ -127,3 +127,52 @@ CREATE TABLE IF NOT EXISTS teacher_ratings (
 CREATE INDEX IF NOT EXISTS idx_teacher_ratings_teacher ON teacher_ratings(teacher_id);
 CREATE INDEX IF NOT EXISTS idx_teacher_ratings_course ON teacher_ratings(course_id);
 CREATE INDEX IF NOT EXISTS idx_teacher_ratings_student ON teacher_ratings(student_id);
+
+CREATE TABLE IF NOT EXISTS penalty_points (
+    course_id BIGINT NOT NULL REFERENCES courses(id),
+    student_id BIGINT NOT NULL REFERENCES students(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_penalty_points_student ON penalty_points(course_id);
+CREATE INDEX IF NOT EXISTS idx_penalty_points_course ON penalty_points(student_id);
+
+CREATE OR REPLACE VIEW penalty_points_data AS
+WITH avg_grades(course_id, average) AS (
+	SELECT c.id, COALESCE(ROUND(AVG(ce.grade)::NUMERIC, 2), 0) AS average
+	FROM courses c
+	LEFT JOIN course_enrollments ce
+		ON ce.course_id = c.id
+    	AND ce.grade IS NOT NULL
+	GROUP BY c.id
+)
+SELECT
+    c.id AS course_id,
+    c.language,
+    c.language_level,
+    COUNT(pp.course_id) AS total_penalty_points,
+    a.average
+FROM courses c
+         LEFT JOIN penalty_points pp
+                   ON pp.course_id = c.id
+                       AND c.start_date >= CURRENT_DATE - INTERVAL '1 year'
+    LEFT JOIN avg_grades a
+ON c.id = a.course_id
+GROUP BY
+    c.id,
+    c.language,
+    c.language_level,
+    a.average
+ORDER BY total_penalty_points DESC;
+
+CREATE OR REPLACE VIEW grouped_penalty_points AS
+SELECT
+    s.penalty_points,
+    ROUND(AVG(ce.grade)::numeric, 2) AS average_grade,
+    COUNT(DISTINCT s.id) AS student_count,
+    COUNT(ce.grade) AS graded_enrollments
+FROM students s
+         JOIN course_enrollments ce
+              ON ce.student_id = s.id
+                  AND ce.grade IS NOT NULL
+GROUP BY s.penalty_points
+ORDER BY s.penalty_points;
