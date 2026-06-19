@@ -268,9 +268,26 @@ INSERT INTO teacher_ratings(student_id,course_id,teacher_id,rating,created_at) V
 (12, 24, 50, 10, '2026-02-10 12:00:00'),
 (18, 24, 50, 7, '2026-02-10 12:00:00');
 
-
-INSERT INTO penalty_points (course_id, student_id) VALUES
-(3, 1),
-(4, 1),
-(2, 5),
-(2, 6);
+INSERT INTO penalty_points_data (student_id, course_id) VALUES
+                                                                            (3, 3),
+                                                                            (3, 4),
+                                                                            (3, 6),
+                                                                            (1, 3),
+                                                                            (1, 4),
+                                                                            (1, 10),
+                                                                            (1, 1),
+                                                                            (5, 9),
+                                                                            (9, 31),
+                                                                            (15, 31),
+                                                                            (12, 31),
+                                                                            (9, 26),
+                                                                            (15, 26),
+                                                                            (12, 24),
+                                                                            (18, 24),
+                                                                            (17, 11),
+                                                                            (3, 23),
+                                                                            (5, 23),
+                                                                            (5, 25),
+                                                                            (6, 25),
+                                                                            (9, 30),
+                                                                            (1, 26);
