@@ -114,4 +114,20 @@ public class CourseEnrollmentQueryRepository : BaseRepository,ICourseEnrollmentQ
         foreach (long id in courseIds) { courses.Add(courseRepository.GetById(id)); }
         return courses;
     }
+
+    public List<CourseEnrollment> GetAllEnrollments()
+    {
+        List<CourseEnrollment> enrollments = new();
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT student_id, course_id, status, COALESCE(grade, 0) AS grade " +
+                              "FROM course_enrollments ce;";
+        using IDataReader reader = command.ExecuteReader();
+        while (reader.Read()) { enrollments.Add(new CourseEnrollment(
+            Convert.ToInt64(reader["student_id"]),
+            Convert.ToInt64(reader["course_id"]),
+            (CourseEnrollmentStatus) Convert.ToInt32(reader["status"]),
+            Convert.ToInt32(reader["grade"]))); }
+        return enrollments;
+    }
 }

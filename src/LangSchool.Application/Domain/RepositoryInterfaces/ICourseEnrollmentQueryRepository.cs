@@ -14,4 +14,5 @@ public interface ICourseEnrollmentQueryRepository
     List<Course> GetCoursesWithActiveEnrollments(long studentId);
     List<Course> GetCompletedCourseEnrollments(long studentId);
     bool HasActiveCourseEnrollment(long studentId);
+    public List<CourseEnrollment> GetAllEnrollments();
 }

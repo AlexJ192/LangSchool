@@ -40,19 +40,19 @@
                        Foreground="Red"/>
             <StackPanel Grid.Row="6" Spacing="8">
                 <Border Background="#DDE3E9" Padding="10" CornerRadius="6">
-                    <Grid ColumnDefinitions="*,*,2*,2*,*,*,3*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="2*,2*,2*,*,*,3*" ColumnSpacing="12">
                         <TextBlock Grid.Column="0" Text="Ime" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="1" Text="Prezime" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="2" Text="Datum rodjenja" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="3" Text="Email" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="4" Text="Penalni poeni" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="5" Text="Status" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="6" Text="Kursevi" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Text="Datum rodjenja" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="2" Text="Email" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="3" Text="Penalni poeni" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="4" Text="Status" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="5" Text="Kursevi" FontWeight="SemiBold"/>
                     </Grid>
                 </Border>
                 <DataGrid x:Name="StudentsDataGrid"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
+                          ItemsSource="{Binding Students}"
                           SelectionMode="Single"
                           SelectionChanged="HandleStudentSelection"
                           GridLinesVisibility="Horizontal"
@@ -62,11 +62,10 @@
                           RowBackground="White"
                           HorizontalScrollBarVisibility="Disabled">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding NameDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding SurnameDisplay}" Width="*"/>
-                        <DataGridTextColumn Binding="{Binding DateOfBirthDisplay}" Width="2*"/>
-                        <DataGridTextColumn Binding="{Binding EmailAddressDisplay}" Width="2*"/>
-                        <DataGridTextColumn Binding="{Binding PenaltyPointsDisplay}" Width="*"/>
+                        <DataGridTextColumn Binding="{Binding StudentName}" Width="2*"/>
+                        <DataGridTextColumn Binding="{Binding DateOfBirth}" Width="2*"/>
+                        <DataGridTextColumn Binding="{Binding StudentEmail}" Width="2*"/>
+                        <DataGridTextColumn Binding="{Binding PenaltyPoints}" Width="*"/>
                         <DataGridTextColumn Binding="{Binding StatusDisplay}" Width="*"/>
                         <DataGridTemplateColumn Width="3*">
 
@@ -80,7 +79,7 @@
                             <StackPanel Orientation="Horizontal"
                                         Spacing="6">
                                 <TextBlock
-                                    Text="{Binding StudentsCoursesDisplay}"
+                                    Text="{Binding StudentsCourses}"
                                     VerticalAlignment="Center"/>
                                 <TextBlock
                                     Text="▼"

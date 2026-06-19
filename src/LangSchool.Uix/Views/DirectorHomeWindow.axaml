@@ -138,6 +138,12 @@
                         Background="#06402B"
                         Foreground="White"
                         CornerRadius="6"/>
+                <Button Content="Izveštaj o penalnim poenima"
+                        Click="GeneratePenaltyPointsReportButton_Click"
+                        Padding="15,8"
+                        Background="#06402B"
+                        Foreground="White"
+                        CornerRadius="6"/>
             </StackPanel>
         </Grid>
     </Grid>
