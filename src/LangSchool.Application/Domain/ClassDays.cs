@@ -40,6 +40,31 @@ public static class ClassDaysExtensions
         if (days.HasFlag(ClassDays.Sunday)) dayNames.Add("Nedelja");
         return dayNames.Count == 0 ? "-" : string.Join(", ", dayNames);
     }
+
+    public static ClassDays DisplayStringToClassDays(string displayString)
+    {
+        if (string.IsNullOrWhiteSpace(displayString) || displayString == "-")
+            return ClassDays.None;
+
+        ClassDays result = ClassDays.None;
+
+        foreach (var day in displayString.Split(',', StringSplitOptions.TrimEntries))
+        {
+            result |= day switch
+            {
+                "Ponedeljak" => ClassDays.Monday,
+                "Utorak" => ClassDays.Tuesday,
+                "Sreda" => ClassDays.Wednesday,
+                "Četvrtak" => ClassDays.Thursday,
+                "Petak" => ClassDays.Friday,
+                "Subota" => ClassDays.Saturday,
+                "Nedelja" => ClassDays.Sunday,
+                _ => throw new ArgumentException($"Unknown day: {day}")
+            };
+        }
+
+        return result;
+    }
     public static bool Contains(this ClassDays days, ClassDays day)=>(days & day) != 0;
     public static int CountDays(this ClassDays days)
     {

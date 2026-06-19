@@ -28,11 +28,19 @@ public class CourseEnrollmentViewModel  : BaseViewModel
         StudentEmail = student.EmailAddress;
         Status = enrollment.Status;
         Grade = enrollment.Grade;
+        DateOfBirth = student.DateOfBirth.ToString(DateFormat);
+        PenaltyPoints = student.PenaltyPoints;
+        StudentsCourses = 
+            ((new CourseEnrollmentService()).GetStudentsCourses(StudentId))
+            .Select(c => c.Language + " " + c.LanguageLevel.ToString()).ToList();
     }
     public long StudentId { get; }
     public string StudentName { get; }
     public string StudentEmail { get; }
     public CourseEnrollmentStatus Status { get; }
+    public string DateOfBirth { get; }
+    public int PenaltyPoints { get; }
+    public List<string> StudentsCourses { get; }
     public string StatusDisplay => Status switch
     {
         CourseEnrollmentStatus.Pending => "Na čekanju",

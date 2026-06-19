@@ -4,5 +4,5 @@ namespace LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 
 public interface IUndoRedoActionCsvRepository
 {
-    void InsertAction(UndoRedoAction action);
+    public void InsertAction(UndoRedoAction action);
 }
