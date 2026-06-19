@@ -1,7 +1,7 @@
 using LangSchool.Application.Domain;
-using LangSchool.Application.Domain.RepositoryInterfaces;
+using LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 
-namespace LangSchool.FileSystem.Repositories;
+namespace LangSchool.Application.FileSystem.CsvRepositories;
 
 public class CourseCsvRepository : ICourseCsvRepository
 {

@@ -1,9 +1,9 @@
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.FileSystem.CsvRepositories;
 using LangSchool.Application.Pdf;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
-using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 
@@ -164,6 +164,27 @@ public partial class DirectorHomeWindow : HomeWindow
             var emailService = new EmailService();
             string fileName = $"Izvestaj_AktivnostiSistema_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             await emailService.SendReportEmail(directorEmail, pdfBytes, fileName, "aktivnosti sistema");
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string filePath = Path.Combine(desktopPath, fileName);
+            await File.WriteAllBytesAsync(filePath, pdfBytes);
+            PopupWindow.ShowMessage(this, "Uspešno generisan izveštaj", $"Izveštaj je sačuvan na desktop: {fileName} i poslat je na Vas mejl: 'director@example.com'");
+        }catch (Exception ex) {
+            ErrorDialog.ShowError(this, $"Greška pri generisanju izveštaja: {ex.Message}");
+        } 
+    }
+
+    private async void GeneratePenaltyPointsReportButton_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var penaltyPointsService = new PenaltyPointsReportService();
+            var reportData = penaltyPointsService.GetPenaltyPointsReportData();
+            var pdfBuilder = new PenaltyPointsPdfBuilder();
+            var pdfBytes = pdfBuilder.Build(reportData);
+            string directorEmail = "director@langschool.com";
+            var emailService = new EmailService();
+            string fileName = $"Izvestaj_PenalnihPoenaKurseva_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await emailService.SendReportEmail(directorEmail, pdfBytes, fileName, "penalnih poena");
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
             string filePath = Path.Combine(desktopPath, fileName);
             await File.WriteAllBytesAsync(filePath, pdfBytes);

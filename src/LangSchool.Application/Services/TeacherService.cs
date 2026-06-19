@@ -1,6 +1,7 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Domain.RepositoryInterfaces;
+using LangSchool.Application.FileSystem.CsvRepositories;
+using LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.DTOs.Teacher;
@@ -22,7 +23,7 @@ public class TeacherService : UserService, ITeacherService
     private readonly ICourseQueryService _courseQueryService;
     private readonly CourseValidator _validator;
     private readonly TeacherValidator _teacherValidator;
-    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseCsvRepository courseCsvRepository, IUndoRedoActionCsvRepository undoRedoActionCsvRepository, ICourseQueryService? courseQueryService=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
+    public TeacherService(ITeacherRepository teacherRepository, ITeacherCsvRepository teacherCsvRepository, ICourseCsvRepository courseCsvRepository, UndoRedoActionCsvRepository undoRedoActionCsvRepository, ICourseQueryService? courseQueryService=null, CourseValidator? courseValidator=null,TeacherValidator? teacherValidator=null, ICourseRepository? courseRepository=null, IExamSessionDbRepository? examSessionRepository=null) {
         _teacherRepository = teacherRepository;
         _teacherCsvRepository = teacherCsvRepository;
         _undoRedoActionCsvRepository = undoRedoActionCsvRepository;
