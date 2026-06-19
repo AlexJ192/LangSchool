@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 namespace LangSchool.Uix.Views;
 public partial class CourseOverviewWindow : Window {
@@ -115,6 +116,9 @@ public partial class CourseOverviewWindow : Window {
         var bestTeacher = _viewModel.GetTeacherService().GetTeachersByLanguageAndLevel(course.Language, course.LanguageLevel, course.ClassDays,course.StartDate, course.DurationInWeeks).FirstOrDefault();
         if (bestTeacher != null) {
             _viewModel.GetTeacherService().ReplaceTeacher(course.Id, bestTeacher.Id);
+            var undoRedoActionCsvRepository = new UndoRedoActionCsvRepository();
+            var action = new UndoRedoAction("AssignTeacherToCourse", "Course", course.Id, 0, bestTeacher.Id, false, DateTime.Now);
+            undoRedoActionCsvRepository.InsertAction(action);
             await LoadCourses();
             UserViewModel.ShowStatusMessage(StatusMessage, $"Predavač {bestTeacher.Name} {bestTeacher.Surname} je uspešno dodeljen kursu.", isError: false);
         }else { UserViewModel.ShowStatusMessage(StatusMessage, "Nije pronađen odgovarajući predavač za ovaj kurs.", isError: true); } }

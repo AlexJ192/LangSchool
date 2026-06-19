@@ -175,15 +175,73 @@ public class ExamEnrollmentDbRepository : BaseRepository, IExamEnrollmentReposit
         using IDbCommand command = connection.CreateCommand();
         command.CommandText = @"UPDATE exam_enrollments SET status = @status, reading_exam_points = @readingExamPoints, writing_exam_points = @writingExamPoints, listening_exam_points = @listeningExamPoints, oral_exam_points = @oralExamPoints WHERE student_id = @studentId AND exam_id = @examId";
         AddParameter(command, "@status", (int)enrollment.Status);
-        AddParameter(command, "@readingExamPoints", enrollment.ReadingExamPoints);
-        AddParameter(command, "@writingExamPoints", enrollment.WritingExamPoints);
-        AddParameter(command, "@listeningExamPoints", enrollment.ListeningExamPoints);
-        AddParameter(command, "@oralExamPoints", enrollment.OralExamPoints);
         AddParameter(command, "@studentId", enrollment.StudentId);
         AddParameter(command, "@examId", enrollment.ExamId);
+
+        object reading = enrollment.Grade != null ? enrollment.Grade.ReadingExamPoints : DBNull.Value;
+        object writing = enrollment.Grade != null ? enrollment.Grade.WritingExamPoints : DBNull.Value;
+        object listening = enrollment.Grade != null ? enrollment.Grade.ListeningExamPoints : DBNull.Value;
+        object oral = enrollment.Grade != null ? enrollment.Grade.OralExamPoints : DBNull.Value;
+
+        AddParameter(command, "@readingExamPoints", reading);
+        AddParameter(command, "@writingExamPoints", writing);
+        AddParameter(command, "@listeningExamPoints", listening);
+        AddParameter(command, "@oralExamPoints", oral);
+
         command.ExecuteNonQuery();
     }
-    private static ExamEnrollment MapExamEnrollment(IDataRecord reader) {
-        return new ExamEnrollment(studentId: Convert.ToInt64(reader["student_id"]),examId: Convert.ToInt64(reader["exam_id"]),status: (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]),readingExamPoints: reader["reading_exam_points"] is DBNull ? null : Convert.ToInt32(reader["reading_exam_points"]),writingExamPoints: reader["writing_exam_points"] is DBNull ? null : Convert.ToInt32(reader["writing_exam_points"]),listeningExamPoints: reader["listening_exam_points"] is DBNull ? null : Convert.ToInt32(reader["listening_exam_points"]),oralExamPoints: reader["oral_exam_points"] is DBNull ? null : Convert.ToInt32(reader["oral_exam_points"]));
+
+    public List<ExamEnrollment> GetExamEnrollmentsForExams(List<long> examIds)
+    {
+        if (examIds == null || examIds.Count == 0)
+        {
+            return new List<ExamEnrollment>();
+        }
+
+        using IDbConnection connection = CreateConnection();
+        using IDbCommand command = connection.CreateCommand();
+        string examIdsParam = string.Join(",", examIds);
+        command.CommandText = $@"SELECT ee.student_id, ee.exam_id, ee.status,
+                                       ee.reading_exam_points, ee.writing_exam_points,
+                                       ee.listening_exam_points, ee.oral_exam_points
+                                FROM exam_enrollments ee
+                                INNER JOIN users u ON u.id = ee.student_id
+                                WHERE ee.exam_id IN ({examIdsParam})
+                                  AND u.is_deleted = false";
+
+        using IDataReader reader = command.ExecuteReader();
+        List<ExamEnrollment> enrollments = new();
+        while (reader.Read())
+        {
+            enrollments.Add(MapExamEnrollment(reader));
+        }
+
+        return enrollments;
+    }
+
+    private static ExamEnrollment MapExamEnrollment(IDataRecord reader)
+    {
+        long studentId = Convert.ToInt64(reader["student_id"]);
+        long examId = Convert.ToInt64(reader["exam_id"]);
+        var status = (ExamEnrollmentStatus)Convert.ToInt32(reader["status"]);
+
+        ExamEnrollmentGrade? grade = null;
+        if (reader["reading_exam_points"] is not DBNull)
+        {
+            grade = new ExamEnrollmentGrade(
+                            studentId: studentId,
+                            readingExamPoints: Convert.ToInt32(reader["reading_exam_points"]),
+                            writingExamPoints: Convert.ToInt32(reader["writing_exam_points"]),
+                            listeningExamPoints: Convert.ToInt32(reader["listening_exam_points"]),
+                            oralExamPoints: Convert.ToInt32(reader["oral_exam_points"])
+                        );
+        }
+
+        return new ExamEnrollment(
+            studentId: studentId,
+            examId: examId,
+            status: status,
+            grade: grade
+        );
     }
 }

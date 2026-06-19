@@ -12,4 +12,5 @@ public interface IExamSessionDbRepository
     int Delete(long id);
     bool HasOverlappingSessions(DateTime start, DateTime end, long? excludeSessionId = null);
     int GetEnrollmentCount(long examId);
+    void UndoTeacher(long examId);
 }

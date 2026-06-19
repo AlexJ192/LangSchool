@@ -5,6 +5,7 @@ using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
 using LangSchool.Uix.ViewModels;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Uix.Views;
 
@@ -24,13 +25,14 @@ public partial class LogInForm : Window
     {
         InitializeComponent();
         _enrollmentRepository = Injector.CreateInstance<ICourseEnrollmentRepository>();
-        _courseService = Injector.CreateInstance<ICourseService>();
-        _teacherService = Injector.CreateInstance<ITeacherService>();
-        _studentService = Injector.CreateInstance<StudentService>();             
+        _studentService = Injector.CreateInstance<StudentService>();      
+        
         _enrollmentService = Injector.CreateInstance<CourseEnrollmentService>();       
         _emailService = Injector.CreateInstance<EmailService>(); 
         _viewModel = new LoginViewModel(new UserDbRepository());
-        _classroomConfigService = Injector.CreateInstance<IClassroomConfigService>();
+        _courseService = new CourseService(new CourseCsvRepository());
+        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
+        _classroomConfigService = new ClassroomConfigService(new CourseCsvRepository());
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });

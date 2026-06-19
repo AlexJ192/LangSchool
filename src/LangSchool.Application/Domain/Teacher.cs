@@ -5,14 +5,14 @@ public class Teacher : User
     public string Language { get; private set; }
     public string LanguageLevel { get; private set; }
     public DateTime DateAdded { get; private set; }
-    public Teacher(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, string language, string languageLevel, DateTime dateAdded) : base(name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Teacher)
+    public Teacher(string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, string language, string languageLevel, DateTime dateAdded, bool isDeleted=false) : base(name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Teacher, isDeleted)
     {
         Language = language;
         LanguageLevel = languageLevel;
         DateAdded = dateAdded;
     }
 
-    public Teacher(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, string language, string languageLevel, DateTime dateAdded) : base(id, name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Teacher)
+    public Teacher(long id, string name, string surname, Gender gender, DateTime dateOfBirth, string phoneNumber, string emailAddress, string password, string language, string languageLevel, DateTime dateAdded, bool isDeleted = false) : base(id, name, surname, gender, dateOfBirth, phoneNumber, emailAddress, password, Role.Teacher, isDeleted)
     {
         Language = language;
         LanguageLevel = languageLevel;
@@ -50,5 +50,11 @@ public class Teacher : User
         int teacherIndex = Array.IndexOf(levels, teacherLevel);
         int requiredIndex = Array.IndexOf(levels, requiredLevel);
         return teacherIndex >= requiredIndex;
+    }
+    public void SetId(long id)
+    {
+        if (Id != 0) throw new InvalidOperationException("Teacher already has an id");
+        if (id <= 0) throw new ArgumentException("Id must be positive");
+        Id = id;
     }
 }

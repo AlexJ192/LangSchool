@@ -4,8 +4,6 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Services;
 using LangSchool.Uix.Views;
 
-using LangSchool.Application.Pdf;
-using LangSchool.Application.Services.DTOs.Pdf;
 using QuestPDF.Infrastructure;
 
 namespace LangSchool.Uix;

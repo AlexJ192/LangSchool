@@ -1,6 +1,7 @@
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Uix.ViewModels;
 
@@ -14,8 +15,8 @@ public class TeacherHomeWindowViewModel : BaseViewModel
     public TeacherHomeWindowViewModel(long teacherId)
     {
         var examEnrollmentRepository = Injector.CreateInstance<IExamEnrollmentRepository>();
-        _examEnrollmentService = new ExamEnrollmentService(examEnrollmentRepository);
-        _examSessionService = Injector.CreateInstance<ExamSessionService>();
+        _examEnrollmentService = new ExamEnrollmentService(new CourseCsvRepository(), examEnrollmentRepository);
+        _examSessionService = new ExamSessionService(new CourseCsvRepository());
         _studentService = new StudentService(examEnrollmentRepository: examEnrollmentRepository);
 
         EnrollmentDashboard = new ExamEnrollmentDashboardViewModel(_examEnrollmentService, _studentService, teacherId);

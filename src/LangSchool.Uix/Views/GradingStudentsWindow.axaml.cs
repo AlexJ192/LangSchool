@@ -6,6 +6,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 
 namespace LangSchool.Uix.Views;
@@ -26,7 +27,7 @@ public partial class GradingStudentsWindow : Window
         _enrollmentService = Injector.CreateInstance<ICourseEnrollmentService>();
         _studentService = studentService ?? Injector.CreateInstance<StudentService>();
         _courseService = courseService;
-        _courseClosureService = Injector.CreateInstance<ICourseClosureService>();
+        _courseClosureService = new CourseClosureService(new CourseCsvRepository());
         _courseQueryService = courseQueryService;
         InitializeComponent();
     }

@@ -1,6 +1,7 @@
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.FileSystem.Repositories;
 
 namespace LangSchool.Uix.ViewModels;
 
@@ -26,7 +27,8 @@ public class CourseBaseViewModel : BaseViewModel
         _userId = userId;
         _queryService = queryService ?? Injector.CreateInstance<ICourseQueryService>();
         _courseEnrollmentService = courseEnrollmentService ?? Injector.CreateInstance<ICourseEnrollmentService>(); 
-        _courseClosureService = courseClosureService ?? Injector.CreateInstance<ICourseClosureService>();
+        //_courseClosureService = courseClosureService ?? Injector.CreateInstance<ICourseClosureService>();
+        _courseClosureService = courseClosureService ?? new CourseClosureService(new CourseCsvRepository());
     }
     public ICourseService GetCourseService() => _courseService;
     public ITeacherService GetTeacherService() => _teacherService;

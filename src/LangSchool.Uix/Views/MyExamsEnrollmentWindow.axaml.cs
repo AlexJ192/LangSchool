@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels; 
 
 namespace LangSchool.Uix.Views;
@@ -15,7 +16,7 @@ public partial class MyExamsEnrollmentWindow : Window
     public MyExamsEnrollmentWindow(long studentId)
     {
         InitializeComponent();
-        var examEnrollmentService = Injector.CreateInstance<ExamEnrollmentService>();
+        var examEnrollmentService = new ExamEnrollmentService(new CourseCsvRepository());
         _viewModel = new MyExamsEnrollmentViewModel(studentId, examEnrollmentService);
         DataContext = _viewModel;
         ExamsGrid.SelectionChanged += ExamsGrid_SelectionChanged;

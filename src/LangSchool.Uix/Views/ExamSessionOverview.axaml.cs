@@ -1,164 +1,37 @@
-using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
-using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.ExamSession;
+using LangSchool.Uix.ViewModels;
+using System;
 
 namespace LangSchool.Uix.Views;
 
 public partial class ExamSessionOverview : Window
 {
-    private readonly bool _isStudent;
-    private readonly ExamSessionDbRepository _sessionRepository = new();
-    private readonly ExamSessionService _examSessionService = new();
-    private readonly long _teacherId;
-    private long? _editingSessionId;
+    private readonly ExamSessionOverviewViewModel _viewModel;
 
-    public ObservableCollection<ExamSessionViewModel> Sessions { get; } = [];
-
-    public ExamSessionOverview(long teacherId, bool isStudent = false)
+    public ExamSessionOverview(ExamSessionOverviewViewModel viewModel)
     {
-        _isStudent = isStudent;
-        _teacherId = teacherId;
         InitializeComponent();
-        DataContext = this;
-        LoadSessionsWraper();
+        _viewModel = viewModel;
+        DataContext = _viewModel;  
+
+     
+        _viewModel.LoadSessions();
     }
 
-    private void RefreshButton_Click(object? sender, RoutedEventArgs e) => LoadSessionsWraper();
-
-    private void CreateSessionButton_Click(object? sender, RoutedEventArgs e)
+   
+    private void RefreshButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (!TryParseForm(out var language, out var languageLevel, out var examDateTime, out var maxStudents))
-        {
-            return;
-        }
-
-        try
-        {
-            if (_editingSessionId.HasValue)
-            {
-                _examSessionService.Update(_editingSessionId.Value, _teacherId, language, languageLevel, examDateTime, maxStudents);
-                ShowMessage("Termin je uspešno ažuriran.", isError: false);
-            }
-            else
-            {
-                _examSessionService.Create(_teacherId, language, languageLevel, examDateTime, maxStudents);
-                ShowMessage("Termin je uspešno dodat.", isError: false);
-            }
-
-            LoadSessions();
-            ClearForm();
-        }
-        catch (Exception ex)
-        {
-            ShowMessage(ex.Message, isError: true);
-        }
-    }
-
-    private void EditSessionButton_Click(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not Control { DataContext: ExamSessionViewModel session })
-        {
-            return;
-        }
-
-        _editingSessionId = session.Id;
-        PopulateForm(session);
-        CreateOrSaveButton.Content = "Sačuvaj izmenu";
-    }
-
-    private async void CancelSessionButton_Click(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not Control { DataContext: ExamSessionViewModel session })
-        {
-            return;
-        }
-
-        if (!await ConfirmSessionCancellationAsync(session))
-        {
-            return;
-        }
-
-        CancelSession(session);
-    }
-
-    private void CancelSession(ExamSessionViewModel selectedSession)
-    {
-        try
-        {
-            _examSessionService.Cancel(selectedSession.Id);
-            ShowMessage("Termin je uspešno otkazan.", isError: false);
-            LoadSessions();
-            ClearForm();
-        }
-        catch (Exception ex)
-        {
-            ShowMessage(ex.Message, isError: true);
-        }
-    }
-
-    private async Task<bool> ConfirmSessionCancellationAsync(ExamSessionViewModel selectedSession)
-    {
-        if (TopLevel.GetTopLevel(this) is not Window owner)
-        {
-            ShowMessage("Nije moguće prikazati potvrdu otkazivanja termina.", isError: true);
-            return false;
-        }
-
-        bool isConfirmed = false;
-        var confirmationWindow = new Window
-        {
-            Title = "Potvrda otkazivanja",
-            Width = 420,
-            Height = 170,
-            CanResize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-
-        var confirmButton = new Button { Content = "Da, otkaži", MinWidth = 100 };
-        var closeButton = new Button { Content = "Ne", MinWidth = 100 };
-
-        confirmButton.Click += (_, _) =>
-        {
-            isConfirmed = true;
-            confirmationWindow.Close();
-        };
-        closeButton.Click += (_, _) => confirmationWindow.Close();
-
-        confirmationWindow.Content = new StackPanel
-        {
-            Spacing = 14,
-            Margin = new Thickness(16),
-            Children =
-            {
-                new TextBlock
-                {
-                    Text = $"Da li ste sigurni da želite da otkažete termin za {selectedSession.Language} ({selectedSession.ExamDateTime})?",
-                    TextWrapping = Avalonia.Media.TextWrapping.Wrap
-                },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    Spacing = 8,
-                    Children = { closeButton, confirmButton }
-                }
-            }
-        };
-
-        await confirmationWindow.ShowDialog(owner);
-        return isConfirmed;
+        _viewModel.LoadSessions();
     }
 
     private void SearchSessionButton_Click(object? sender, RoutedEventArgs e)
     {
-        string? languageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text)
-            ? null
-            : LanguageFilterBox.Text.Trim();
+        string? languageFilter = string.IsNullOrWhiteSpace(LanguageFilterBox.Text) ? null : LanguageFilterBox.Text.Trim();
 
         LanguageLevel? levelFilter = null;
         if (LevelFilterComboBox.SelectedItem is ComboBoxItem selectedLevelItem &&
@@ -170,13 +43,14 @@ public partial class ExamSessionOverview : Window
         DateOnly? startDateFilter = StartDateFromPicker.SelectedDate.HasValue
             ? DateOnly.FromDateTime(StartDateFromPicker.SelectedDate.Value.DateTime)
             : null;
+
         DateOnly? endDateFilter = StartDateToPicker.SelectedDate.HasValue
             ? DateOnly.FromDateTime(StartDateToPicker.SelectedDate.Value.DateTime)
             : null;
 
-        int? maxStudentsFilter = null;
-
-        LoadSessionsWraper(languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
+        _viewModel.SetFilters(languageFilter, levelFilter, startDateFilter, endDateFilter);
+        _viewModel.LoadSessions();
+        ClearMessage();
     }
 
     private void ResetSessionButton_Click(object? sender, RoutedEventArgs e)
@@ -185,13 +59,84 @@ public partial class ExamSessionOverview : Window
         LevelFilterComboBox.SelectedItem = null;
         StartDateFromPicker.SelectedDate = null;
         StartDateToPicker.SelectedDate = null;
-        LoadSessionsWraper();
+        _viewModel.ResetFilters();
+        ClearMessage();
+    }
+    
+    private async void CreateSessionButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!TryParseForm(out var language, out var languageLevel, out var examDateTime, out var maxStudents))
+            return;
+
+        var (success, message) = _viewModel.CreateSession(language, languageLevel, examDateTime, maxStudents);
+        ShowStatusMessage(message, success);
+
+        if (success)
+        {
+            ClearForm();
+        }
     }
 
+    private void EditSessionButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
+        PopulateForm(session);
+        CreateOrSaveButton.Content = "Sačuvaj izmenu";
+        _viewModel.SetEditingSessionId(session.Id);
+    }
+    
+    private async void CancelSessionButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
+        if (!await ConfirmSessionCancellationAsync(session)) return;
+
+        var (success, message) = _viewModel.CancelSession(session);
+        ShowStatusMessage(message, success);
+        if (success)
+        {
+            ClearForm();
+        }
+    }
+
+    private async void UndoTeacherButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
+        var (success, message) = _viewModel.UndoTeacher(session);
+        ShowStatusMessage(message, success);
+        if (success)
+        {
+            ClearForm();
+        }
+    }
+
+    private async void RedoTeacherButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ExamSessionViewModel session }) return;
+        if (session.TeacherId != 0)
+        {
+            ShowStatusMessage("Već postoji ispitivač za ispit!", false);
+            return;
+        }
+
+        var (success, message) = _viewModel.RedoTeacher(
+            session,
+            session.Language,
+            Enum.Parse<LanguageLevel>(session.LanguageLevel),
+            session.ExamDateTimeValue,
+            session.MaxStudents);
+
+        ShowStatusMessage(message, success);
+        if (success)
+        {
+            ClearForm();
+        }
+    }
+    
     private void PopulateForm(ExamSessionViewModel selectedSession)
     {
         LanguageTextBox.Text = selectedSession.Language;
         SetComboBoxText(LanguageLevelComboBox, selectedSession.LanguageLevel);
+
         if (DateTime.TryParse(selectedSession.ExamDateTime, out var examDateTime))
         {
             ExamDatePicker.SelectedDate = examDateTime;
@@ -200,115 +145,24 @@ public partial class ExamSessionOverview : Window
         MaxStudentsTextBox.Text = selectedSession.MaxStudents.ToString();
     }
 
-    private void LoadSessions(
-        string? languageFilter = null,
-        LanguageLevel? levelFilter = null,
-        DateOnly? startDateFilter = null,
-        DateOnly? endDateFilter = null,
-        int? maxStudentsFilter = null)
+    private void ClearForm()
     {
-        Sessions.Clear();
-        var allSessions = _sessionRepository.GetByTeacherId(_teacherId);
-        var filteredSessions = FilterSessions(allSessions, languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
-
-        foreach (var session in filteredSessions)
-        {
-            Sessions.Add(new ExamSessionViewModel(session,showActions:true));
-        }
-
+        _viewModel.ClearEditingSessionId();
+        LanguageTextBox.Text = "";
+        ExamDatePicker.SelectedDate = null;
+        ExamTimePicker.SelectedTime = null;
+        MaxStudentsTextBox.Text = "";
+        LanguageLevelComboBox.SelectedIndex = 0;
+        CreateOrSaveButton.Content = "Dodaj termin";
         ClearMessage();
     }
 
-    private void LoadAvailableSessions(
-        string? languageFilter = null,
-        LanguageLevel? levelFilter = null,
-        DateOnly? startDateFilter = null,
-        DateOnly? endDateFilter = null,
-        int? maxStudentsFilter = null)
-    {
-        Sessions.Clear();
-        var allSessions = _examSessionService.GetAvailableSessions();
-        var filteredSessions = FilterSessions(allSessions, languageFilter, levelFilter, startDateFilter, endDateFilter, maxStudentsFilter);
-
-        foreach (var session in filteredSessions)
-        {
-            Sessions.Add(new ExamSessionViewModel(session,showActions:false));
-        }
-        
-        ClearMessage();
-    }
-
-    private void LoadSessionsWraper(
-        string? languageFilter = null,
-        LanguageLevel? levelFilter = null,
-        DateOnly? startDateFilter = null,
-        DateOnly? endDateFilter = null,
-        int? maxStudentsFilter = null)
-    {
-        if (_isStudent)
-        {
-            LoadAvailableSessions(languageFilter, levelFilter,
-                startDateFilter, endDateFilter, maxStudentsFilter);
-            HideComponents();
-        }
-        else
-        {
-            LoadSessions(languageFilter, levelFilter, startDateFilter,
-                endDateFilter, maxStudentsFilter);
-        }
-    }
-
-    private static List<ExamSession> FilterSessions(
-        IEnumerable<ExamSession> sessions,
-        string? languageFilter,
-        LanguageLevel? levelFilter,
-        DateOnly? startDateFilter,
-        DateOnly? endDateFilter,
-        int? maxStudentsFilter)
-    {
-        IEnumerable<ExamSession> filtered = sessions;
-
-        if (!string.IsNullOrWhiteSpace(languageFilter))
-        {
-            filtered = filtered.Where(session =>
-                session.Language.Contains(languageFilter, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (levelFilter.HasValue)
-        {
-            filtered = filtered.Where(session => session.LanguageLevel == levelFilter.Value);
-        }
-
-        if (startDateFilter.HasValue)
-        {
-            filtered = filtered.Where(session =>
-                DateOnly.FromDateTime(session.ExamDateTime) >= startDateFilter.Value);
-        }
-
-        if (endDateFilter.HasValue)
-        {
-            filtered = filtered.Where(session =>
-                DateOnly.FromDateTime(session.ExamDateTime) <= endDateFilter.Value);
-        }
-
-        if (maxStudentsFilter.HasValue)
-        {
-            filtered = filtered.Where(session => session.MaxStudents == maxStudentsFilter.Value);
-        }
-
-        return filtered.ToList();
-    }
-
-    private bool TryParseForm(
-        out string language,
-        out LanguageLevel languageLevel,
-        out DateTime examDateTime,
-        out int maxStudents)
+    private bool TryParseForm(out string language, out LanguageLevel languageLevel, out DateTime examDateTime, out int maxStudents)
     {
         language = LanguageTextBox.Text?.Trim() ?? "";
         if (string.IsNullOrWhiteSpace(language))
         {
-            ShowMessage("Jezik je obavezan.", isError: true);
+            ShowStatusMessage("Jezik je obavezan.", false);
             languageLevel = default;
             examDateTime = default;
             maxStudents = default;
@@ -317,7 +171,7 @@ public partial class ExamSessionOverview : Window
 
         if (!TryGetLanguageLevel(out languageLevel))
         {
-            ShowMessage("Nivo jezika nije validan.", isError: true);
+            ShowStatusMessage("Nivo jezika nije validan.", false);
             examDateTime = default;
             maxStudents = default;
             return false;
@@ -325,7 +179,7 @@ public partial class ExamSessionOverview : Window
 
         if (ExamDatePicker.SelectedDate == null)
         {
-            ShowMessage("Datum ispita je obavezan.", isError: true);
+            ShowStatusMessage("Datum ispita je obavezan.", false);
             examDateTime = default;
             maxStudents = default;
             return false;
@@ -333,7 +187,7 @@ public partial class ExamSessionOverview : Window
 
         if (ExamTimePicker.SelectedTime == null)
         {
-            ShowMessage("Vreme ispita je obavezno.", isError: true);
+            ShowStatusMessage("Vreme ispita je obavezno.", false);
             examDateTime = default;
             maxStudents = default;
             return false;
@@ -345,16 +199,16 @@ public partial class ExamSessionOverview : Window
 
         if (!int.TryParse(MaxStudentsTextBox.Text?.Trim(), out maxStudents) || maxStudents <= 0)
         {
-            ShowMessage("Maksimalan broj učenika mora biti pozitivan broj.", isError: true);
+            ShowStatusMessage("Maksimalan broj učenika mora biti pozitivan broj.", false);
             return false;
         }
-        
+
         if (examDateTime <= DateTime.Now)
         {
-            ShowMessage("Datum i vreme ispita moraju biti u budućnosti.", isError: true);
+            ShowStatusMessage("Datum i vreme ispita moraju biti u budućnosti.", false);
             return false;
         }
-        
+
         return true;
     }
 
@@ -376,21 +230,58 @@ public partial class ExamSessionOverview : Window
         }
     }
 
-    private void ClearForm()
+    private async Task<bool> ConfirmSessionCancellationAsync(ExamSessionViewModel selectedSession)
     {
-        _editingSessionId = null;
-        LanguageTextBox.Text = "";
-        ExamDatePicker.SelectedDate = null;
-        ExamTimePicker.SelectedTime = null;
-        MaxStudentsTextBox.Text = "";
-        LanguageLevelComboBox.SelectedIndex = 0;
-        CreateOrSaveButton.Content = "Dodaj termin";
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            ShowStatusMessage("Nije moguće prikazati potvrdu otkazivanja termina.", false);
+            return false;
+        }
+
+        bool isConfirmed = false;
+        var confirmationWindow = new Window
+        {
+            Title = "Potvrda otkazivanja",
+            Width = 420,
+            Height = 170,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        var confirmButton = new Button { Content = "Da, otkaži", MinWidth = 100 };
+        var closeButton = new Button { Content = "Ne", MinWidth = 100 };
+
+        confirmButton.Click += (_, _) => { isConfirmed = true; confirmationWindow.Close(); };
+        closeButton.Click += (_, _) => confirmationWindow.Close();
+
+        confirmationWindow.Content = new StackPanel
+        {
+            Spacing = 14,
+            Margin = new Thickness(16),
+            Children = {
+                new TextBlock
+                {
+                    Text = $"Da li ste sigurni da želite da otkažete termin za {selectedSession.Language} ({selectedSession.ExamDateTime})?",
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                },
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children = { closeButton, confirmButton }
+                }
+            }
+        };
+
+        await confirmationWindow.ShowDialog(owner);
+        return isConfirmed;
     }
 
-    private void ShowMessage(string message, bool isError)
+    private void ShowStatusMessage(string message, bool isSuccess)
     {
         MessageTextBlock.Text = message;
-        MessageTextBlock.Foreground = isError ? Avalonia.Media.Brushes.Red : Avalonia.Media.Brushes.Green;
+        MessageTextBlock.Foreground = isSuccess ? Avalonia.Media.Brushes.Green : Avalonia.Media.Brushes.Red;
         MessageTextBlock.IsVisible = true;
     }
 
@@ -399,11 +290,18 @@ public partial class ExamSessionOverview : Window
         MessageTextBlock.Text = "";
         MessageTextBlock.IsVisible = false;
     }
-
+    
     private void HideComponents()
     {
-        ManagmentHeader.IsVisible = false;
-        ManagmentHeader.IsVisible = false;
-        ManagmentBlock.IsVisible = false;
+        if (_viewModel.IsStudentMode)
+        {
+            ManagmentHeader.IsVisible = false;
+            ManagmentBlock.IsVisible = false;
+        }
+        else
+        {
+            ManagmentHeader.IsVisible = true;
+            ManagmentBlock.IsVisible = true;
+        }
     }
 }

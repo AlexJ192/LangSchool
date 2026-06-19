@@ -94,7 +94,7 @@ public partial class ProfileWindow : Window
     }
     private async void ExamButton_Click(object? sender, RoutedEventArgs e)
     {
-        var examOverview = new ExamSessionOverview(_viewModel.StudentId, true);
+        var examOverview = new ExamSessionOverview(new ExamSessionOverviewViewModel(_viewModel.StudentId, true, false));
         await examOverview.ShowDialog(this);
     }
 }

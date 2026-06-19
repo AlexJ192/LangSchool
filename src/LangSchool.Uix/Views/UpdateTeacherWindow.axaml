@@ -6,13 +6,29 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#F0F0F0" Padding="10" Margin="0,0,0,5">
+            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center">
+                <TextBlock Text="Sortiraj po:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <Button x:Name="SortByNameBtn" Content="Imenu" Click="SortByName_Click" Padding="8,4"/>
+                <Button x:Name="SortBySurnameBtn" Content="Prezimenu" Click="SortBySurname_Click" Padding="8,4"/>
+                <Button x:Name="SortByGenderBtn" Content="Polu" Click="SortByGender_Click" Padding="8,4"/>
+                <Button x:Name="SortByDateOfBirthBtn" Content="Datumu rodjenja" Click="SortByDateOfBirth_Click" Padding="8,4"/>
+                <Button x:Name="SortByPhoneNumberBtn" Content="Broju telefona" Click="SortByPhoneNumber_Click" Padding="8,4"/>
+                <Button x:Name="SortByEmailBtn" Content="Email" Click="SortByEmail_Click" Padding="8,4"/>
+                <Button x:Name="SortByLanguageBtn" Content="Jeziku" Click="SortByLanguage_Click" Padding="8,4"/>
+                <Button x:Name="SortByLevelBtn" Content="Nivou" Click="SortByLevel_Click" Padding="8,4"/>
+            </StackPanel>
+        </Border>
         
         <DataGrid x:Name="TeachersGrid"
                   Grid.Row="1"
+                  MaxHeight="400"
                   AutoGenerateColumns="False"
                   HorizontalAlignment="Stretch"
                   VerticalAlignment="Stretch">
@@ -30,8 +46,17 @@
             </DataGrid.Columns>
         </DataGrid>
         
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="10">
+            <Button x:Name="FirstPageBtn" Content="&#171;" Click="FirstPage_Click" Width="40"/>
+            <Button x:Name="PreviousPageBtn" Content="&#8249;" Click="PreviousPage_Click" Width="40"/>
+            <TextBlock x:Name="PageInfoTextBlock" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center"/>
+            <Button x:Name="NextPageBtn" Content="&#8250;" Click="NextPage_Click" Width="40"/>
+            <Button x:Name="LastPageBtn" Content="&#187;" Click="LastPage_Click" Width="40"/>
+            <Separator Width="1" Background="Gray" Margin="5,0"/>
+        </StackPanel>
         
-        <StackPanel Margin="12" Spacing="8" Grid.Row="2">
+        
+        <StackPanel Margin="12" Spacing="8" Grid.Row="3">
             <TextBox x:Name="NameBox" Watermark="Ime"></TextBox>
             <TextBox x:Name="SurnameBox" Watermark="Prezime"></TextBox>
             <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch"> 
