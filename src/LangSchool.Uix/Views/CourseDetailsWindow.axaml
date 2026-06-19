@@ -59,7 +59,7 @@
                           BorderThickness="0"
                           HeadersVisibility="None"
                           Background="Transparent"
-                          RowBackground="Black"
+                          RowBackground="White"
                           HorizontalScrollBarVisibility="Disabled">
                     <DataGrid.Columns>
                         <DataGridTextColumn Binding="{Binding StudentName}" Width="2*"/>
