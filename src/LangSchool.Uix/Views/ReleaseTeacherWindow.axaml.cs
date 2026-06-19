@@ -23,8 +23,8 @@ public partial class ReleaseTeacherWindow : Window
         InitializeComponent();
       
         _courseQueryService= Injector.CreateInstance<ICourseQueryService>();
-        _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
-        _courseService = new CourseService(new CourseCsvRepository(), new CourseDbRepository());
+        _teacherService = Injector.CreateInstance<TeacherService>();
+        _courseService=Injector.CreateInstance<ICourseService>();
         
         _viewModel = new TeacherViewModel(_teacherService);
         DataContext = _viewModel;

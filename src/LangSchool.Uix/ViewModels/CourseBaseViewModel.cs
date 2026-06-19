@@ -27,8 +27,8 @@ public class CourseBaseViewModel : BaseViewModel
         _userId = userId;
         _queryService = queryService ?? Injector.CreateInstance<ICourseQueryService>();
         _courseEnrollmentService = courseEnrollmentService ?? Injector.CreateInstance<ICourseEnrollmentService>(); 
-        //_courseClosureService = courseClosureService ?? Injector.CreateInstance<ICourseClosureService>();
-        _courseClosureService = courseClosureService ?? new CourseClosureService(new CourseCsvRepository());
+        _courseClosureService = courseClosureService ?? Injector.CreateInstance<ICourseClosureService>();
+        
     }
     public ICourseService GetCourseService() => _courseService;
     public ITeacherService GetTeacherService() => _teacherService;

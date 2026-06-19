@@ -30,9 +30,9 @@ public partial class LogInForm : Window
         _enrollmentService = Injector.CreateInstance<CourseEnrollmentService>();       
         _emailService = Injector.CreateInstance<EmailService>(); 
         _viewModel = new LoginViewModel(new UserDbRepository());
-        _courseService = new CourseService(new CourseCsvRepository());
+        _courseService=Injector.CreateInstance<CourseService>();
         _teacherService = new TeacherService(new TeacherDbRepository(), new TeacherCsvRepository(), new CourseCsvRepository(), new UndoRedoActionCsvRepository());
-        _classroomConfigService = new ClassroomConfigService(new CourseCsvRepository());
+        _classroomConfigService=Injector.CreateInstance<ClassroomConfigService>();
         DataContext = _viewModel;
         EmailTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Email)) { Source = _viewModel });
         PasswordTextBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(LoginViewModel.Password)) { Source = _viewModel });
