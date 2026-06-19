@@ -63,8 +63,10 @@ public class TeacherService : UserService, ITeacherService
         var teacher = TeacherMapper.MapToTeacher(teacherInputDto);
         ValidateTeacher(teacher);
         if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null) throw new Exception("Predavač  već postoji!");
+        long newId = _teacherRepository.Insert(teacher);
+        teacher.SetId(newId); 
         _teacherCsvRepository.Insert(teacher);
-        return _teacherRepository.Insert(teacher);
+        return newId;
     }
     public int UpdateTeacher(TeacherInputDto teacherInputDto)
     {
@@ -76,8 +78,9 @@ public class TeacherService : UserService, ITeacherService
             Teacher? teacherWithSameEmail = _teacherRepository.GetByEmail(teacher.EmailAddress);
             if (teacherWithSameEmail != null) throw new Exception("Email već postoji! Izaberite drugi email!");
         }
+        int result = _teacherRepository.Update(teacher);
         _teacherCsvRepository.Update(teacher);
-        return _teacherRepository.Update(teacher);
+        return result;
     }
     public int DeleteTeacher(long teacherId)
     {
@@ -89,9 +92,10 @@ public class TeacherService : UserService, ITeacherService
     {
         if (HasActiveCourse(teacher)) throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");
         if (HasFutureExam(teacher)) throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
+        int result = _teacherRepository.Delete(teacher);
         _teacherCsvRepository.Delete(teacher);
         _courseCsvRepository.UpdateCoursesForDeletedTeacher(teacher);
-        return _teacherRepository.Delete(teacher);
+        return result;
     }
     public List<Teacher> GetAllTeachers()=> _teacherRepository.GetAllTeachers();
     public bool HasActiveCourse(Teacher teacher) {

@@ -23,4 +23,4 @@ Id;TeacherId;Language;LanguageLevel;DurationInWeeks;ClassDays;StartDate;IsOnline
 30;0;Francuski;A2;2;Tuesday, Wednesday;2028-05-10;False;5;Scheduled;False
 40;2;Latinski;A2;4;Monday, Wednesday, Saturday;2028-06-18;True;0;Scheduled;False
 17;0;Ruski;C2;7;Tuesday, Wednesday, Thursday;2028-09-09;False;21;Cancelled;False
-41;2;Latinski;A1;4;Wednesday, Thursday;2030-06-19;True;0;Scheduled;False
+43;2;Latinski;A1;4;Wednesday, Thursday;2030-06-19;True;0;Scheduled;False
