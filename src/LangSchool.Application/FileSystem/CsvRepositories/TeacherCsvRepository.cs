@@ -68,13 +68,19 @@ public class TeacherCsvRepository : ITeacherCsvRepository
     public long Insert(Teacher teacher)
     {
         var teachers = ReadAllFromFile();
-        long newId = teachers.Count > 0 ? teachers.Max(t => t.Id) + 1 : 1;
-        var newTeacher = new Teacher(newId, teacher.Name, teacher.Surname, teacher.Gender, teacher.DateOfBirth,
-            teacher.PhoneNumber, teacher.EmailAddress, teacher.Password, teacher.Language, teacher.LanguageLevel,
-            teacher.DateAdded, teacher.IsDeleted);
-        teachers.Add(newTeacher);
+        if (teacher.Id == 0)
+        {
+            long newId = teachers.Count > 0 ? teachers.Max(t => t.Id) + 1 : 1;
+            var newTeacher = new Teacher(newId, teacher.Name, teacher.Surname, teacher.Gender, teacher.DateOfBirth,
+                teacher.PhoneNumber, teacher.EmailAddress, teacher.Password, teacher.Language, teacher.LanguageLevel,
+                teacher.DateAdded, teacher.IsDeleted);
+            teachers.Add(newTeacher);
+            WriteAllToFile(teachers);
+            return newId;
+        }
+        teachers.Add(teacher);
         WriteAllToFile(teachers);
-        return newId;
+        return teacher.Id;
     }
 
     public int Update(Teacher teacher)

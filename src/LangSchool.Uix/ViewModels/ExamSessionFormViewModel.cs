@@ -1,14 +1,15 @@
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.ExamSession;
 
 namespace LangSchool.Uix.ViewModels;
 
-public class ExamSessionFormViewModel:BaseViewModel
+public class ExamSessionFormViewModel : BaseViewModel
 {
     private readonly ExamSessionService _examSessionService;
     private readonly long _teacherId;
     private readonly ExamSession? _existingSession;
-    
+
     public string Language { get; set; } = string.Empty;
     public LanguageLevel SelectedLevel { get; set; } = LanguageLevel.A1;
     public DateTime? ExamDateTime { get; set; }
@@ -17,20 +18,20 @@ public class ExamSessionFormViewModel:BaseViewModel
     public bool IsEditMode => _existingSession != null;
     public string Title => IsEditMode ? "Izmena ispitnog termina" : "Novi ispitni termin";
     public string ButtonText => IsEditMode ? "Sačuvaj izmenu" : "Dodaj termin";
-    
+
     public string ErrorMessage { get; private set; } = string.Empty;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
-    
+
     public ExamSessionFormViewModel(ExamSessionService examSessionService, long teacherId, ExamSession? existingSession = null)
     {
         _examSessionService = examSessionService;
         _teacherId = teacherId;
         _existingSession = existingSession;
-        
+
         if (existingSession != null) LoadSessionData();
-        
+
     }
-    
+
     private void LoadSessionData()
     {
         Language = _existingSession!.Language;
@@ -38,7 +39,7 @@ public class ExamSessionFormViewModel:BaseViewModel
         ExamDateTime = _existingSession.ExamDateTime;
         MaxStudents = _existingSession.MaxStudents;
     }
-    
+
     public bool CanSave()
     {
         if (string.IsNullOrWhiteSpace(Language)) return false;
@@ -46,7 +47,7 @@ public class ExamSessionFormViewModel:BaseViewModel
         if (MaxStudents <= 0) return false;
         return true;
     }
-    
+
     public bool Save()
     {
         ErrorMessage = string.Empty;
@@ -59,11 +60,26 @@ public class ExamSessionFormViewModel:BaseViewModel
         {
             if (_existingSession == null)
             {
-                _examSessionService.Create(_teacherId, Language, SelectedLevel, ExamDateTime!.Value, MaxStudents);
+                _examSessionService.Create(new ExamSessionInputDto
+                {
+                    TeacherId = _teacherId,
+                    Language = Language,
+                    LanguageLevel = SelectedLevel,
+                    ExamDateTime = ExamDateTime!.Value,
+                    MaxStudents = MaxStudents
+                });
             }
             else
             {
-                _examSessionService.Update(_existingSession.Id, _teacherId, Language, SelectedLevel, ExamDateTime!.Value, MaxStudents);
+                _examSessionService.Update(new ExamSessionInputDto
+                {
+                    Id = _existingSession.Id,
+                    TeacherId = _teacherId,
+                    Language = Language,
+                    LanguageLevel = SelectedLevel,
+                    ExamDateTime = ExamDateTime!.Value,
+                    MaxStudents = MaxStudents
+                });
             }
             return true;
         }
@@ -73,7 +89,7 @@ public class ExamSessionFormViewModel:BaseViewModel
             return false;
         }
     }
-    
+
     public bool Cancel()
     {
         try
@@ -87,5 +103,5 @@ public class ExamSessionFormViewModel:BaseViewModel
             return false;
         }
     }
-    
+
 }

@@ -7,8 +7,9 @@ namespace LangSchool.Application.Services;
 public class EmailService
 {
     private const string SmtpHost = "localhost";
-    private const int SmtpPort = 1025;
-    public async Task SendEmailAsync(string fromEmail, string toEmail, string subject, string body) {
+    private const int SmtpPort = 25;
+    public async Task SendEmailAsync(string fromEmail, string toEmail, string subject, string body)
+    {
         var message = new MimeMessage(); message.From.Add(new MailboxAddress("Lang School", fromEmail));
         message.To.Add(MailboxAddress.Parse(toEmail));
         message.Subject = subject;
@@ -18,7 +19,8 @@ public class EmailService
         await client.SendAsync(message);
         await client.DisconnectAsync(true);
     }
-    public async Task SendAcceptedEnrollmentMessage(long teacherId, long studentId, long courseId) {
+    public async Task SendAcceptedEnrollmentMessage(long teacherId, long studentId, long courseId)
+    {
         var teacherEmail = (new TeacherDbRepository()).GetById(teacherId).EmailAddress;
         var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
         var course = (new CourseDbRepository()).GetById(courseId);
@@ -32,7 +34,8 @@ public class EmailService
         await SendEmailAsync(teacherEmail, studentEmail, subject, message);
     }
 
-    public async Task SendDeclinedEnrollmentMessage(long teacherId, long studentId, long courseId, string reason) {
+    public async Task SendDeclinedEnrollmentMessage(long teacherId, long studentId, long courseId, string reason)
+    {
         var teacherEmail = (new TeacherDbRepository()).GetById(teacherId).EmailAddress;
         var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
         var course = (new CourseDbRepository()).GetById(courseId);
@@ -46,9 +49,10 @@ public class EmailService
             "Razlog odbijanja: " + reason;
         await SendEmailAsync(teacherEmail, studentEmail, subject, message);
     }
-    public async Task SendPenalizedMessage(long teacherId, long studentId, long courseId, string reason) {
+    public async Task SendPenalizedMessage(long teacherId, long studentId, long courseId, string reason)
+    {
         var teacherEmail = (new TeacherDbRepository()).GetById(teacherId).EmailAddress;
-        var studentEmail = (new StudentDbRepository()) .GetById(studentId).EmailAddress;
+        var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
         var course = (new CourseDbRepository()).GetById(courseId);
         string subject = "Penalni poeni";
         string message =
@@ -60,8 +64,9 @@ public class EmailService
             "Kaznjeni ste zbog: " + reason;
         await SendEmailAsync(teacherEmail, studentEmail, subject, message);
     }
-    
-    public async Task SendAutomaticEnrollmentMessage(long studentId, long courseId) {
+
+    public async Task SendAutomaticEnrollmentMessage(long studentId, long courseId)
+    {
         var senderEmail = "lang_school@example.com";
         var studentEmail = (new StudentDbRepository()).GetById(studentId).EmailAddress;
         var course = (new CourseDbRepository()).GetById(courseId);
@@ -74,14 +79,15 @@ public class EmailService
             " odobrena.";
         await SendEmailAsync(senderEmail, studentEmail, subject, message);
     }
-    public async Task SendReportEmail(string toEmail, byte[] pdfBytes, string fileName)
+    public async Task SendReportEmail(string toEmail, byte[] pdfBytes, string fileName, string purpose)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress("Lang School", "noreply@langschool.com"));
         message.To.Add(MailboxAddress.Parse(toEmail));
         message.Subject = $"LangSchool - {fileName.Replace(".pdf", "")}";
-        var body = new TextPart("plain") { Text = "Poštovani,\n\nU prilogu se nalazi traženi izveštaj o kvalitetu kurseva.\n\nSrdačan pozdrav,\nLangSchool tim" };
-        var attachment = new MimePart("application/pdf") {
+        var body = new TextPart("plain") { Text = $"Poštovani,\n\nU prilogu se nalazi traženi izveštaj o {purpose}.\n\nSrdačan pozdrav,\nLang School" };
+        var attachment = new MimePart("application/pdf")
+        {
             Content = new MimeContent(new MemoryStream(pdfBytes)),
             ContentDisposition = new ContentDisposition(ContentDisposition.Attachment),
             ContentTransferEncoding = ContentEncoding.Base64,

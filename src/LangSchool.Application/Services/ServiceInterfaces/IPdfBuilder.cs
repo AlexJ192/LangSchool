@@ -1,7 +1,6 @@
-using QuestPDF;
-
 namespace LangSchool.Application.Services;
 
-public interface IPdfBuilder
+public interface IPdfBuilder<T>
 {
+    byte[] Build(T data);
 }

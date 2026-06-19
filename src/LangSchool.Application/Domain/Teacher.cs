@@ -51,4 +51,10 @@ public class Teacher : User
         int requiredIndex = Array.IndexOf(levels, requiredLevel);
         return teacherIndex >= requiredIndex;
     }
+    public void SetId(long id)
+    {
+        if (Id != 0) throw new InvalidOperationException("Teacher already has an id");
+        if (id <= 0) throw new ArgumentException("Id must be positive");
+        Id = id;
+    }
 }
