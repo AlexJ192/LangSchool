@@ -1,5 +1,26 @@
 Id;Name;Surname;Gender;DateOfBirth;PhoneNumber;EmailAdress;Password;Language;LanguageLevel;DateAdded;IsDeleted
 2;Ana;Anić;1;1998-08-22;+381-60-1234568;ana@example.com;ana123;Engleski, Italijanski, Kineski;A2, A2, A1;2026-03-03;False
 4;Jovana;Jovanović;1;1999-11-30;+381-60-1234570;jovana@example.com;jovana123;Nemački, Engleski;B1, C1;2026-02-02;False
-7;Nikola;Nikolić;0;1997-12-18;+381-60-1234573;nikola@example.com;nikola123;Španski, Nemački;A1, A1;2026-01-01;False
+7;Nikola;Nikolić;0;1997-12-18;+381-60-    1234573;nikola@example.com;nikola123;Španski, Nemački;A1, A1;2026-01-01;False
 10;Teacher;Test;1;1995-01-01;+381-60-1234577;teacher@example.com;teacher123;Francuski, Ruski;B2, B1;2025-12-12;False
+31;Uroš;Urošević;0;2001-06-17;+381-60-1234598;uros@example.com;uros123;Engleski;C1;2026-03-15;False
+32;Marija;Marić;1;1999-04-14;+381-60-1234599;marija@example.com;marija123;Nemački;B2;2026-03-18;False
+33;Ognjen;Ognjanović;0;2000-10-23;+381-60-1234600;ognjen@example.com;ognjen123;Španski;B1;2026-03-20;False
+34;Jelena;Jelić;1;2002-03-07;+381-60-1234601;jelena@example.com;jelena123;Korejski;C1;2026-03-22;False
+35;Dušan;Dušanović;0;1998-12-09;+381-60-1234602;dusan@example.com;dusan123;Ruski;C2;2026-03-25;False
+36;Milena;Milenković;1;2001-08-11;+381-60-1234603;milena@example.com;milena123;Italijanski;B1;2026-03-28;False
+37;Vladimir;Vlajić;0;1999-02-27;+381-60-1234604;vladimir@example.com;vladimir123;Turski;C2;2026-04-01;False
+38;Kristina;Krstić;1;2000-11-19;+381-60-1234605;kristina@example.com;kristina123;Engleski, Nemački;C2, B2;2026-04-03;False
+39;Miloš;Milošević;0;2002-05-03;+381-60-1234606;milos@example.com;milos123;Španski, Italijanski;B2, B1;2026-04-05;False
+40;Nina;Ninić;1;2003-01-30;+381-60-1234607;nina@example.com;nina123;Francuski, Engleski;B1, C1;2026-04-07;False
+41;Predrag;Predić;0;2000-07-21;+381-60-1234608;predrag@example.com;predrag123;Ruski, Kineski;A2, B1;2026-04-10;False
+42;Sandra;Sandić;1;1998-09-18;+381-60-1234609;sandra@example.com;sandra123;Kineski, Engleski;A1, B2;2026-04-12;False
+43;Zoran;Zorić;0;2001-04-12;+381-60-1234610;zoran@example.com;zoran123;Italijanski, Španski;C1, B1;2026-04-15;False
+44;Dragana;Dragić;1;2002-10-26;+381-60-1234611;dragana@example.com;dragana123;Nemački, Francuski;B2, C2;2026-04-18;False
+45;Ivan;Ilić;0;1999-06-15;+381-60-1234612;ivan1@example.com;ivan123;Italijanski, Ruski;C1, B2;2026-04-20;False
+46;Predrag;Predić;0;2000-07-21;+381-60-1234608;predrag2@example.com;predrag123;Ruski, Nemački;A2, B1;2025-04-10;False
+47;Sandra;Sandić;1;1998-09-18;+381-60-1234609;sandra2@example.com;sandra123;Kineski, Engleski;A1, B2;2025-04-12;False
+48;Zoran;Zorić;0;2001-04-12;+381-60-1234610;zoran2@example.com;zoran123;Italijanski, Španski;C1, C2;2025-04-15;False
+49;Dragana;Dragić;1;2002-10-26;+381-60-1234611;dragana2@example.com;dragana123;Nemački, Francuski;B2, C2;2025-04-18;False
+50;Ivan;Ilić;0;1999-06-15;+381-60-1234612;ivan2@example.com;ivan123;Japanski, Ruski;C1, B2;2025-04-20;False
+53;ALEKSA;PERIC;0;2005-12-15;+3815383949;perica@example.com;PERIC123;LATINSKI;A2;2026-06-19;True

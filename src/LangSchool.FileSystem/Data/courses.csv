@@ -1,12 +1,37 @@
 Id;TeacherId;Language;LanguageLevel;DurationInWeeks;ClassDays;StartDate;IsOnline;MaxStudents;Status;DirectorCreated
+23;50;Japanski;B1;8;Tuesday, Friday;2025-02-01;False;12;Finished;False
+36;2;Kineski;A1;8;Tuesday, Friday;2025-03-01;False;12;Finished;False
+10;2;Engleski;A2;8;Tuesday, Friday;2025-08-01;False;12;Finished;False
+26;34;Korejski;B1;8;Tuesday, Friday;2025-11-01;False;12;Finished;False
 11;2;Kineski;A1;8;Tuesday, Friday;2026-01-01;False;12;Finished;False
+6;4;Engleski;C1;8;Tuesday, Saturday;2026-01-01;True;0;Finished;False
+25;34;Korejski;A1;8;Tuesday, Friday;2026-01-12;False;12;Finished;False
+1;2;Engleski;A2;6;Monday, Wednesday;2026-01-16;False;25;Finished;False
+24;50;Japanski;C1;8;Tuesday, Friday;2026-02-01;False;12;Finished;False
+9;4;Kineski;A1;8;Tuesday, Friday;2026-02-01;False;12;Finished;False
 3;7;Španski;A1;4;Tuesday, Saturday;2026-03-05;False;30;Finished;False
 4;10;Francuski;B2;6;Monday, Thursday;2026-03-20;False;20;Finished;False
-1;2;Engleski;A2;6;Monday, Wednesday;2026-04-16;False;25;Closing;False
-2;4;Nemački;B1;8;Tuesday, Thursday, Friday;2026-05-02;False;15;Active;False
-5;2;Italijanski;A2;4;Wednesday, Friday;2026-06-01;True;0;Active;False
-6;4;Engleski;C1;8;Tuesday, Saturday;2026-07-01;True;0;Scheduled;False
-7;7;Nemački;A1;6;Monday, Wednesday;2026-07-10;False;18;Scheduled;False
-8;10;Ruski;B1;4;Thursday, Friday;2026-07-15;True;0;Scheduled;False
-9;0;Kineski;A1;8;Tuesday, Friday;2026-08-01;False;12;Scheduled;False
-10;0;Engleski;A2;8;Tuesday, Friday;2026-10-01;False;12;Scheduled;False
+30;37;Turski;A1;8;Tuesday, Friday;2026-06-02;False;12;Active;False
+13;41;Nemački;B1;8;Tuesday, Thursday, Friday;2026-06-10;False;15;Active;False
+22;50;Japanski;A1;8;Tuesday, Friday;2026-06-12;False;12;Active;False
+8;10;Ruski;B1;4;Thursday, Friday;2026-06-15;True;0;Active;False
+12;2;Engleski;A1;6;Monday, Wednesday;2026-06-16;False;25;Active;False
+2;4;Nemački;B1;8;Tuesday, Thursday, Friday;2026-07-02;False;15;Scheduled;False
+7;7;Nemački;A1;6;Monday, Wednesday;2026-08-10;False;18;Scheduled;False
+5;2;Italijanski;A2;4;Wednesday, Friday;2026-10-01;True;0;Scheduled;False
+31;37;Turski;B1;8;Tuesday, Friday;2027-02-01;False;12;Scheduled;False
+14;48;Španski;A1;4;Tuesday, Saturday;2027-03-05;False;30;Scheduled;False
+15;49;Francuski;B2;6;Monday, Thursday;2027-03-20;False;20;Scheduled;False
+16;2;Italijanski;A2;4;Wednesday, Friday;2027-06-01;True;0;Scheduled;False
+27;34;Korejski;C1;8;Tuesday, Friday;2027-06-01;False;12;Scheduled;False
+32;37;Turski;C1;8;Tuesday, Friday;2027-06-01;False;12;Scheduled;False
+17;4;Engleski;C1;8;Tuesday, Saturday;2027-07-01;True;0;Scheduled;False
+18;7;Nemački;A1;6;Monday, Wednesday;2027-07-10;False;18;Scheduled;False
+19;35;Ruski;B1;4;Thursday, Friday;2027-07-15;True;0;Scheduled;False
+20;0;Kineski;A1;8;Tuesday, Friday;2027-08-01;False;12;Scheduled;False
+21;0;Engleski;A2;8;Tuesday, Friday;2027-10-01;False;12;Scheduled;False
+34;37;Turski;B1;8;Tuesday, Friday;2028-02-01;False;12;Scheduled;False
+29;34;Korejski;C1;8;Tuesday, Friday;2028-06-01;False;12;Scheduled;False
+33;37;Turski;A1;8;Tuesday, Friday;2028-06-12;False;12;Scheduled;False
+35;37;Turski;C1;8;Tuesday, Friday;2028-10-01;False;12;Scheduled;False
+28;34;Korejski;B1;8;Tuesday, Friday;2028-11-01;False;12;Scheduled;False
