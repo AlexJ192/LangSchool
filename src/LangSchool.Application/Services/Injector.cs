@@ -1,4 +1,6 @@
 using LangSchool.Application.Database.Repositories;
+using LangSchool.Application.FileSystem.CsvRepositories;
+using LangSchool.Application.FileSystem.CsvRepositoryInterfaces;
 using LangSchool.Application.Services.ServiceInterfaces;
 
 namespace LangSchool.Application.Services;
@@ -24,19 +26,23 @@ public class Injector
         { typeof(TeacherRatingDbRepository), new TeacherRatingDbRepository() },
         { typeof(CourseDbRepository), new CourseDbRepository() },
         
-         { typeof(IClassroomConfigService), new ClassroomConfigService() },
+        { typeof(ICourseCsvRepository), new CourseCsvRepository() },
+        { typeof(ITeacherCsvRepository), new TeacherCsvRepository() },
+        { typeof(IUndoRedoActionCsvRepository), new UndoRedoActionCsvRepository() },
+        
+         { typeof(IClassroomConfigService), new ClassroomConfigService(new CourseCsvRepository()) },
         { typeof(EmailService), new EmailService() },
         { typeof(ICourseQueryService), new CourseQueryService() },
-        { typeof(ICourseService), new CourseService() },
+        { typeof(ICourseService), new CourseService(new CourseCsvRepository()) },
         { typeof(ICourseEnrollmentService), new CourseEnrollmentService() },
         { typeof(CourseEnrollmentService), new CourseEnrollmentService() },
-        { typeof(ICourseClosureService), new CourseClosureService() },
-        { typeof(ITeacherService), new TeacherService(new TeacherDbRepository()) },
-        {typeof(TeacherService), new TeacherService(new TeacherDbRepository()) },
+        { typeof(ICourseClosureService), new CourseClosureService(new CourseCsvRepository()) },
+        { typeof(ITeacherService), new TeacherService(new TeacherDbRepository(),new TeacherCsvRepository(),new CourseCsvRepository(),new UndoRedoActionCsvRepository()) },
+        {typeof(TeacherService), new TeacherService(new TeacherDbRepository(),new TeacherCsvRepository(),new CourseCsvRepository(),new UndoRedoActionCsvRepository()) },
         { typeof(StudentService), new StudentService() },
-        { typeof(ExamSessionService), new ExamSessionService() },
-        { typeof(ExamEnrollmentService), new ExamEnrollmentService() },
-        { typeof(ExamSessionNotificationService), new ExamSessionNotificationService(new ExamSessionService(), new ExamEnrollmentDbRepository()) },
+        { typeof(ExamSessionService), new ExamSessionService(new CourseCsvRepository()) },
+        { typeof(ExamEnrollmentService), new ExamEnrollmentService(new CourseCsvRepository()) },
+        { typeof(ExamSessionNotificationService), new ExamSessionNotificationService(new ExamSessionService(new CourseCsvRepository()), new ExamEnrollmentDbRepository()) },
         { typeof(TeacherRatingService), new TeacherRatingService(new TeacherRatingDbRepository(), new CourseDbRepository(), new CourseEnrollmentQueryRepository()) },
         { typeof(CourseRecommendationService), new CourseRecommendationService(new CourseDbRepository()) },
         { typeof(TopStudentsNotificationService), new TopStudentsNotificationService(new StudentPerformanceRepository(), new CourseDbRepository()) },
