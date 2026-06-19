@@ -34,6 +34,33 @@ public class ExamSessionService
         long createdId = _sessionRepository.Insert(session);
         return _sessionRepository.GetById(createdId);
     }
+    public ExamSession Update(long id, long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
+    {
+        var dto = new ExamSessionInputDto
+        {
+            Id = id,
+            TeacherId = teacherId,
+            Language = language,
+            LanguageLevel = languageLevel,
+            ExamDateTime = examDateTime,
+            MaxStudents = maxStudents,
+            Status = ExamSessionStatus.Scheduled
+        };
+        return Update(dto);
+    }
+    
+    public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
+    {
+        var dto = new ExamSessionInputDto
+        {
+            TeacherId = teacherId,
+            Language = language,
+            LanguageLevel = languageLevel,
+            ExamDateTime = examDateTime,
+            MaxStudents = maxStudents
+        };
+        return Create(dto);
+    }
     public ExamSession Update(ExamSessionInputDto input) => UpdateInternal(input.Id, teacherId: input.TeacherId, language: input.Language, languageLevel: input.LanguageLevel, examDateTime: input.ExamDateTime, maxStudents: input.MaxStudents);
     public ExamSession Cancel(long id)
     {

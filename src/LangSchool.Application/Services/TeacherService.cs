@@ -165,4 +165,21 @@ public class TeacherService : UserService, ITeacherService
         var teacher = teacherRepository.GetById(teacherId);
         return teacher ?? throw new CourseValidator.CourseValidationException($"Predavač sa ID {teacherId} ne postoji");
     }
+    public long CreateTeacher(Teacher teacher)
+    {
+        var dto = new TeacherInputDto
+        {
+            Name = teacher.Name,
+            Surname = teacher.Surname,
+            Gender = teacher.Gender,
+            DateOfBirth = teacher.DateOfBirth,
+            PhoneNumber = teacher.PhoneNumber,
+            EmailAddress = teacher.EmailAddress,
+            Password = teacher.Password,
+            Language = teacher.Language,
+            LanguageLevel = teacher.LanguageLevel,
+            DateAdded = teacher.DateAdded
+        };
+        return CreateTeacher(dto);
+    }
 }
