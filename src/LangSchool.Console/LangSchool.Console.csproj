@@ -6,9 +6,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
-
     <ItemGroup>
         <ProjectReference Include="..\LangSchool.Application\LangSchool.Application.csproj" />
+	<ProjectReference Include="..\LangSchool.FileSystem\LangSchool.FileSystem.csproj" />
  	<PackageReference Include="Npgsql" Version="10.0.1" />
     </ItemGroup>
 
