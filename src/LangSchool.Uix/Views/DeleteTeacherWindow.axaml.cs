@@ -55,7 +55,12 @@ public partial class DeleteTeacherWindow : Window
         }
         try
         {
-            _teacherService.DeleteTeacher(_viewModel.SelectedTeacher);
+            if (_viewModel.SelectedTeacher is null)
+            {
+                UserViewModel.ShowStatusMessage(StatusMessage, "Niste izabrali predavača!", isError: true);
+                return;
+            }
+            _teacherService.DeleteTeacher(_viewModel.SelectedTeacher?.Id ?? throw new Exception("Predavač nije pronađen."));
             UserViewModel.ShowStatusMessage(StatusMessage, "Predavač je uspešno obrisan!", isError: false);
             _viewModel.LoadAllTeachers();
             DeleteButton.IsEnabled = false;
@@ -67,6 +72,6 @@ public partial class DeleteTeacherWindow : Window
         }
     }
 
-    private void CloseButton_Click(object? sender, RoutedEventArgs e)=>Close();
-    
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => Close();
+
 }

@@ -58,11 +58,18 @@ public class CourseCsvRepository : ICourseCsvRepository
     }
     public long Insert(Course course) {
         var courses = ReadAllFromFile();
-        long newId = courses.Count > 0 ? courses.Max(c => c.Id) + 1 : 1;
-        var newCourse = new Course(newId, course.TeacherId, course.Language, course.LanguageLevel, course.DurationInWeeks, course.ClassDays, course.StartDate, course.IsOnline, course.MaxStudents, course.Status, course.DirectorCreated);
-        courses.Add(newCourse);
+        if (course.Id == 0)
+        {
+            long newId = courses.Count > 0 ? courses.Max(c => c.Id) + 1 : 1;
+            var newCourse = new Course(newId, course.TeacherId, course.Language, course.LanguageLevel, course.DurationInWeeks, course.ClassDays, course.StartDate, course.IsOnline, course.MaxStudents, course.Status, course.DirectorCreated);
+            courses.Add(newCourse);
+            WriteAllToFile(courses);
+            return newId;
+        }
+        courses.Add(course);
         WriteAllToFile(courses);
-        return newId;
+        return course.Id;
+        
     }
     public int Update(Course course) {
         var courses = ReadAllFromFile();

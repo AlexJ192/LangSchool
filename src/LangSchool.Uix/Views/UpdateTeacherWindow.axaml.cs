@@ -1,10 +1,9 @@
-using System.Collections.ObjectModel;
-using System.Runtime.InteropServices.JavaScript;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Services;
+using LangSchool.Application.Services.DTOs.Teacher;
 using LangSchool.FileSystem.Repositories;
 using LangSchool.Uix.ViewModels;
 
@@ -68,10 +67,21 @@ public partial class UpdateTeacherWindow : Window
         try
         {
             string email = string.IsNullOrWhiteSpace(EmailBox.Text) ? _selectedTeacher.EmailAddress : EmailBox.Text;
-            Teacher teacher = new Teacher(_selectedTeacher.Id, NameBox.Text, SurnameBox.Text, UserViewModel.GetGenderFromDisplay(GenderBox),
-                DatePicker.SelectedDate?.DateTime ?? DateTime.Now, PhoneBox.Text, email, PasswordBox.Text, LanguageBox.Text,
-                LanguageLevelBox.Text, _selectedTeacher.DateAdded);
-            _teacherService.UpdateTeacher(teacher);
+            TeacherInputDto inputDto = new TeacherInputDto
+            {
+                Id = _selectedTeacher.Id,
+                Name = NameBox.Text ?? "",
+                Surname = SurnameBox.Text ?? "",
+                Gender = UserViewModel.GetGenderFromDisplay(GenderBox),
+                DateOfBirth = DatePicker.SelectedDate?.DateTime ?? DateTime.Now,
+                PhoneNumber = PhoneBox.Text ?? "",
+                EmailAddress = email,
+                Password = PasswordBox.Text ?? "",
+                Language = LanguageBox.Text ?? "",
+                LanguageLevel = LanguageLevelBox.Text ?? "",
+                DateAdded = _selectedTeacher.DateAdded
+            };
+            _teacherService.UpdateTeacher(inputDto);
 
             UserViewModel.ShowStatusMessage(StatusMessage, "Predavač je uspesno izmenjen!", isError: false);
             _viewModel.LoadAllTeachers();

@@ -5,12 +5,12 @@ namespace LangSchool.Application.Services.Mappers;
 
 public static class CourseMapper
 {
-    public static Course ToDomain(CourseInputDto dto)=> Course.CreateNew(dto.TeacherId, dto.Language, dto.LanguageLevel, dto.DurationInWeeks, dto.ClassDays, dto.StartDate, dto.IsOnline, dto.MaxStudents, dto.CreatedByDirector);
+    public static Course ToDomain(CourseInputDto dto) => Course.CreateNew(dto.TeacherId, dto.Language, dto.LanguageLevel, dto.DurationInWeeks, dto.ClassDays, dto.StartDate, dto.IsOnline, dto.MaxStudents, dto.CreatedByDirector);
     public static Course ToDomain(CourseInputDto dto, CourseStatus existingStatus)
     {
         if (!dto.Id.HasValue) throw new ArgumentException("ID je obavezan za update operaciju");
         return Course.LoadFromDatabase(dto.Id.Value, dto.TeacherId, dto.Language, dto.LanguageLevel, dto.DurationInWeeks, dto.ClassDays, dto.StartDate, dto.IsOnline, dto.MaxStudents, existingStatus, dto.CreatedByDirector);
     }
-    public static CourseDisplayDto ToDisplayDto(Course course, int currentEnrollments = 0, string teacherName = "")=>new CourseDisplayDto { Id = course.Id, TeacherId = course.TeacherId, TeacherName = teacherName, Language = course.Language, LanguageLevel = course.LanguageLevel, DurationInWeeks = course.DurationInWeeks, ClassDays = course.ClassDays, StartDate = course.StartDate, EndDate = course.EndDate, IsOnline = course.IsOnline, MaxStudents = course.MaxStudents, Status = course.Status, CreatedByDirector = course.DirectorCreated, CanBeUpdated = course.CanBeUpdated, CurrentEnrollments = currentEnrollments };
-    
+    public static CourseDisplayDto ToDisplayDto(Course course, int currentEnrollments = 0, string teacherName = "") => new CourseDisplayDto { Id = course.Id, TeacherId = course.TeacherId, TeacherName = teacherName, Language = course.Language, LanguageLevel = course.LanguageLevel, DurationInWeeks = course.DurationInWeeks, ClassDays = course.ClassDays, StartDate = course.StartDate, EndDate = course.EndDate, IsOnline = course.IsOnline, MaxStudents = course.MaxStudents, Status = course.Status, CreatedByDirector = course.DirectorCreated, CanBeUpdated = course.CanBeUpdated, CurrentEnrollments = currentEnrollments };
+    public static CourseInputDto ToInputDto(CourseDisplayDto dto) => new CourseInputDto { Id = dto.Id, TeacherId = dto.TeacherId, Language = dto.Language, LanguageLevel = dto.LanguageLevel, DurationInWeeks = dto.DurationInWeeks, ClassDays = dto.ClassDays, StartDate = dto.StartDate, IsOnline = dto.IsOnline, MaxStudents = dto.MaxStudents, CreatedByDirector = dto.CreatedByDirector };
 }

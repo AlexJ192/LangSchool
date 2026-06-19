@@ -2,6 +2,7 @@ using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.DTOs.ExamSession;
 
 namespace LangSchool.Application.Services;
 
@@ -24,16 +25,43 @@ public class ExamSessionService
         var oneMonthFromNow = DateTime.Now.AddMonths(1);
         return GetAll().Where(session => session.Status == ExamSessionStatus.Scheduled && session.ExamDateTime >= oneMonthFromNow && _sessionRepository.GetEnrollmentCount(session.Id) < session.MaxStudents).ToList();
     }
-    public List<ExamSession> GetAll(long? teacherId = null)=>teacherId.HasValue ? _sessionRepository.GetByTeacherId(teacherId.Value) : _sessionRepository.GetAllSessions();
-    public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
+    public List<ExamSession> GetAll(long? teacherId = null) => teacherId.HasValue ? _sessionRepository.GetByTeacherId(teacherId.Value) : _sessionRepository.GetAllSessions();
+    public ExamSession Create(ExamSessionInputDto input)
     {
-        var session = new ExamSession(id: 0, teacherId: teacherId, language: language, languageLevel: languageLevel, examDateTime: examDateTime, maxStudents: maxStudents, status: ExamSessionStatus.Scheduled);
+        var session = new ExamSession(id: 0, teacherId: input.TeacherId, language: input.Language, languageLevel: input.LanguageLevel, examDateTime: input.ExamDateTime, maxStudents: input.MaxStudents, status: ExamSessionStatus.Scheduled);
         ValidateSessionOverlap(session);
         ValidateTeacherCourseOverlap(session);
         long createdId = _sessionRepository.Insert(session);
         return _sessionRepository.GetById(createdId);
     }
-    public ExamSession Update(long id, long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)=>UpdateInternal(id: id, teacherId: teacherId, language: language, languageLevel: languageLevel, examDateTime: examDateTime, maxStudents: maxStudents, status: null);
+    public ExamSession Update(long id, long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
+    {
+        var dto = new ExamSessionInputDto
+        {
+            Id = id,
+            TeacherId = teacherId,
+            Language = language,
+            LanguageLevel = languageLevel,
+            ExamDateTime = examDateTime,
+            MaxStudents = maxStudents,
+            Status = ExamSessionStatus.Scheduled
+        };
+        return Update(dto);
+    }
+    
+    public ExamSession Create(long teacherId, string language, LanguageLevel languageLevel, DateTime examDateTime, int maxStudents)
+    {
+        var dto = new ExamSessionInputDto
+        {
+            TeacherId = teacherId,
+            Language = language,
+            LanguageLevel = languageLevel,
+            ExamDateTime = examDateTime,
+            MaxStudents = maxStudents
+        };
+        return Create(dto);
+    }
+    public ExamSession Update(ExamSessionInputDto input) => UpdateInternal(input.Id, teacherId: input.TeacherId, language: input.Language, languageLevel: input.LanguageLevel, examDateTime: input.ExamDateTime, maxStudents: input.MaxStudents);
     public ExamSession Cancel(long id)
     {
         var existingSession = _sessionRepository.GetById(id);
@@ -141,6 +169,6 @@ public class ExamSessionService
         var range = DateRangeDto.Create(session.TeacherId, examDate, examDate.AddDays(1), day);
         if (_validator.HasCourseConflict(range)) throw new InvalidOperationException("Ispitni termin se preklapa sa kursom predavača u odabranom vremenskom opsegu.");
     }
-    public List<ExamSession> GetByTeacherId(long teacherId)=> GetAll(teacherId);
-    public ExamSession GetById(long id)=>_sessionRepository.GetById(id);
+    public List<ExamSession> GetByTeacherId(long teacherId) => GetAll(teacherId);
+    public ExamSession GetById(long id) => _sessionRepository.GetById(id);
 }

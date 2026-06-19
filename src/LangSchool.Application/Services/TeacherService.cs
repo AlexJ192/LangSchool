@@ -1,14 +1,15 @@
-using System.Text.RegularExpressions;
 using LangSchool.Application.Database.Repositories;
 using LangSchool.Application.Domain;
 using LangSchool.Application.Domain.RepositoryInterfaces;
 using LangSchool.Application.Services;
 using LangSchool.Application.Services.DTOs.Course;
+using LangSchool.Application.Services.DTOs.Teacher;
 using LangSchool.Application.Services.ServiceInterfaces;
+using LangSchool.Application.Services.Mappers;
 
 namespace LangSchool.Application.Services;
 
-public class TeacherService : UserService,ITeacherService
+public class TeacherService : UserService, ITeacherService
 {
     private readonly ITeacherRepository _teacherRepository;
     private readonly ITeacherCsvRepository _teacherCsvRepository;
@@ -29,8 +30,8 @@ public class TeacherService : UserService,ITeacherService
         _courseCsvRepository = courseCsvRepository;
         _examSessionRepository = examSessionRepository ?? new ExamSessionDbRepository();
         _teacherRatingRepository = new TeacherRatingDbRepository();
-        _courseQueryService=courseQueryService ?? new CourseQueryService();
-        _dateRangeValidator=new DateRangeValidator(_courseRepository, _examSessionRepository);
+        _courseQueryService = courseQueryService ?? new CourseQueryService();
+        _dateRangeValidator = new DateRangeValidator(_courseRepository, _examSessionRepository);
         _teacherValidator = new TeacherValidator();
         _validator = courseValidator ?? new CourseValidator(_courseRepository,_dateRangeValidator,_teacherValidator);
         _teacherCsvRepository.SynchronizeWithDatabase(_teacherRepository.GetAllTeachers());
@@ -57,13 +58,19 @@ public class TeacherService : UserService,ITeacherService
         var languageLevels = teacher.LanguageLevel.Split(',').Select(lang => lang.Trim().ToUpper()).ToList();
         if (languages.Count != languageLevels.Count) throw new Exception($"Broj jezika ({languages.Count}) mora biti jednak broju nivoa ({languageLevels.Count})!");
     }
-    public long CreateTeacher(Teacher teacher) {
+    public long CreateTeacher(TeacherInputDto teacherInputDto)
+    {
+        var teacher = TeacherMapper.MapToTeacher(teacherInputDto);
         ValidateTeacher(teacher);
         if (_teacherRepository.GetByEmail(teacher.EmailAddress) != null) throw new Exception("Predavač  već postoji!");
+        long newId = _teacherRepository.Insert(teacher);
+        teacher.SetId(newId); 
         _teacherCsvRepository.Insert(teacher);
-        return _teacherRepository.Insert(teacher);
+        return newId;
     }
-    public int UpdateTeacher(Teacher teacher) {
+    public int UpdateTeacher(TeacherInputDto teacherInputDto)
+    {
+        var teacher = TeacherMapper.MapToTeacher(teacherInputDto);
         ValidateTeacher(teacher);
         Teacher? existingTeacher = _teacherRepository.GetById(teacher.Id);
         if (existingTeacher == null) throw new Exception("Predavač nije pronađen");
@@ -71,15 +78,24 @@ public class TeacherService : UserService,ITeacherService
             Teacher? teacherWithSameEmail = _teacherRepository.GetByEmail(teacher.EmailAddress);
             if (teacherWithSameEmail != null) throw new Exception("Email već postoji! Izaberite drugi email!");
         }
+        int result = _teacherRepository.Update(teacher);
         _teacherCsvRepository.Update(teacher);
-        return _teacherRepository.Update(teacher);
+        return result;
     }
-    public int DeleteTeacher(Teacher teacher) {
+    public int DeleteTeacher(long teacherId)
+    {
+        Teacher? teacher = _teacherRepository.GetById(teacherId);
+        if (teacher == null) throw new Exception("Predavač nije pronađen");
+        return DeleteTeacher(teacher);
+    }
+    private int DeleteTeacher(Teacher teacher)
+    {
         if (HasActiveCourse(teacher)) throw new Exception("Predavač  ima bar jedan aktivan kurs! Ne možete ga obrisati!");
         if (HasFutureExam(teacher)) throw new Exception("Predavač  ima termin ispita! Ne mozete ga obrisati!");
+        int result = _teacherRepository.Delete(teacher);
         _teacherCsvRepository.Delete(teacher);
         _courseCsvRepository.UpdateCoursesForDeletedTeacher(teacher);
-        return _teacherRepository.Delete(teacher);
+        return result;
     }
     public List<Teacher> GetAllTeachers()=> _teacherRepository.GetAllTeachers();
     public bool HasActiveCourse(Teacher teacher) {
@@ -123,10 +139,11 @@ public class TeacherService : UserService,ITeacherService
         }
         return 0;
     }
-    private bool IsLevelSufficient(string teacherLevel, string requiredLevel)=>GetLevelValue(teacherLevel) >= GetLevelValue(requiredLevel);
-    private int GetLevelValue(string level)=>level.ToUpper() switch { "A1" => 1, "A2" => 2, "B1" => 3, "B2" => 4, "C1" => 5, "C2" => 6, _ => 0 };
-    public double GetTeacherAverageRating(long teacherId)=>_teacherRatingRepository.GetAverageRatingForTeacher(teacherId); 
-    public void ReplaceTeacher(long courseId, long newTeacherId) {
+    private bool IsLevelSufficient(string teacherLevel, string requiredLevel) => GetLevelValue(teacherLevel) >= GetLevelValue(requiredLevel);
+    private int GetLevelValue(string level) => level.ToUpper() switch { "A1" => 1, "A2" => 2, "B1" => 3, "B2" => 4, "C1" => 5, "C2" => 6, _ => 0 };
+    public double GetTeacherAverageRating(long teacherId) => _teacherRatingRepository.GetAverageRatingForTeacher(teacherId);
+    public void ReplaceTeacher(long courseId, long newTeacherId)
+    {
         var course = _courseQueryService.GetExistingCourse(courseId);
         var newTeacher = GetTeacher(newTeacherId);
         _validator.ValidateTeacherSuitability(newTeacher, course);
@@ -151,5 +168,22 @@ public class TeacherService : UserService,ITeacherService
         var teacherRepository = new TeacherDbRepository();
         var teacher = teacherRepository.GetById(teacherId);
         return teacher ?? throw new CourseValidator.CourseValidationException($"Predavač sa ID {teacherId} ne postoji");
+    }
+    public long CreateTeacher(Teacher teacher)
+    {
+        var dto = new TeacherInputDto
+        {
+            Name = teacher.Name,
+            Surname = teacher.Surname,
+            Gender = teacher.Gender,
+            DateOfBirth = teacher.DateOfBirth,
+            PhoneNumber = teacher.PhoneNumber,
+            EmailAddress = teacher.EmailAddress,
+            Password = teacher.Password,
+            Language = teacher.Language,
+            LanguageLevel = teacher.LanguageLevel,
+            DateAdded = teacher.DateAdded
+        };
+        return CreateTeacher(dto);
     }
 }
